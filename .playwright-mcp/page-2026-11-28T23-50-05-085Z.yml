@@ -1,0 +1,92 @@
+- generic [ref=e3]:
+  - generic [ref=e5]:
+    - link [ref=e6] [cursor=pointer]:
+      - /url: /
+    - generic [ref=e22]:
+      - link "Food" [ref=e23] [cursor=pointer]:
+        - /url: /food
+      - link "Logistics and Supply Chain" [ref=e24] [cursor=pointer]:
+        - /url: /retail
+      - button "Request a Demo" [ref=e26] [cursor=pointer]
+      - button [ref=e28] [cursor=pointer]
+  - generic [ref=e86]:
+    - generic [ref=e88]:
+      - button [ref=e89] [cursor=pointer]
+      - generic [ref=e98]:
+        - heading "Click on Markers to Learn More" [level=3] [ref=e290]
+        - generic [ref=e100]:
+          - button "Prev" [ref=e291] [cursor=pointer]
+          - button "Next" [active] [ref=e101] [cursor=pointer]
+        - generic [ref=e102]:
+          - button "•" [ref=e103]
+          - button "•" [ref=e104]
+          - button "•" [ref=e105]
+          - button "•" [ref=e106]
+          - button "•" [ref=e107]
+    - button "Go to list view"
+    - generic [ref=e292]:
+      - img "Isometric Scene" [ref=e294]
+      - generic [ref=e295]:
+        - button [ref=e109]:
+          - generic [ref=e110] [cursor=pointer]
+        - button [ref=e114]:
+          - generic [ref=e115] [cursor=pointer]
+        - button [ref=e119]:
+          - generic [ref=e120] [cursor=pointer]
+        - button [ref=e296]:
+          - generic [ref=e125] [cursor=pointer]
+        - button [ref=e132]:
+          - generic [ref=e133] [cursor=pointer]
+        - button [ref=e137]:
+          - generic [ref=e138] [cursor=pointer]
+        - button [ref=e142]:
+          - generic [ref=e143] [cursor=pointer]
+        - button [ref=e147]:
+          - generic [ref=e148] [cursor=pointer]
+        - button [ref=e152]:
+          - generic [ref=e153] [cursor=pointer]
+        - button [ref=e157]:
+          - generic [ref=e158] [cursor=pointer]
+        - button [ref=e162]:
+          - generic [ref=e163] [cursor=pointer]
+        - button [ref=e167]:
+          - generic [ref=e168] [cursor=pointer]
+    - generic [ref=e175]:
+      - button [ref=e176] [cursor=pointer]
+      - button [ref=e183] [cursor=pointer]
+      - generic [ref=e186]:
+        - button [ref=e187] [cursor=pointer]
+        - button [disabled] [ref=e190]
+  - navigation [ref=e264]:
+    - generic [ref=e266]:
+      - text: Explore
+      - img "Arrow" [ref=e300]
+    - list [ref=e267]:
+      - listitem [ref=e268]:
+        - link "Grower" [ref=e269] [cursor=pointer]:
+          - /url: /food/grower
+      - listitem [ref=e270]:
+        - link "Processor" [ref=e271] [cursor=pointer]:
+          - /url: /food/processor
+      - listitem [ref=e272]:
+        - link "Distribution Center" [ref=e273] [cursor=pointer]:
+          - /url: /food/dc
+      - listitem [ref=e274]:
+        - link "Stockroom" [ref=e275] [cursor=pointer]:
+          - /url: /food/stockroom
+      - listitem [ref=e276]:
+        - link "Kitchen" [ref=e277] [cursor=pointer]:
+          - /url: /food/kitchen
+      - listitem [ref=e278]:
+        - link "Restaurant" [ref=e279] [cursor=pointer]:
+          - /url: /food/restaurant
+      - listitem [ref=e280]:
+        - link "Grocery/Convenience Store" [ref=e281] [cursor=pointer]:
+          - /url: /food/grocery
+  - generic [ref=e283]:
+    - paragraph [ref=e284]:
+      - strong [ref=e285]: This site uses cookies to provide you with a great user experience.
+      - link "View our cookie policy for more details." [ref=e286] [cursor=pointer]:
+        - /url: https://www.averydennison.com/en/home/cookie-policy.html
+    - button "I accept the use of cookies." [ref=e287] [cursor=pointer]
+    - button "I decline the use of cookies." [ref=e288] [cursor=pointer]
