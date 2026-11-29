@@ -1,0 +1,105 @@
+- generic [ref=e3]:
+  - generic [ref=e5]:
+    - link [ref=e6] [cursor=pointer]:
+      - /url: /
+    - generic [ref=e22]:
+      - link "Food" [ref=e23] [cursor=pointer]:
+        - /url: /food
+      - link "Logistics and Supply Chain" [ref=e24] [cursor=pointer]:
+        - /url: /retail
+      - button "Request a Demo" [ref=e26] [cursor=pointer]
+      - button [ref=e28] [cursor=pointer]
+  - generic [ref=e86]:
+    - button "Go to list view"
+    - generic [ref=e292]:
+      - img "Isometric Scene" [ref=e294]
+      - generic [ref=e295]:
+        - button [ref=e374]:
+          - generic [ref=e110] [cursor=pointer]
+        - button [ref=e114]:
+          - generic [ref=e115] [cursor=pointer]
+        - button [ref=e119]:
+          - generic [ref=e120] [cursor=pointer]
+        - button [ref=e296]:
+          - generic [ref=e125] [cursor=pointer]
+        - button [ref=e132]:
+          - generic [ref=e133] [cursor=pointer]
+        - button [ref=e137]:
+          - generic [ref=e138] [cursor=pointer]
+        - button [ref=e142]:
+          - generic [ref=e143] [cursor=pointer]
+        - button [ref=e147]:
+          - generic [ref=e148] [cursor=pointer]
+        - button [ref=e152]:
+          - generic [ref=e153] [cursor=pointer]
+        - button [ref=e157]:
+          - generic [ref=e158] [cursor=pointer]
+        - button [ref=e162]:
+          - generic [ref=e163] [cursor=pointer]
+        - button [ref=e167]:
+          - generic [ref=e168] [cursor=pointer]
+    - generic [ref=e175]:
+      - button [ref=e176] [cursor=pointer]
+      - button [ref=e183] [cursor=pointer]
+      - generic [ref=e186]:
+        - button [ref=e187] [cursor=pointer]
+        - button [disabled] [ref=e190]
+  - generic [ref=e376]:
+    - button [active] [ref=e377] [cursor=pointer]
+    - generic [ref=e384]:
+      - img "Men loading boxes into a truck" [ref=e386]
+      - generic [ref=e390]:
+        - heading "Resilience in the Connected Supply Chain" [level=1] [ref=e391]
+        - paragraph [ref=e392]: In today’s supply chain, it is critical to have full product visibility from source to final destination. This requires a comprehensive connected supply chain where each product has a unique digital identifier to enable product data capture, interpretation, storage, sharing and connectivity.
+        - paragraph [ref=e393]: "The future lies in connected end-to-end digital solutions. Avery Dennison provides holistic data-driven solutions to build a resilient supply chain. Pairing every physical item with a unique digital twin creates a connected product and a connected consumer. Digitizing the goods is the key to unlock full supply chain connectivity:"
+        - list [ref=e394]:
+          - listitem [ref=e395]: Enable full visibility across your supply chain.
+          - listitem [ref=e396]: Achieve maximized inventory accuracy.
+          - listitem [ref=e397]: Deliver a level of transparency that builds credibility around your business.
+          - listitem [ref=e398]:
+            - strong [ref=e399]: Ensure a connected supply chain.
+        - heading [level=3] [ref=e400]:
+          - text: Made Possible with atma.io by Avery Dennison
+          - superscript [ref=e401]: ®
+        - generic [ref=e402]:
+          - generic [ref=e403]:
+            - button "Play" [ref=e404] [cursor=pointer]
+            - generic [ref=e407]:
+              - slider "Seek" [ref=e408]: "0"
+              - progressbar [aria-hidden] [ref=e409]: "% buffered"
+              - generic: 00:00
+            - timer "Current time" [ref=e410]: 01:45
+            - generic [ref=e411]:
+              - button "Mute" [ref=e412] [cursor=pointer]
+              - slider "Volume" [ref=e414]: "1"
+            - button "Enable captions" [ref=e415] [cursor=pointer]
+            - button "Settings" [ref=e418] [cursor=pointer]
+            - button "PIP" [ref=e420] [cursor=pointer]
+            - button "Enter fullscreen" [ref=e422] [cursor=pointer]
+          - button "Play" [ref=e427] [cursor=pointer]
+  - navigation [ref=e264]:
+    - generic [ref=e266]:
+      - text: Explore
+      - img "Arrow" [ref=e300]
+    - list [ref=e267]:
+      - listitem [ref=e268]:
+        - link "Grower" [ref=e269] [cursor=pointer]:
+          - /url: /food/grower
+      - listitem [ref=e270]:
+        - link "Processor" [ref=e271] [cursor=pointer]:
+          - /url: /food/processor
+      - listitem [ref=e272]:
+        - link "Distribution Center" [ref=e273] [cursor=pointer]:
+          - /url: /food/dc
+      - listitem [ref=e274]:
+        - link "Stockroom" [ref=e275] [cursor=pointer]:
+          - /url: /food/stockroom
+      - listitem [ref=e276]:
+        - link "Kitchen" [ref=e277] [cursor=pointer]:
+          - /url: /food/kitchen
+      - listitem [ref=e278]:
+        - link "Restaurant" [ref=e279] [cursor=pointer]:
+          - /url: /food/restaurant
+      - listitem [ref=e280]:
+        - link "Grocery/Convenience Store" [ref=e281] [cursor=pointer]:
+          - /url: /food/grocery

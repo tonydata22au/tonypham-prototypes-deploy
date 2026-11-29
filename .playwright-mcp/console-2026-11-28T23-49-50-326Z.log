@@ -1,0 +1,15 @@
+[     713ms] [LOG] {close: button.close, plyrMobile: Proxy(Object), flyout: div.product_details_wrapper} @ https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9
+[   55358ms] [LOG] Proxy(Object) @ https://supplychain.averydennison.com/assets/index-tUwwPwv0.js:716
+[   56355ms] [LOG] {close: button.close, plyrMobile: Proxy(Object), flyout: div.product_details_wrapper} @ https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9
+[   90207ms] TypeError: Cannot read properties of null (reading 'classList')
+    at Proxy.close (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:797454)
+    at Proxy.enableEscape (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:797690)
+    at HTMLDocument.<anonymous> (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:799102)
+[  113337ms] TypeError: Cannot read properties of null (reading 'classList')
+    at Proxy.close (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:797454)
+    at Proxy.enableEscape (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:797690)
+    at HTMLDocument.<anonymous> (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:799102)
+[  113337ms] TypeError: Cannot read properties of null (reading 'classList')
+    at Proxy.close (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:797454)
+    at Proxy.enableEscape (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:797690)
+    at HTMLDocument.<anonymous> (https://supplychain.averydennison.com/assets/IsometricIntro-Bf_rJdny.js:9:799102)

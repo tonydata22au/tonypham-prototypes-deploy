@@ -1,0 +1,448 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ntf-red: #e31837; /* GrowPLUS+ product red: carton, batch tag */
+  --color-ntf-green: #086d46; /* Nutifood brand green (nutifood.com.vn) */
+  --color-ntf-green-dark: #065a3a;
+  --color-ntf-yellow: #ffce02; /* Nutifood brand yellow accent */
+  --color-dairy-blue: #005bac;
+  --color-fresh-green: #2e8b57;
+  --color-crisp: #f8fafc;
+  --color-ink: #0f172a;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Liberation Sans', Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #ece8e1;
+  color: #0f172a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid #005bac;
+  outline-offset: 2px;
+}
+
+/* Pins and labels are HTML projected through the one orthographic camera. */
+.pin-layer > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.stage-label {
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 5px;
+  border: 1.5px solid #0f172a;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.18);
+  cursor: pointer;
+}
+
+.stage-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+}
+
+.pin {
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Big round markers, as in the reference, in Nutifood green. White means the batch has not reached it yet. */
+.pin-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: #086d46;
+  color: #fff;
+  box-shadow: 0 2px 7px rgb(15 23 42 / 0.45);
+  transition: transform 0.15s;
+}
+
+.pin:hover .pin-dot {
+  transform: scale(1.08);
+}
+
+.pin[data-status='awaiting'] .pin-dot {
+  border: 3px dashed #086d46;
+  background: #fff;
+  color: #086d46;
+}
+
+.pin[aria-pressed='true'] .pin-dot {
+  transform: scale(1.18);
+  background: #065a3a;
+  color: #ffce02;
+  border: 3px solid #ffce02;
+  box-shadow:
+    0 0 0 6px rgb(255 206 2 / 0.45),
+    0 2px 7px rgb(15 23 42 / 0.45);
+}
+
+.pin-label {
+  position: absolute;
+  left: 44px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* Trace mode: checkpoints holding this batch's records get a yellow ring; the rest fade back. */
+.pin-layer[data-trace='1'] .pin:not([data-in-trace='1']) {
+  opacity: 0.38;
+}
+.pin-layer[data-trace='1'] .pin[data-in-trace='1'] .pin-dot {
+  border-color: #ffce02;
+  box-shadow:
+    0 0 0 5px rgb(255 206 2 / 0.55),
+    0 2px 7px rgb(15 23 42 / 0.45);
+}
+
+.pin-layer[data-detail='1'] .pin-label,
+.pin:hover .pin-label,
+.pin:focus-visible .pin-label,
+.pin[aria-pressed='true'] .pin-label {
+  opacity: 1;
+}
+
+/* Close-up part labels: a dot on the part, the name beside it. */
+.part-label {
+  translate: -8px -50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.part-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #0f172a;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.part-text {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.3);
+}
+
+.part-label[data-displaced='1']::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  z-index: -1;
+  width: hypot(var(--lx, 0px), var(--ly, 0px));
+  height: 2px;
+  background: rgb(15 23 42 / 0.7);
+  transform-origin: 0 50%;
+  rotate: atan2(var(--ly, 0px), var(--lx, 0px));
+}
+
+/* Walkthrough caption bubble (tablet and desktop). The Viewer places it beside the part and sets
+   --px/--py (where the line leaves the bubble) and --lx/--ly (from there to the part). Hidden until placed. */
+.walk-bubble {
+  visibility: hidden;
+}
+
+.walk-leader {
+  position: absolute;
+  left: var(--px, 0px);
+  top: var(--py, 0px);
+  width: hypot(var(--lx, 0px), var(--ly, 0px));
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: #ffce02;
+  transform-origin: 0 50%;
+  rotate: atan2(var(--ly, 0px), var(--lx, 0px));
+  pointer-events: none;
+}
+
+/* The dot sits on the part the caption is about. */
+.walk-anchor {
+  position: absolute;
+  right: -9px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border: 4px solid #ffce02;
+  border-radius: 999px;
+  background: #0f172a;
+  box-shadow: 0 0 0 3px rgb(15 23 42 / 0.35);
+}
+
+.walk-bubble[data-pointer='0'] .walk-leader {
+  display: none;
+}
+
+/* A thin leader line back to the anchor when a pin had to move aside. */
+.pin[data-displaced='1']::before,
+.batch-marker::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: hypot(var(--lx, 0px), var(--ly, 0px));
+  height: 2px;
+  background: rgb(15 23 42 / 0.55);
+  transform-origin: 0 50%;
+  rotate: atan2(var(--ly, 0px), var(--lx, 0px));
+}
+
+.pin.pulse .pin-dot::after {
+  content: '';
+  pointer-events: none; /* the finished ring is invisible but large: it must never catch a neighbour's click */
+  position: absolute;
+  inset: -6px;
+  border: 3px solid #005bac;
+  border-radius: 999px;
+  animation: scan-ring 1.4s ease-out forwards;
+}
+
+@keyframes scan-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.batch-marker {
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #e31837;
+  color: #fff;
+  font: 700 12px var(--font-mono);
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.25);
+}
+
+.batch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* AI lens: a spark badge on every checkpoint marker. */
+.pin-layer[data-ai='1'] .pin::after {
+  content: '✦';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #ffce02;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #learn-print,
+  #learn-print * {
+    visibility: visible;
+  }
+  #learn-print {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+}
+
+/* Walkthrough: pictures only. The normal controls and every text label step aside; the product
+   itself becomes a pulsing red dot the camera rides with, and checkpoints still pulse as they record. */
+[data-walk='1'] .walk-hide {
+  display: none !important;
+}
+.pin-layer[data-walk='1'] .pin-label,
+.pin-layer[data-walk='1'] .stage-label {
+  display: none !important;
+}
+.pin-layer[data-walk='1'] .pin {
+  pointer-events: none;
+}
+.pin-layer[data-walk='1'] .batch-marker,
+.pin-layer[data-crowded='1'] .batch-marker {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  font-size: 0;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.5);
+}
+.pin-layer[data-walk='1'] .batch-marker::before {
+  display: none;
+}
+.pin-layer[data-walk='1'] .batch-marker::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 3px solid #e31837;
+  border-radius: 999px;
+  animation: scan-ring 1.6s ease-out infinite;
+}
+.pin-layer[data-walk='1'] .batch-dot {
+  display: none;
+}
+
+/* Walkthrough uplink, as in an explainer film: a record leaves the machine and rises to the cloud. */
+.uplink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  animation: uplink-fade 3s ease-out forwards;
+}
+.uplink-line {
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: #005bac;
+  transform-origin: bottom;
+  animation: uplink-grow 0.45s ease-out;
+}
+.uplink-node {
+  position: absolute;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #005bac;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.85);
+}
+.uplink-dot {
+  position: absolute;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffce02;
+  box-shadow: 0 0 0 3px #005bac;
+  animation: uplink-rise 1.1s ease-in 0.2s 2 both;
+}
+.uplink-cloud {
+  position: absolute;
+  left: -34px;
+  top: -40px;
+  width: 68px;
+  height: 46px;
+  fill: #dbeafe;
+  stroke: #005bac;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 3px 6px rgb(15 23 42 / 0.3));
+  animation: uplink-pop 0.5s ease-out;
+}
+@keyframes uplink-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes uplink-rise {
+  from { bottom: 0; opacity: 1; }
+  to { bottom: 100%; opacity: 0.2; }
+}
+@keyframes uplink-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes uplink-fade {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Spotlight: dim everything around the free area beside the open panel. */
+.spotlight {
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.9),
+    0 0 0 200vmax rgb(15 23 42 / 0.32);
+  animation: spotlight-in 0.35s ease-out;
+}
+@keyframes spotlight-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
