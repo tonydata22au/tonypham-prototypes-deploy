@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS metrics, explained at a bar</title>
+<style>
+  :root { --ink:#2a2750; --mute:#8a86a8; --acc:#6a55e8; --pink:#e0527c; --good:#2fa56b; --ok:#d48a00; --soft:#f3f0ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background-color:#f1edff; color:var(--ink); font:15px/1.5 system-ui,sans-serif; transition:background-color .6s, color .6s; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(60% 45% at 28% 0%,#fff,transparent 70%); }
+  body.dark { background-color:#140e33; color:#f2efff; }
+  body.dark::before { background:radial-gradient(55% 45% at 28% 0%,#4b35b8,transparent 70%); }
+
+  /* Desktop first: header + two columns (reel stage | lesson). Phone layout is the media query at the bottom. */
+  #app { max-width:1240px; margin:0 auto; padding:22px 32px 32px; overflow-x:clip; /* the entering cursor starts off-card */ display:flex; flex-direction:column; gap:14px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { font-weight:800; font-size:17px; } .brand span { color:var(--mute); font-weight:500; font-size:14px; margin-left:8px; }
+  .reset { border:0; border-radius:20px; padding:7px 14px; font-weight:700; font-size:13px; background:#ffffffcc; color:var(--acc); cursor:pointer; white-space:nowrap; } body.dark .reset { background:#ffffff1a; color:#cfc6ff; }
+  main { display:grid; grid-template-columns:1.3fr 1fr; gap:28px; align-items:start; }
+  .stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
+
+  /* Metro-line stepper, as in the reel */
+  .subway { position:relative; height:66px; }
+  .line { position:absolute; left:4%; right:4%; top:32px; height:2px; background:#d9d4ef; } body.dark .line { background:#ffffff2a; }
+  .line i { position:absolute; left:0; top:0; height:100%; background:var(--acc); transition:width .6s cubic-bezier(.5,0,.2,1); }
+  .tick { position:absolute; top:30px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#cfc8ee; } body.dark .tick { background:#ffffff40; }
+  .stop { position:absolute; transform:translateX(-50%); border:0; background:none; font:800 10px/1 system-ui,sans-serif; letter-spacing:.08em; color:var(--mute); cursor:pointer; padding:4px; white-space:nowrap; }
+  .stop.top { top:6px; } .stop.bot { top:44px; } .stop.done { color:#a99cf0; } .stop.on { color:var(--acc); } body.dark .stop.on { color:#b8acff; }
+  .stop:focus-visible, nav button:focus-visible, .reset:focus-visible, .whatif button:focus-visible { outline:3px solid var(--pink); outline-offset:2px; border-radius:6px; }
+  .dot { position:absolute; top:23px; width:20px; height:20px; border-radius:6px; background:var(--acc); transform:translateX(-50%); box-shadow:0 0 0 6px #6a55e833,0 0 20px var(--acc); transition:left .6s cubic-bezier(.5,0,.2,1); }
+
+  /* Kinetic caption: words fade from grey to ink one by one */
+  .stepno { font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--mute); text-transform:uppercase; }
+  .cap { font-size:40px; line-height:1.15; margin:2px 0 0; font-weight:800; letter-spacing:-.01em; }
+  .cap b { color:var(--acc); } body.dark .cap b { color:#b8acff; }
+  .cap span { display:inline-block; animation:word .5s both; }
+  @keyframes word { from { color:#cfcae4; transform:translateY(8px); filter:blur(3px); } }
+
+  /* Cards pop in one after another */
+  .w { position:relative; background:#fff; color:var(--ink); border-radius:18px; padding:16px; box-shadow:0 8px 30px #6a55e822; animation:pop .55s cubic-bezier(.2,.9,.3,1.2) both; animation-delay:var(--d,0s); }
+  body.dark .w:not(.receipt) { background:#211a4b; color:#f2efff; border:1px solid #ffffff1a; box-shadow:0 10px 40px #0007; }
+  @keyframes pop { from { opacity:0; transform:translateY(24px) scale(.96); } }
+  .rise { animation:rise .45s both; animation-delay:var(--d,0s); } @keyframes rise { from { opacity:0; transform:translateY(10px); } }
+  #widget { display:flex; flex-direction:column; gap:14px; }
+  .duo { display:grid; grid-template-columns:1.45fr 1fr; gap:14px; align-items:start; }
+
+  /* Big result word under the cards; it flips live with the sliders */
+  .hero { font-size:54px; font-weight:800; line-height:1.05; animation:rise .5s .7s both; }
+  .tone { position:relative; display:inline-block; } .tone::after { content:""; position:absolute; left:-4px; right:-4px; bottom:6px; height:28%; background:currentColor; opacity:.18; border-radius:4px; transform-origin:left; animation:swipeX .5s 1s both; }
+  @keyframes swipeX { from { transform:scaleX(0); } }
+  .hv { display:inline-block; margin-top:10px; font-style:normal; font-size:13px; font-weight:700; padding:4px 12px; border-radius:12px; background:#fff; color:var(--acc); box-shadow:0 2px 10px #6a55e822; }
+  body.dark .hv { background:#ffffff14; color:#cfc6ff; }
+  .rule { font-size:14px; font-weight:600; line-height:1.4; color:var(--mute); margin-top:8px; max-width:560px; } body.dark .rule { color:#a79fd6; }
+  .good { color:var(--good); } .bad { color:var(--pink); } .ok { color:var(--ok); } .acc { color:var(--acc); } body.dark .acc { color:#b8acff; }
+  .still, .still * { animation:none !important; }
+  .still .flip { animation:flip .5s cubic-bezier(.3,1.6,.5,1) !important; } @keyframes flip { from { transform:scale(.7); opacity:.3; } }
+
+  /* Shared bits */
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .vh { font-weight:700; font-size:14px; margin-bottom:10px; }
+  .pill { font-style:normal; font-size:12px; padding:3px 10px; border-radius:10px; font-weight:700; white-space:nowrap; }
+  .pill.g, .pill.good { background:#dff5e8; color:var(--good); } .pill.r, .pill.bad { background:#fde2ea; color:var(--pink); } .pill.p { background:#ece8ff; color:var(--acc); } .pill.ok { background:#fdf0d5; color:var(--ok); }
+  .k2 { font-size:11px; font-weight:800; color:var(--mute); letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
+  .av { display:inline-block; width:22px; height:22px; border-radius:50%; background:var(--c); vertical-align:middle; margin-right:8px; flex:none; box-shadow:inset 0 -6px 0 #0002; }
+  .ph { display:flex; align-items:center; gap:4px; margin-bottom:10px; } .ph small { display:block; color:var(--mute); font-size:11px; } .ph .pill { margin-left:auto; }
+  .wh { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--mute); margin-bottom:10px; }
+  .wh i { width:9px; height:9px; border-radius:50%; background:#f87171; } .wh i:nth-child(2) { background:#fbbf24; } .wh i:nth-child(3) { background:#34d399; } .wh span { margin-left:8px; }
+  .axis { font-size:12px; color:var(--mute); font-weight:600; }
+
+  /* 1 Traffic: venue map */
+  .map { position:relative; height:330px; border-radius:14px; border:1px solid #e6e3f3; background:#faf9ff; overflow:hidden; font-size:12px; font-weight:700; color:var(--mute); }
+  .map > * { position:absolute; }
+  .vbar { left:3%; top:3%; width:62%; height:38px; border-radius:10px; background:#e9e5fb; padding:11px 12px; }
+  .vbar span { position:absolute; right:28%; top:0; width:90px; height:7px; background:repeating-linear-gradient(90deg,#f0a020 0 6px,#4a6cf7 6px 12px,#2fa56b 12px 18px,#fff 18px 20px); }
+  .booths { right:2%; top:3%; width:24%; } .booths div { height:58px; border:2px solid #c9c5dd; border-radius:8px; margin-bottom:8px; padding:8px; display:flex; gap:6px; align-items:center; }
+  .booths em { font-style:normal; display:block; text-align:center; }
+  .tbl { width:44px; height:44px; border-radius:50%; background:#eceaf6; display:grid; place-items:center; transform:translate(-50%,-50%); }
+  .ppl { position:absolute; width:14px; height:14px; border-radius:50%; background:#c9c5dd; transform:translate(-50%,-50%); display:inline-block; animation:popIn .4s both; animation-delay:var(--d,0s); }
+  @keyframes popIn { from { opacity:0; transform:translate(-50%,-50%) scale(0); } }
+  .booths .ppl { position:static; transform:none; flex:none; animation:none; }
+  .floorpad { left:38%; top:48%; width:32%; height:30%; background:repeating-conic-gradient(#f9d3df 0 25%,#fdeff3 0 50%) 0 0/24px 24px; display:grid; place-items:end center; padding-bottom:6px; }
+  .dj { left:42%; bottom:3%; width:26%; height:32px; border-radius:8px; background:#fde2ea; display:grid; place-items:center; } .door { left:3%; bottom:4%; }
+  .who { transform:translate(-50%,-50%); } .who b { display:block; width:26px; height:26px; border-radius:50%; background:var(--c); box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent); position:relative; }
+  .who span { position:absolute; left:26px; top:-14px; color:var(--ink); font-size:13px; }
+  .cone { position:absolute; left:13px; top:13px; width:90px; height:50px; margin-top:-25px; background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),transparent); clip-path:polygon(0 50%,100% 0,100% 100%); transform-origin:0 50%; transform:rotate(var(--a)); animation:sweep 4s ease-in-out infinite alternate; }
+  @keyframes sweep { to { transform:rotate(calc(var(--a) + 25deg)); } }
+  .you { transform:translateX(-50%); font-size:30px; line-height:1; } .you span { position:absolute; left:32px; top:-2px; white-space:nowrap; background:#fff; border-radius:8px; padding:3px 8px; font-size:14px; color:var(--acc); box-shadow:0 2px 8px #0002; }
+  .you small { display:block; font-size:10px; color:var(--mute); }
+  .spark { width:100%; height:64px; } .draw { fill:none; stroke:var(--pink); stroke-width:3; stroke-linecap:round; stroke-dasharray:700; animation:draw 1.4s .6s both; }
+  @keyframes draw { from { stroke-dashoffset:700; } }
+
+  /* 2 Bounce: analytics table + thermometer */
+  table { width:100%; border-collapse:collapse; font-size:13px; } th { font-size:10px; color:var(--mute); text-align:left; letter-spacing:.06em; padding:4px; } td { padding:6px 4px; border-top:1px solid #0000000d; }
+  tr.rise { animation:rise .45s both; animation-delay:var(--d); }
+  .thermo { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; } .tube { width:40px; height:190px; border-radius:20px; background:#fde2ea; position:relative; overflow:hidden; }
+  .tube i { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(#ff8fab,var(--pink)); animation:grow 1.2s .6s both; transition:height .3s; } @keyframes grow { from { height:0; } }
+  .tube u { position:absolute; left:0; right:0; border-top:2px dashed var(--good); }
+  .thermo b { font-size:24px; color:var(--pink); } .thermo small { color:var(--mute); font-size:12px; }
+
+  /* 3 CTR: sponsored post, notifications, gauge */
+  .pic { height:150px; border-radius:12px; background:linear-gradient(135deg,#f5d0e0,#cfc6ff); position:relative; overflow:hidden; }
+  .sil { position:absolute; left:50%; bottom:-20px; width:90px; height:100px; transform:translateX(-50%); background:#4b4470; border-radius:45px 45px 0 0; }
+  .sil::before { content:""; position:absolute; left:50%; top:-52px; width:50px; height:50px; margin-left:-25px; border-radius:50%; background:#4b4470; }
+  .pic span { position:absolute; right:16px; top:18px; font-size:26px; }
+  .cta { display:block; width:100%; margin-top:10px; padding:10px; border-radius:10px; background:#ece8ff; color:var(--acc); font-weight:700; font-size:14px; text-align:center; }
+  .icons { margin-top:8px; color:var(--mute); letter-spacing:6px; }
+  .cursor { position:absolute; left:60%; bottom:58px; width:24px; height:24px; animation:cur 2.2s .8s both; }
+  @keyframes cur { from { opacity:0; transform:translate(120px,80px); } 30% { opacity:1; } 75% { transform:translate(0,0); } 85% { transform:translate(0,0) scale(.82); } to { transform:translate(0,0); } }
+  .notif { display:flex; align-items:center; font-size:12px; padding:6px 8px; border-radius:8px; background:#f6f4ff; margin-bottom:6px; animation:slideIn .4s both; animation-delay:var(--d); }
+  @keyframes slideIn { from { opacity:0; transform:translateX(20px); } }
+  .mb { margin-top:10px; font-size:12px; font-weight:700; } .mb .bar { height:8px; border-radius:4px; background:#eee; overflow:hidden; margin-top:4px; }
+  .mb .bar i { display:block; height:100%; background:var(--acc); animation:fillw 1s .9s both; } .mb.pk .bar i { background:var(--pink); } @keyframes fillw { from { width:0; } }
+  .gauge { display:flex; align-items:center; gap:18px; } .gsvg { width:210px; flex:none; }
+  .needle { transform-origin:100px 100px; animation:needle 1.4s .7s cubic-bezier(.3,1.6,.5,1) both; } @keyframes needle { from { transform:rotate(-90deg); } }
+
+  /* 4 Conversion: chat + funnel stages */
+  .bub { max-width:80%; width:fit-content; padding:7px 12px; border-radius:14px; font-size:13px; margin:6px 0; animation:bub .35s both; animation-delay:var(--d); }
+  .bub.me { margin-left:auto; background:#8b7bff; color:#fff; border-bottom-right-radius:4px; } .bub.her { background:#ffffff1f; border-bottom-left-radius:4px; }
+  @keyframes bub { from { opacity:0; transform:translateY(8px) scale(.9); } }
+  .share { text-align:center; } .bigav { font-size:46px; margin:12px 0; }
+  .stages { display:grid; grid-template-columns:1fr 60px 1fr; align-items:center; gap:8px; margin:6px 0 8px; }
+  .stg { border-radius:10px; padding:10px; background:#ffffff12; border:1px solid #ffffff2a; } .stg.dash { border-style:dashed; } .stg b { font-size:20px; display:block; } .stg small { font-size:10px; color:var(--mute); letter-spacing:.08em; }
+  .flow { display:flex; justify-content:center; gap:6px; } .flow i { width:7px; height:7px; border-radius:50%; background:#a99cff; animation:flow 1.2s infinite; } .flow i:nth-child(2) { animation-delay:.2s; } .flow i:nth-child(3) { animation-delay:.4s; }
+  @keyframes flow { 50% { opacity:.2; transform:translateX(4px); } }
+
+  /* 5 Pipeline: lead checklist + kanban */
+  .chk { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; background:#eefaf3; margin-bottom:6px; font-size:13px; }
+  .chk i { width:18px; height:18px; border-radius:5px; background:var(--good); color:#fff; font-style:normal; display:grid; place-items:center; font-size:11px; }
+  .kanban { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } .col { background:#f6f4ff; border-radius:10px; padding:8px; min-height:120px; }
+  .chip { display:flex; align-items:center; font-size:12px; background:#fff; border-radius:8px; padding:5px 6px; margin-bottom:5px; box-shadow:0 1px 3px #0001; } .chip .av { width:16px; height:16px; margin-right:6px; }
+
+  /* 6 CPL & CAC: card, campaign toggle, printed receipt + stamp, price meter */
+  .cc { height:130px; border-radius:14px; background:linear-gradient(135deg,#8b7bff,#4a3bb5 60%,#2a1d6b); padding:14px; color:#fff; position:relative; box-shadow:0 10px 30px #0006; animation:swipe .7s .2s both; }
+  .cc .chipc { width:32px; height:24px; border-radius:5px; background:linear-gradient(#f5d77a,#c9a227); } .cc b { position:absolute; left:14px; bottom:14px; letter-spacing:.15em; } .cc .pill { position:absolute; right:12px; bottom:12px; }
+  @keyframes swipe { from { opacity:0; transform:translateX(-40px) rotate(-8deg); } }
+  .toggle { width:44px; height:24px; border-radius:12px; background:var(--acc); position:relative; flex:none; animation:togbg .3s 1.3s both; }
+  .toggle::after { content:""; position:absolute; top:3px; left:23px; width:18px; height:18px; border-radius:50%; background:#fff; animation:knob .3s 1.3s both; }
+  @keyframes togbg { from { background:#ffffff33; } } @keyframes knob { from { left:3px; } }
+  .receipt { background:#fff; color:#222; font-family:ui-monospace,Menlo,monospace; font-size:12px; border-radius:4px; animation:print 1.4s .3s both; }
+  @keyframes print { from { clip-path:inset(0 0 100% 0); } }
+  .rh { text-align:center; font-weight:800; letter-spacing:.1em; margin-bottom:10px; } .rh small { display:block; font-weight:400; font-size:10px; color:#888; }
+  .rl { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed #ddd; } .rl.total { font-weight:800; color:var(--pink); font-size:14px; }
+  .barcode { height:34px; margin-top:10px; background:repeating-linear-gradient(90deg,#222 0 2px,#fff 2px 4px,#222 4px 5px,#fff 5px 8px); }
+  .stamp { position:absolute; right:12px; bottom:58px; border:3px solid currentColor; padding:4px 10px; border-radius:6px; font:900 16px system-ui,sans-serif; transform:rotate(-12deg); background:#fffc; animation:stamp .35s 1.8s cubic-bezier(.3,1.5,.6,1) both; }
+  @keyframes stamp { from { opacity:0; transform:rotate(-12deg) scale(2.4); } }
+  .meter { position:relative; display:flex; height:14px; margin:12px 0 6px; } .meter i { height:100%; }
+  .meter .z1 { background:var(--good); border-radius:7px 0 0 7px; } .meter .z2 { background:#f5c451; } .meter .z3 { flex:1; background:var(--pink); border-radius:0 7px 7px 0; }
+  .meter b { position:absolute; top:-7px; width:6px; height:28px; margin-left:-3px; background:#fff; border-radius:3px; box-shadow:0 0 0 2px var(--ink),0 2px 8px #0006; animation:slideL 1s 1s cubic-bezier(.3,1.3,.5,1) both; }
+  @keyframes slideL { from { left:0; } }
+
+  /* 7 MRR: subscriptions + monthly bars */
+  .sub { display:flex; align-items:center; justify-content:space-between; font-size:13px; padding:7px 0; border-top:1px solid #0000000d; }
+  .bars12 { display:flex; align-items:flex-end; gap:6px; height:110px; border-bottom:1px solid #e6e3f3; } .bars12 i { flex:1; border-radius:5px 5px 2px 2px; background:linear-gradient(var(--acc),#a99cff); animation:grow .6s both; animation-delay:var(--d); transition:height .3s; }
+
+  /* 8 Churn: retention grid */
+  .grid12 { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; } .cell { border-radius:10px; padding:8px 4px; text-align:center; font-size:11px; }
+  .cell.ok { background:#e6f7ee; color:var(--good); } .cell.no { background:#fde2ea; color:var(--pink); } .cell b { display:block; font-size:18px; } .cell small { color:var(--mute); display:block; } .cell span { font-weight:700; }
+
+  /* 9 LTV: cumulative value line */
+  .ltvsvg { width:100%; height:200px; } .ltvline { fill:none; stroke:var(--good); stroke-width:3; stroke-linecap:round; stroke-dasharray:700; animation:draw 1.6s .4s both; }
+  .endpill { animation:rise .4s 1.9s both; }
+
+  /* 10 Health: balance scale */
+  .scale { height:300px; overflow:hidden; }
+  .beam { position:absolute; left:14%; right:14%; top:90px; height:6px; border-radius:3px; background:#c9c5dd; animation:level 1.4s .4s cubic-bezier(.3,1.4,.5,1) both; transition:transform .5s; }
+  .pan { position:absolute; top:3px; width:130px; margin-left:-65px; height:130px; transform-origin:50% 0; animation:level 1.4s .4s cubic-bezier(.3,1.4,.5,1) both; transition:transform .5s; } .pan.l { left:0; } .pan.r { left:100%; }
+  .pan::before { content:""; position:absolute; left:50%; top:0; height:56px; width:2px; background:#c9c5dd; }
+  .wt { position:absolute; top:56px; left:8px; right:8px; border-radius:10px; padding:10px; text-align:center; font-weight:800; color:#fff; font-size:15px; } .wt.bad { background:var(--pink); } .wt.good { background:var(--good); }
+  .pivot { position:absolute; left:50%; top:81px; width:24px; height:24px; margin-left:-12px; border-radius:50%; background:var(--acc); box-shadow:0 0 18px var(--acc); }
+  .postv { position:absolute; left:50%; top:100px; width:8px; margin-left:-4px; height:150px; background:#c9c5dd; } .base { position:absolute; left:50%; bottom:28px; width:170px; margin-left:-85px; height:12px; border-radius:6px; background:#c9c5dd; }
+  @keyframes level { from { transform:rotate(0deg); } }
+
+  /* Lesson card (right column) */
+  .lesson { background:#fff; color:var(--ink); border-radius:18px; padding:20px; box-shadow:0 8px 30px #6a55e822; position:sticky; top:20px; }
+  .lesson p { margin:0; } .k { font-size:11px; font-weight:800; color:var(--mute); letter-spacing:.08em; text-transform:uppercase; margin:16px 0 6px; } .k:first-child { margin-top:0; }
+  .formula { background:var(--soft); border-radius:10px; padding:10px 12px; font-weight:700; color:var(--acc); }
+  .calc { font-size:22px; font-weight:800; } .calc small { display:block; font-size:13px; color:var(--mute); font-weight:500; margin-top:2px; }
+  .saas { font-size:14px; border-left:3px solid var(--pink); padding-left:10px; color:#555; }
+  label { display:block; font-size:13px; color:var(--mute); font-weight:600; } input[type=range] { width:100%; accent-color:var(--acc); margin-top:6px; }
+  .hint { font-size:12px; color:var(--mute); margin-top:2px; }
+  .whatif { display:flex; flex-wrap:wrap; gap:8px; } .whatif button { border:1px solid #d9d4ef; background:#fff; color:var(--acc); border-radius:10px; padding:8px 12px; font-weight:700; font-size:13px; cursor:pointer; }
+  .whatif button:hover { background:var(--soft); }
+  .funnel div { display:grid; grid-template-columns:110px 1fr 60px; align-items:center; gap:8px; font-size:13px; margin:4px 0; }
+  .funnel i { display:block; height:10px; border-radius:5px; background:var(--acc); } .funnel b { text-align:right; }
+  nav { display:flex; gap:10px; margin-top:18px; } nav button { flex:1; padding:12px; border:0; border-radius:12px; background:var(--acc); color:#fff; font-weight:700; font-size:15px; cursor:pointer; }
+  nav button.ghost { background:var(--soft); color:var(--acc); } nav button:disabled { opacity:.4; cursor:default; }
+
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+
+  /* Phone / narrow screens: stack everything */
+  @media (max-width:860px) {
+    #app { padding:14px; } main { grid-template-columns:1fr; gap:16px; } .lesson { position:static; }
+    .brand span { display:block; margin:0; }
+    .duo { grid-template-columns:1fr; } .cap { font-size:26px; } .hero { font-size:38px; }
+    .stop { font-size:8.5px; letter-spacing:.04em; padding:3px; }
+    .map { height:240px; font-size:10px; } .tbl { width:32px; height:32px; } .vbar { height:30px; padding:8px; } .vbar span { width:60px; } .booths div { height:40px; }
+    .who b { width:20px; height:20px; } .who span { font-size:11px; left:20px; } .you { font-size:24px; } .you span { font-size:12px; left:26px; }
+    .thermo { flex-direction:row; justify-content:center; } .tube { height:120px; }
+    .gsvg { width:150px; } .grid12 { grid-template-columns:repeat(4,1fr); } .kanban { gap:6px; } .calc { font-size:19px; }
+    .pan { width:104px; margin-left:-52px; } .wt { font-size:13px; padding:8px 4px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">SaaS metrics, explained at a bar<span>with Leo at The Velvet Owl</span></div>
+    <button class="reset" id="reset" title="Put every slider back to the starting story">↺ Reset numbers</button>
+  </header>
+  <main>
+    <section class="stage">
+      <div class="subway" id="subway" role="tablist" aria-label="Metric steps"></div>
+      <div><div class="stepno" id="stepno"></div><h1 class="cap" id="cap"></h1></div>
+      <div id="widget"></div>
+      <div class="hero" id="hero" aria-live="polite"></div>
+    </section>
+    <section class="lesson" id="lesson"></section>
+  </main>
+</div>
+<script>
+// One shared story: Leo goes to The Velvet Owl every Friday for a month. Every step feeds the next.
+const START = { visitors: 1000, bounce: .4, notice: .5, ctr: .1, conv: .3, close: .33, drinks: 18, drinkPrice: 16, monthly: 30, churn: .2 };
+const S = { ...START };
+function model(s) {
+  const stayed = Math.round(s.visitors * (1 - s.bounce)), imps = Math.round(stayed * s.notice), clicks = Math.round(imps * s.ctr),
+    leads = Math.round(clicks * s.conv), customers = Math.round(leads * s.close), spend = s.drinks * s.drinkPrice,
+    cac = customers ? spend / customers : Infinity, ltv = s.monthly / s.churn;
+  return { stayed, left: s.visitors - stayed, imps, clicks, leads, customers, spend, cac, ltv,
+    cpl: leads ? spend / leads : Infinity, mrr: customers * s.monthly, months: 1 / s.churn,
+    leadValue: ltv * s.close, // one number is worth: what a date is worth × the chance it becomes a date
+    ratio: isFinite(cac) ? ltv / cac : 0, payback: s.monthly ? cac / s.monthly : Infinity };
+}
+// CPL verdict is relative to what a number is worth, so it reacts to every slider, not a fixed dollar line.
+function cplVerdict(d) {
+  const cheap = d.leadValue / 3;
+  return d.cpl <= cheap ? ["low", "good"] : d.cpl <= d.leadValue ? ["okay", "ok"] : ["too high", "bad"];
+}
+// Expected money from one customer after m months; it climbs towards LTV.
+const cumValue = (m) => S.monthly * (1 - (1 - S.churn) ** m) / S.churn;
+const t0 = model(START); // self-check of the default story
+console.assert(t0.stayed === 600 && t0.imps === 300 && t0.clicks === 30 && t0.leads === 9 && t0.customers === 3 && t0.cac === 96 && t0.ltv === 150 && t0.mrr === 90, "model self-check failed");
+console.assert(Math.abs(cumValue(500) - t0.ltv) < 1e-6 && cumValue(1) === START.monthly, "LTV curve self-check failed");
+console.assert(cplVerdict(t0)[0] === "okay" && cplVerdict(model({ ...START, drinks: 6 }))[0] === "low" && cplVerdict(model({ ...START, drinks: 60 }))[0] === "too high", "CPL verdict self-check failed");
+
+const n = (x) => Math.round(x).toLocaleString("en-US");
+const pct = (x) => +(x * 100).toFixed(1) + "%";
+const ratioPct = (a, b) => b ? pct(a / b) : "0%";
+const money = (x) => isFinite(x) ? "$" + Math.round(x).toLocaleString("en-US") : "∞";
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const F = { n, pct, money };
+const cnt = (v, f = "n") => `<span data-n="${v}" data-f="${f}">${F[f](v)}</span>`; // counts up on entry
+const NAMES = ["Maya", "Sofia", "Priya", "Zoe", "Luna", "Nina", "Ava", "Mia", "Isla", "Chloe", "Ella", "Ruby"];
+const COLORS = ["#e0527c", "#2bb3a8", "#4a6cf7", "#f0a020", "#2fa56b", "#9b5de5"];
+const nm = (k) => NAMES[k % NAMES.length], av = (k) => `<i class="av" style="--c:${COLORS[k % COLORS.length]}"></i>`;
+const win = (title) => `<div class="wh"><i></i><i></i><i></i><span>${title}</span></div>`;
+const chips = (from, count, d0) => Array.from({ length: Math.min(count, 4) }, (_, k) => `<div class="chip rise" style="--d:${d0 + k * .12}s">${av(from + k)}${nm(from + k)}</div>`).join("") + (count > 4 ? `<div class="chip">+${count - 4} more</div>` : "");
+
+// ---- The Velvet Owl map (step 1) ----
+const TABLES = [["T1", 14, 34], ["T2", 30, 34], ["T3", 14, 52], ["T4", 30, 52], ["T5", 14, 70], ["T6", 30, 70]];
+const BYS = [[22, 43], [7, 52], [9, 80], [52, 40], [58, 72], [44, 28], [22, 88], [64, 52], [40, 86], [92, 94], [46, 52], [60, 60], [66, 44], [56, 84], [38, 44], [24, 62], [48, 70], [70, 90], [62, 32], [8, 64]];
+const NAMED = [["Priya", 68, 30, "#4a6cf7", 160], ["Sofia", 30, 60, "#2bb3a8", 100], ["Maya", 52, 60, "#e0527c", 60], ["Nina", 76, 72, "#2fa56b", 150], ["Ava", 86, 84, "#f0a020", 160]];
+function mapHTML() {
+  const crowd = clamp(Math.round(S.visitors / 150), 2, BYS.length); // more traffic = more people on the floor
+  return `<div class="row vh"><span>The Velvet Owl · Fri 22:14 <i class="pill g">● live</i></span><i class="pill r">glances: 0</i></div>
+    <div class="map" role="img" aria-label="Bar floor plan with ${crowd + 5} people, none looking at Leo">
+      <div class="vbar">BAR<span></span></div>
+      <div class="booths">${["Marco", "Jake", "Dev"].map((b) => `<div><u class="ppl"></u>${b}</div>`).join("")}<em>BOOTHS</em></div>
+      <div class="floorpad">DANCE FLOOR</div><div class="dj">DJ</div><div class="door">DOOR</div>
+      ${TABLES.map(([t, x, y]) => `<div class="tbl" style="left:${x}%;top:${y}%">${t}</div>`).join("")}
+      ${BYS.slice(0, crowd).map(([x, y], k) => `<u class="ppl" style="left:${x}%;top:${y}%;--d:${.3 + k * .05}s"></u>`).join("")}
+      ${NAMED.map(([nmx, x, y, c, a]) => `<div class="who" style="left:${x}%;top:${y}%;--c:${c}"><div class="cone" style="--a:${a}deg"></div><b></b><span>${nmx}</span></div>`).join("")}
+      <div class="you" style="left:34%;top:2%">📍<span>YOU<small>Leo · 29</small></span></div>
+    </div>`;
+}
+function sparkPath() {
+  const ys = [.8, 1.15, .9, 1.25].map((f) => 58 - (S.visitors / 4 * f) / (3000 / 4 * 1.25) * 52);
+  return `M0 ${ys[0]} C50 ${ys[0]} 50 ${ys[1]} 100 ${ys[1]} S150 ${ys[2]} 200 ${ys[2]} S250 ${ys[3]} 300 ${ys[3]}`;
+}
+function gaugeSVG(frac, goalFrac) {
+  const ga = (-90 + goalFrac * 180) * Math.PI / 180, gx = 100 + Math.sin(ga) * 92, gy = 100 - Math.cos(ga) * 92;
+  return `<svg class="gsvg" viewBox="0 0 200 112" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#e0527c"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#2fa56b"/></linearGradient></defs>
+    <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="${gx}" cy="${gy}" r="4" fill="currentColor" opacity=".5"/><text x="${gx}" y="${gy - 7}" font-size="9" fill="currentColor" text-anchor="middle" opacity=".7">goal</text>
+    <g class="needle" style="transform:rotate(${-90 + clamp(frac, 0, 1) * 180}deg)"><line x1="100" y1="100" x2="100" y2="34" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="9" fill="currentColor"/></g></svg>`;
+}
+const CURSOR = `<svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l6.5 19 2.6-7.7L21 11z" fill="#1d1b2e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+
+// Goals Leo sets himself in this story (simple round numbers so the verdicts are easy to follow).
+const GOAL = { visitors: 1500, bounce: .35, ctr: .15, conv: .4, close: .3, churn: .1, ratio: 3 };
+
+const steps = [
+  { short: "TRAFFIC", chip: "Traffic",
+    cap: "If you go to a 🍸 bar and nobody's there to see you, you've got a **traffic** problem.",
+    widget: () => `<div class="w" style="--d:.1s">${mapHTML()}</div>
+      <div class="w" style="--d:.35s"><div class="row vh"><span>Traffic · this month</span><i class="pill ${S.visitors < GOAL.visitors ? "r" : "g"}">walked in: ${cnt(S.visitors)}</i></div>
+        <svg class="spark" viewBox="0 0 300 62" preserveAspectRatio="none" aria-hidden="true"><path class="draw" d="${sparkPath()}"/></svg>
+        <div class="row axis"><span>Fri 1</span><span>Fri 2</span><span>Fri 3</span><span>Fri 4</span></div></div>`,
+    hero: () => S.visitors < GOAL.visitors
+      ? ["low", "bad", "traffic", `${n(S.visitors)} people`, `Leo wants at least ${n(GOAL.visitors)} people a month. Drag the slider past that and watch this flip.`]
+      : ["high", "good", "traffic", `${n(S.visitors)} people`, `That beats Leo's goal of ${n(GOAL.visitors)}. More people in the room means more chances.`],
+    meaning: "Traffic is just how many people walk in. More people means more chances. But it doesn't tell you if anyone actually likes Leo yet.",
+    formula: "Traffic = how many people showed up",
+    calc: () => `${n(S.visitors)} people<small>That's 4 Friday nights at The Velvet Owl.</small>`,
+    saas: "How many people visit your website or app.",
+    slider: { key: "visitors", label: "People who walk in", min: 200, max: 3000, step: 100, fmt: n } },
+  { short: "BOUNCE", chip: "Bounce",
+    cap: "If she 👋 walks in and walks right back out, that's your **bounce** **rate.**",
+    widget: (d) => {
+      const left = Math.round(5 * S.bounce), ORDER = [0, 2, 4, 1, 3];
+      const rows = NAMES.slice(0, 5).map((g, k) => { const gone = ORDER.indexOf(k) < left, t = 40 + k * 3;
+        return `<tr class="rise" style="--d:${.35 + k * .15}s"><td>${av(k)}${g}</td><td>22:${t}</td><td>${gone ? `22:${t + 1}` : "—"}</td><td><i class="pill ${gone ? "r" : "g"}">${gone ? "left" : "stayed"}</i></td></tr>`; }).join("");
+      return `<div class="duo"><div class="w" style="--d:.1s">${win("Analytics · live")}
+          <table><thead><tr><th>VISITOR</th><th>ARRIVED</th><th>LEFT</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>
+          <div class="axis" style="margin-top:8px">${n(d.left)} of ${n(S.visitors)} people left within 5 minutes</div></div>
+        <div class="w thermo" style="--d:.3s"><div class="tube"><i style="height:${S.bounce * 100}%"></i><u style="bottom:${GOAL.bounce * 100}%" title="goal"></u></div><div><b>${cnt(S.bounce, "pct")}</b><br><small>bounce rate<br>dashed line = goal</small></div></div></div>`;
+    },
+    hero: (d) => S.bounce >= GOAL.bounce
+      ? ["high", "bad", "bounce rate", `${n(d.stayed)} people stay`, `Leo wants fewer than ${pct(GOAL.bounce)} to walk straight out. Right now it's ${pct(S.bounce)}.`]
+      : ["low", "good", "bounce rate", `${n(d.stayed)} people stay`, `Under Leo's ${pct(GOAL.bounce)} goal. Most people who come in actually stick around.`],
+    meaning: "Some people walk in, look around for a second, and leave. Bounce rate is the share of people who do that. They never even get close to Leo. Lower is better.",
+    formula: "Bounce rate = people who left right away ÷ people who walked in",
+    calc: (d) => `${n(d.left)} ÷ ${n(S.visitors)} = ${ratioPct(d.left, S.visitors)}<small>So ${n(d.stayed)} people actually stay.</small>`,
+    saas: "People who open your website and leave without clicking anything.",
+    slider: { key: "bounce", label: "Bounce rate (people who leave fast)", min: .1, max: .9, step: .05, fmt: pct } },
+  { short: "CTR", chip: "CTR",
+    cap: "If girls 👀 notice you but nobody comes over, that's your **click-through** **rate.**",
+    widget: (d) => `<div class="duo">
+        <div class="w" style="--d:.1s"><div class="ph">${av(5)}<div><b>Leo, 29 · at the bar</b><small>Sponsored · The Velvet Owl</small></div></div>
+          <div class="pic"><div class="sil"></div><span>🍸</span></div><div class="cta">Come say hi</div><div class="icons">♡ 💬 ↗</div>${CURSOR}</div>
+        <div class="w" style="--d:.3s"><div class="k2">girls see 👁</div>
+          ${NAMES.slice(0, 3).map((g, k) => `<div class="notif" style="--d:${.6 + k * .3}s">${av(k)}${g} · saw you 22:3${k + 1}</div>`).join("")}
+          <div class="mb"><span>noticed Leo ${cnt(d.imps)}</span><div class="bar"><i style="width:100%"></i></div></div>
+          <div class="mb pk"><span>came over ${cnt(d.clicks)}</span><div class="bar"><i style="width:${d.imps ? d.clicks / d.imps * 100 : 0}%"></i></div></div></div></div>
+      <div class="w gauge" style="--d:.5s">${gaugeSVG(S.ctr / .3, GOAL.ctr / .3)}<div><div class="k2">click-through rate</div><div style="font-size:30px;font-weight:800">${cnt(d.imps ? d.clicks / d.imps : 0, "pct")}</div><div class="axis">${n(d.clicks)} came over out of ${n(d.imps)} who noticed him</div></div></div>`,
+    hero: (d) => S.ctr < GOAL.ctr
+      ? ["low", "bad", "click-through rate", `${ratioPct(d.clicks, d.imps)} came over`, `Leo wants at least ${pct(GOAL.ctr)} of the people who notice him to walk over.`]
+      : ["good", "good", "click-through rate", `${ratioPct(d.clicks, d.imps)} came over`, `That beats Leo's ${pct(GOAL.ctr)} goal. People like what they see.`],
+    meaning: "When someone notices Leo, that's an 'impression'. When they actually walk over, that's a 'click'. CTR is how many of the people who noticed him actually came over.",
+    formula: "CTR = people who came over ÷ people who noticed Leo",
+    calc: (d) => `${n(d.clicks)} ÷ ${n(d.imps)} = ${ratioPct(d.clicks, d.imps)}<small>Half of the ${n(d.stayed)} people who stayed noticed Leo. That's ${n(d.imps)} impressions.</small>`,
+    saas: "Out of everyone who sees your ad, how many click on it.",
+    slider: { key: "ctr", label: "How eye-catching Leo is", min: .01, max: .3, step: .01, fmt: pct } },
+  { short: "CONVERT", chip: "Conversion", dark: true,
+    cap: "If she 💬 chats with you but won't give you her number, you've got a **conversion** problem.",
+    widget: (d) => {
+      const got = S.conv >= GOAL.conv, msgs = [["me", "so what do you do?"], ["her", "product designer, you?"], ["me", "I explain SaaS at bars"], ["her", "haha ok"], ["me", "can I get your number?"], ["her", got ? "sure 📱" : "maybe next time"]];
+      return `<div class="duo"><div class="w" style="--d:.1s"><div class="ph">${av(0)}<div><b>Maya</b><small>online · The Velvet Owl</small></div><i class="pill g">live</i></div>
+          ${msgs.map(([who, t], k) => `<div class="bub ${who}" style="--d:${.4 + k * .45}s">${t}</div>`).join("")}</div>
+        <div class="w share" style="--d:3s"><div class="k2">share contact</div><div class="bigav">${got ? "📱" : "🙅‍♀️"}</div><b>${got ? "number shared" : "no number"}</b></div></div>
+      <div class="w" style="--d:.4s"><div class="row vh"><span>Funnel · Leo · this month</span><i class="pill g">live</i></div>
+        <div class="stages"><div class="stg"><small>STAGE 1</small><b>chats ${cnt(d.clicks)}</b></div><div class="flow"><i></i><i></i><i></i></div><div class="stg dash"><small>STAGE 2</small><b>numbers ${cnt(d.leads)}</b></div></div>
+        <div class="axis">${n(d.leads)} of ${n(d.clicks)} chats ended with a number</div></div>`;
+    },
+    hero: (d) => S.conv < GOAL.conv
+      ? ["low", "bad", "conversion", `${ratioPct(d.leads, d.clicks)} gave their number`, `Leo wants at least ${pct(GOAL.conv)} of his chats to end with a number.`]
+      : ["high", "good", "conversion", `${ratioPct(d.leads, d.clicks)} gave their number`, `Above Leo's ${pct(GOAL.conv)} goal. His chat game is working.`],
+    meaning: "Conversion rate is how many people do the thing you want. Here, that's giving Leo their number. Someone who gives their number is a 'lead': interested, but not dating him yet.",
+    formula: "Conversion rate = people who gave their number ÷ people who came over",
+    calc: (d) => `${n(d.leads)} ÷ ${n(d.clicks)} = ${ratioPct(d.leads, d.clicks)}<small>These ${n(d.leads)} people are Leo's leads.</small>`,
+    saas: "Visitors who sign up for a free trial or book a demo.",
+    slider: { key: "conv", label: "How good Leo is at chatting", min: .05, max: .8, step: .05, fmt: pct } },
+  { short: "PIPELINE", chip: "Pipeline",
+    cap: "A 📱 number is just a lead. It only counts once she's actually **dating** you.",
+    widget: (d) => `<div class="w" style="--d:.1s"><div class="ph">${av(4)}<div><b>Nina · lead</b><small>met at The Velvet Owl · Table 4</small></div><i class="pill p">looking good</i></div>
+        ${["single", "laughs at your jokes", "lives 10 min away", "wants a 2nd date"].map((t, k) => `<div class="chk rise" style="--d:${.4 + k * .3}s"><i>✓</i>${t}</div>`).join("")}</div>
+      <div class="w kanban" style="--d:.5s">
+        <div class="col"><div class="k2">Numbers · ${cnt(d.leads)}</div>${chips(0, d.leads, .8)}</div>
+        <div class="col"><div class="k2">Dating · ${cnt(d.customers)}</div>${chips(0, d.customers, 1.4)}</div>
+        <div class="col"><div class="k2">Ghosted · ${cnt(d.leads - d.customers)}</div>${chips(d.customers, d.leads - d.customers, 1.8)}</div></div>`,
+    hero: (d) => [n(d.customers), S.close >= GOAL.close ? "good" : "bad", d.customers === 1 ? "date" : "dates", `${pct(S.close)} of numbers turned into dates`,
+      S.close >= GOAL.close ? `Leo wants at least ${pct(GOAL.close)} of his numbers to become dates. He's there.` : `Leo wants at least ${pct(GOAL.close)} of his numbers to become dates. Not yet.`],
+    meaning: "Leo's pipeline is everyone he's still texting. The close rate is how many of them turn into actual dates. In this story, a 'customer' is someone who keeps dating Leo every month.",
+    formula: "Customers = leads × close rate",
+    calc: (d) => `${n(d.leads)} × ${pct(S.close)} ≈ ${n(d.customers)}<small>Rounded, because you can't date 0.97 of a person.</small>`,
+    saas: "Free-trial users who start paying, or sales deals that get signed.",
+    slider: { key: "close", label: "Close rate (numbers that turn into dates)", min: .05, max: .8, step: .01, fmt: pct } },
+  { short: "CPL · CAC", chip: "CPL & CAC", dark: true,
+    cap: "If you're 💸 buying drinks to get noticed, you're doing **paid** **acquisition.**",
+    widget: (d) => {
+      const [word, tone] = cplVerdict(d), cheap = d.leadValue / 3, top = Math.max(d.leadValue * 2, 1), at = clamp(d.cpl / top * 100, 0, 100);
+      return `<div class="duo"><div style="display:flex;flex-direction:column;gap:14px">
+          <div class="cc"><div class="chipc"></div><b>LEO · •••• ••••</b><i class="pill g">✓ approved</i></div>
+          <div class="w" style="--d:.6s"><div class="row vh"><span>Campaign · Attention</span><i class="pill g">● active</i></div>
+            <div class="row"><span>Drinks bought</span><b>${cnt(S.drinks)}</b></div><div class="row"><span>Spent</span><b style="font-size:24px">${cnt(d.spend, "money")}</b></div>
+            <div class="row" style="margin-top:10px"><span>Boost · drinks for the table</span><div class="toggle"></div></div>${CURSOR}</div></div>
+        <div class="w receipt"><div class="rh">THE VELVET OWL<small>TABLE 4 · FRIDAYS THIS MONTH</small></div>
+          <div class="rl"><span>Drinks ×${n(S.drinks)} @ $16</span><span>${money(d.spend)}</span></div>
+          <div class="rl total"><span>TOTAL</span><span>${money(d.spend)}</span></div>
+          <div class="rl"><span>Numbers (leads)</span><span>${n(d.leads)}</span></div><div class="rl"><b>CPL</b><b>${money(d.cpl)}</b></div>
+          <div class="rl"><span>Dates (customers)</span><span>${n(d.customers)}</span></div><div class="rl"><b>CAC</b><b>${money(d.cac)}</b></div>
+          <div class="barcode"></div><div class="stamp ${tone}">${money(d.cpl)} PER LEAD</div></div></div>
+      <div class="w" style="--d:.8s"><div class="row vh"><span>Is ${money(d.cpl)} a good price for one number?</span><i class="pill ${tone}">${word}</i></div>
+        <div class="meter" role="img" aria-label="CPL ${money(d.cpl)}: cheap up to ${money(cheap)}, worth ${money(d.leadValue)}"><i class="z1" style="width:${cheap / top * 100}%"></i><i class="z2" style="width:${(d.leadValue - cheap) / top * 100}%"></i><i class="z3"></i><b style="left:${at}%"></b></div>
+        <div class="row axis"><span>cheap: up to ${money(cheap)}</span><span>okay: up to ${money(d.leadValue)}</span><span>too high: more</span></div>
+        <div class="axis" style="margin-top:6px">Why? A date is worth ${money(d.ltv)} to Leo (that's LTV, step 9), and ${pct(S.close)} of numbers become dates. So one number is worth about ${money(d.ltv)} × ${pct(S.close)} = ${money(d.leadValue)}.</div></div>`;
+    },
+    hero: (d) => { const [word, tone] = cplVerdict(d), cheap = d.leadValue / 3;
+      return [word, tone, "cost per lead", `CPL ${money(d.cpl)} · CAC ${money(d.cac)}`,
+        tone === "good" ? `Each number costs Leo less than a third of what it's worth (${money(cheap)}). Nice deal.`
+        : tone === "ok" ? `Each number costs less than it's worth (${money(d.leadValue)}), but more than the cheap zone (${money(cheap)}). Try fewer drinks.`
+        : `Leo pays more for a number than it's worth (${money(d.leadValue)}). He's losing money on every one.`]; },
+    meaning: "Getting noticed costs money. CPL (cost per lead) is what each phone number cost Leo. CAC (customer acquisition cost) is what each actual date cost him. CAC is always bigger, because not every number turns into a date.",
+    formula: "CPL = money spent ÷ numbers<br>CAC = money spent ÷ dates",
+    calc: (d) => `CPL: ${money(d.spend)} ÷ ${n(d.leads)} = ${money(d.cpl)}<br>CAC: ${money(d.spend)} ÷ ${n(d.customers)} = ${money(d.cac)}<small>${d.leads ? `Leo still gets the same ${n(d.leads)} numbers, so every extra drink makes each number cost more.` : "No numbers yet, so each one costs ∞. Go back and boost CTR or conversion."}</small>`,
+    saas: "Money spent on ads and sales, divided by new sign-ups (CPL) or by new paying customers (CAC).",
+    slider: { key: "drinks", label: "Drinks Leo buys", min: 0, step: 1, fmt: (v) => `${n(v)} drinks × $16 = ${money(v * 16)}`,
+      max: (d) => Math.max(60, Math.ceil(d.leads * d.leadValue * 2 / S.drinkPrice)) } }, // range always reaches the "too high" zone
+  { short: "MRR", chip: "MRR",
+    cap: "Every month she ❤️ sticks around, she's **recurring** **revenue.**",
+    widget: (d) => `<div class="w" style="--d:.1s"><div class="row vh"><span>Subscriptions · Leo</span><i class="pill g">MRR ${cnt(d.mrr, "money")}</i></div>
+        ${Array.from({ length: Math.min(d.customers, 5) }, (_, k) => `<div class="sub rise" style="--d:${.4 + k * .2}s"><span>${av(k)}${nm(k)}</span><span>${money(S.monthly)} / month</span><i class="pill g">active</i></div>`).join("")}
+        ${d.customers > 5 ? `<div class="sub"><span>+${d.customers - 5} more</span></div>` : d.customers ? "" : `<div class="sub"><span>No dates yet, so no MRR. Go back to Pipeline.</span></div>`}</div>
+      <div class="w" style="--d:.5s"><div class="row vh"><span>The same ${money(d.mrr)} comes back every month</span><i class="pill p">ARR ${cnt(d.mrr * 12, "money")}</i></div>
+        <div class="bars12">${Array.from({ length: 12 }, (_, m) => `<i style="height:${d.customers ? clamp(S.monthly, 4, 100) : 2}%;--d:${.8 + m * .07}s" title="Month ${m + 1}: ${money(d.mrr)}"></i>`).join("")}</div>
+        <div class="row axis"><span>Month 1</span><span>Month 6</span><span>Month 12</span></div><div class="axis">Bar height = price per date (full height = $100).</div></div>`,
+    hero: (d) => [money(d.mrr), "acc", "MRR", `ARR ${money(d.mrr * 12)} a year`, `${n(d.customers)} ${d.customers === 1 ? "date" : "dates"} × ${money(S.monthly)}. Every extra date adds another ${money(S.monthly)} a month.`],
+    meaning: "Pretend everyone dating Leo is like a subscription, worth the same amount to him every month. MRR (monthly recurring revenue) is the money that comes in every month without Leo having to win it again.",
+    formula: "MRR = customers × price per month<br>ARR = MRR × 12",
+    calc: (d) => `${n(d.customers)} × ${money(S.monthly)} = ${money(d.mrr)} a month<small>ARR (a whole year): ${money(d.mrr * 12)}</small>`,
+    saas: "All the subscription money you bill every month, like Netflix charging every subscriber.",
+    slider: { key: "monthly", label: "What each date is worth per month", min: 5, max: 100, step: 5, fmt: money } },
+  { short: "CHURN", chip: "Churn",
+    cap: "If she 💔 stops replying, that's **churn.**",
+    widget: () => `<div class="w" style="--d:.1s">${win("Retention · start with 100 dates")}
+        <div class="grid12">${Array.from({ length: 12 }, (_, m) => { const left = (1 - S.churn) ** (m + 1), ok = left >= .5;
+          return `<div class="cell rise ${ok ? "ok" : "no"}" style="--d:${.3 + m * .09}s"><small>month ${m + 1}</small><b>${ok ? "✓" : "✕"}</b><span>${Math.round(left * 100)} left</span></div>`; }).join("")}</div>
+        <div class="axis" style="margin-top:10px">Green = at least half of the 100 are still dating Leo.</div></div>`,
+    hero: () => S.churn >= GOAL.churn
+      ? ["high", "bad", "churn", `${pct(S.churn)} leave · ${pct(1 - S.churn)} stay`, `Leo wants fewer than ${pct(GOAL.churn)} to leave each month. Drag churn down and watch the grid turn green.`]
+      : ["good", "good", "retention", `${pct(S.churn)} leave · ${pct(1 - S.churn)} stay`, `Under Leo's ${pct(GOAL.churn)} goal. Most dates stick around for months.`],
+    meaning: "Retention is how many people stay for another month. Churn is how many leave. The two always add up to 100%: if 20% leave, 80% stay.",
+    formula: "Churn = people who left this month ÷ people at the start of the month<br>Retention = 100% − churn",
+    calc: (d) => `${n(S.churn * 100)} out of every 100 leave each month<small>So ${pct(1 - S.churn)} stay. On average a date lasts 1 ÷ ${pct(S.churn)} = ${d.months.toFixed(1)} months.</small>`,
+    saas: "Subscribers who cancel each month (churn) vs the ones who keep paying (retention).",
+    slider: { key: "churn", label: "Monthly churn (people who leave)", min: .02, max: .5, step: .01, fmt: pct } },
+  { short: "LTV", chip: "LTV",
+    cap: "If she ❤️ stays longer, your **lifetime** **value** goes up.",
+    widget: (d) => {
+      const M = 24, top = S.monthly * M * 1.08, X = (m) => 20 + m / M * 290, Y = (v) => 170 - v / top * 150; // fixed scale so lower churn visibly lifts the curve
+      const pts = Array.from({ length: M + 1 }, (_, m) => `${X(m).toFixed(1)} ${Y(cumValue(m)).toFixed(1)}`);
+      const ex = X(M), ey = Y(cumValue(M)), ly = Y(d.ltv), onChart = ly >= 14;
+      return `<div class="w" style="--d:.1s">${win(`Lifetime value · one date · ${money(S.monthly)} a month`)}
+        <svg class="ltvsvg" viewBox="0 0 330 190" aria-label="Money from one date climbs towards ${money(d.ltv)}">
+          ${onChart ? `<line x1="20" x2="310" y1="${ly}" y2="${ly}" stroke="#2fa56b" stroke-dasharray="4 4" opacity=".6"/><text x="22" y="${ly - 6}" font-size="11" fill="#2fa56b" font-weight="700">LTV ${money(d.ltv)}: where the line ends up</text>`
+            : `<text x="22" y="12" font-size="11" fill="#2fa56b" font-weight="700">LTV ${money(d.ltv)}: still climbing past 2 years ↑</text>`}
+          <path d="M${pts.join(" L")} L${ex} 170 L20 170Z" fill="#2fa56b" opacity=".08"/>
+          <path class="ltvline" d="M${pts.join(" L")}"/>
+          <g class="endpill"><rect x="${ex - 78}" y="${ey + 8}" width="78" height="22" rx="11" fill="#2fa56b"/><text x="${ex - 39}" y="${ey + 23}" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">↑ goes up</text></g>
+          ${[0, 6, 12, 18, 24].map((m) => `<text x="${X(m)}" y="186" font-size="10" fill="#8a86a8" text-anchor="middle">${m} mo</text>`).join("")}
+        </svg><div class="axis">After 12 months: ${money(cumValue(12))}. Over the whole relationship: ${money(d.ltv)}.</div></div>`;
+    },
+    hero: (d) => [money(d.ltv), "acc", "lifetime value", `about ${d.months.toFixed(1)} months × ${money(S.monthly)}`, "Lower churn means she stays longer, and longer means a bigger LTV. Drag the slider left and watch the line climb."],
+    meaning: "LTV (lifetime value) is all the money one customer brings in before they leave. It's the monthly price times how many months they usually stay.",
+    formula: "LTV = price per month × months they stay<br>(same thing as price ÷ churn)",
+    calc: (d) => `${money(S.monthly)} × ${d.months.toFixed(1)} months = ${money(d.ltv)}`,
+    saas: "How much money an average customer brings in over their whole subscription.",
+    slider: { key: "churn", label: "Monthly churn (lower = she stays longer)", min: .02, max: .5, step: .01, fmt: pct } },
+  { short: "HEALTH", chip: "Health check", dark: true,
+    cap: "Get dates for less than they're 💜 worth, and you've got a **healthy** business.",
+    widget: (d) => {
+      const tilt = clamp((d.ratio - 1) * 6, -14, 14); // heavier side goes down
+      return `<div class="w scale" style="--d:.1s"><div class="k2">CAC vs LTV · goal: LTV ≥ 3 × CAC = ${money(d.cac * GOAL.ratio)}</div>
+        <div class="postv"></div><div class="base"></div>
+        <div class="beam" style="transform:rotate(${tilt}deg)">
+          <div class="pan l" style="transform:rotate(${-tilt}deg)"><div class="wt bad">CAC<br>${money(d.cac)}</div></div>
+          <div class="pan r" style="transform:rotate(${-tilt}deg)"><div class="wt good">LTV<br>${money(d.ltv)}</div></div></div>
+        <div class="pivot"></div></div>`;
+    },
+    hero: (d) => d.ratio >= GOAL.ratio
+      ? ["healthy", "good", "business", `LTV:CAC ${d.ratio.toFixed(1)}×`, `Each date is worth at least 3× what it cost to get. Leo's making good money.`]
+      : ["unhealthy", "bad", "business", `LTV:CAC ${d.ratio.toFixed(1)}× (goal 3×)`, d.ratio >= 1 ? "Leo makes a little back on each date, but not enough. Try the buttons on the right." : "Leo spends more to get a date than the date is worth. Try the buttons on the right."],
+    meaning: "Now compare what a date is worth (LTV) with what it cost to get (CAC). A common rule: LTV should be at least 3 times CAC. Payback is how many months it takes to earn back what you spent.",
+    formula: "LTV : CAC = LTV ÷ CAC<br>Payback = CAC ÷ price per month",
+    calc: (d) => `<span class="${d.ratio >= GOAL.ratio ? "good" : "bad"}">${money(d.ltv)} ÷ ${money(d.cac)} = ${d.ratio.toFixed(1)}×</span>
+      <small>Payback: ${isFinite(d.payback) ? d.payback.toFixed(1) + " months" : "never"}.</small>
+      <div class="k">The whole funnel</div><div class="funnel">${[["Walked in", S.visitors], ["Stayed", d.stayed], ["Noticed Leo", d.imps], ["Came over", d.clicks], ["Gave number", d.leads], ["Dating", d.customers]]
+        .map(([l, v]) => `<div><span>${l}</span><i style="width:${Math.max(2, v / S.visitors * 100)}%"></i><b>${n(v)}</b></div>`).join("")}</div>`,
+    saas: "Investors check LTV:CAC to see if a company's growth makes money or burns it.",
+    whatif: [["Cut churn to 5%", { churn: .05 }], ["Buy only 6 drinks", { drinks: 6 }], ["Charge $60 a month", { monthly: 60 }], ["Back to the start", START]] },
+];
+
+let step = 0, lastWord = "";
+const $ = (id) => document.getElementById(id);
+const pos = (i) => 4 + i * 92 / (steps.length - 1);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function capHTML(s) { // "**word**" = purple emphasis; every word gets a staggered reveal
+  return s.split(" ").map((w, i) => { const b = /^\*\*(.+)\*\*$/.exec(w); return `<span style="animation-delay:${i * 90}ms">${b ? `<b>${b[1]}</b>` : w}</span>`; }).join(" ");
+}
+function countUp(root, still) {
+  root.querySelectorAll("[data-n]").forEach((el) => {
+    const v = +el.dataset.n, f = F[el.dataset.f];
+    if (still || reduce || !isFinite(v)) { el.textContent = f(v); return; }
+    const t0 = performance.now(), tick = (t) => { const p = Math.min(1, (t - t0) / 900); el.textContent = f(v * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+}
+function update(still) {
+  const st = steps[step], d = model(S), [word, tone, rest, val, rule] = st.hero(d);
+  for (const id of ["widget", "hero"]) $(id).classList.toggle("still", !!still);
+  $("widget").innerHTML = st.widget(d);
+  const flip = still && word !== lastWord ? " flip" : ""; // pop the verdict word when a slider changes it
+  $("hero").innerHTML = `<div><span class="tone ${tone}${flip}">${word}</span> ${rest}</div><i class="hv">${val}</i><div class="rule">${rule}</div>`;
+  lastWord = word;
+  $("calc").innerHTML = st.calc(d);
+  if (st.slider) $("sl").textContent = `${st.slider.label}: ${st.slider.fmt(S[st.slider.key])}`;
+  countUp($("widget"), still);
+}
+function render() {
+  const st = steps[step], sl = st.slider, d = model(S);
+  const max = sl && (typeof sl.max === "function" ? sl.max(d) : sl.max);
+  if (sl) S[sl.key] = clamp(S[sl.key], sl.min, max);
+  document.body.classList.toggle("dark", !!st.dark);
+  $("dot").style.left = pos(step) + "%";
+  $("fill").style.width = (step / (steps.length - 1) * 100) + "%";
+  document.querySelectorAll(".stop").forEach((b, i) => { b.className = `stop ${i % 2 ? "top" : "bot"} ${i === step ? "on" : i < step ? "done" : ""}`; b.setAttribute("aria-selected", i === step); });
+  $("stepno").textContent = `Step ${step + 1} of ${steps.length} · ${st.chip}`;
+  $("cap").innerHTML = capHTML(st.cap);
+  $("lesson").innerHTML = `<div class="k">What it means</div><p>${st.meaning}</p>
+    <div class="k">How to work it out</div><div class="formula">${st.formula}</div>
+    <div class="k">Leo's numbers</div><div class="calc" id="calc"></div>
+    ${sl ? `<div class="k">Try it</div><label><span id="sl"></span><input id="s" type="range" min="${sl.min}" max="${max}" step="${sl.step}" value="${S[sl.key]}"></label><div class="hint">Drag it and watch the big word on the left change.</div>` : ""}
+    ${st.whatif ? `<div class="k">Try a fix</div><div class="whatif">${st.whatif.map(([t], i) => `<button data-w="${i}">${t}</button>`).join("")}</div>` : ""}
+    <div class="k">In SaaS terms</div><p class="saas">${st.saas}</p>
+    <nav><button class="ghost" id="prev" ${step ? "" : "disabled"}>Back</button><button id="next">${step === steps.length - 1 ? "Start over" : "Next: " + steps[step + 1].chip}</button></nav>`;
+  if (sl) $("s").oninput = (e) => { S[sl.key] = +e.target.value; update(true); };
+  $("lesson").querySelectorAll("[data-w]").forEach((b) => b.onclick = () => { Object.assign(S, st.whatif[+b.dataset.w][1]); update(true); });
+  $("prev").onclick = () => { step--; render(); };
+  $("next").onclick = () => { step = (step + 1) % steps.length; render(); };
+  lastWord = "";
+  update(false);
+}
+
+$("subway").innerHTML = `<div class="line"><i id="fill"></i></div>` + steps.map((s, i) => `<i class="tick" style="left:${pos(i)}%"></i><button class="stop" role="tab" style="left:${pos(i)}%" data-i="${i}">${s.short}</button>`).join("") + `<div class="dot" id="dot"></div>`;
+$("subway").onclick = (e) => { if (e.target.dataset.i) { step = +e.target.dataset.i; render(); } };
+$("reset").onclick = () => { Object.assign(S, START); render(); };
+addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight" && step < steps.length - 1) { step++; render(); } if (e.key === "ArrowLeft" && step) { step--; render(); } });
+render();
+</script>
+</body>
+</html>
