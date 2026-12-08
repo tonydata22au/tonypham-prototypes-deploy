@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lending Desk</title>
+<meta name="description" content="How a pay-later loan works, from one loan to its group to the whole loan book, with the SQL behind every number. A learning project on made-up data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <span class="brand">The Lending Desk</span>
+  <p id="illustrative-badge" class="badge">Illustrative: made-up data, learning project</p>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">The Lending Desk</h1>
+    <p class="lede">Follow one pay-later loan up close, then the group it belongs to, then the whole loan book. Scroll to read the story, or skip ahead and run the desk yourself.</p>
+    <p class="lede-note">A pay-later app lets people buy now and pay next month, and many also offer quick cash loans. Here we follow a made-up pay-later purchase: the lender pays the shop, and the customer owes the lender.</p>
+    <p class="lede-note">This learning project uses no real company's figures and does not describe any lender's rules.</p>
+    <!-- The first thing Tab reaches: nothing above it is focusable. -->
+    <a id="skip-to-desk" class="skip" href="#desk">Skip to the desk</a>
+  </section>
+
+  <section id="story" aria-label="The story of one loan">
+    <div id="stage" data-camera="loan" role="img" aria-label="Close shot: loan card, at cutoff 550">
+      <!-- app.js draws the world into #camera. The captions carry the words, so the drawing is hidden from screen readers; the stage's label names the shot. -->
+      <svg id="world" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g id="camera"></g></svg>
+    </div>
+    <div class="steps">
+<!-- shots:start -->
+<article class="step" data-step="s1" data-act="close" data-camera="loan" data-cutoff="550">
+  <p class="step-meta"><span>Close shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <p class="step-analyst">Typically, a lending analyst checks every loan like this each month and flags the ones that slip.</p>
+  <h2 class="step-h">A customer scoring 610 takes one Pay later loan</h2>
+  <p class="step-cap">The Pay later loan starts at 3.0M VND and is followed monthly.</p>
+</article>
+<article class="step" data-step="s2" data-act="close" data-camera="loan_score" data-cutoff="550">
+  <p class="step-meta"><span>Close shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <h2 class="step-h">A score of 610 clears the cutoff of 550</h2>
+  <p class="step-cap">At cutoff 550, the loan is approved because its score is 610.</p>
+</article>
+<article class="step" data-step="s3" data-act="close" data-camera="loan_months" data-cutoff="550">
+  <p class="step-meta"><span>Close shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <h2 class="step-h">This borrower fell behind, then paid everything back</h2>
+  <p class="step-everyday">You lend a friend money for a phone, and a payment is due each month. They paid on time, fell behind in months 10 to 11 of the loan, then caught up.</p>
+  <p class="step-cap">The loan went late, then caught up and ended the year current.</p>
+  <p class="step-note">Current means caught up on payments. Here, late means 31 or more days past due, and bad means reaching 90 or more days past due within its 12 months.</p>
+  <p class="step-note">A late loan can still be paid back, but a bad loan usually is lost, so lenders watch late loans closely: late money may come back, lost money is a loss.</p>
+</article>
+<article class="step" data-step="s4" data-act="medium" data-camera="vintage" data-cutoff="550">
+  <p class="step-meta"><span>Medium shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <p class="step-analyst">Typically, the analyst compares groups of loans and checks whether the forecasts held.</p>
+  <h2 class="step-h">Loans that start in the same month are tracked as one group</h2>
+  <p class="step-everyday">Like a school class, everyone who joined in the same month is one group, and teachers compare classes at the same age.</p>
+  <p class="step-cap">Of loans that started in the same month as ours, 4.6% had gone bad by the last month.</p>
+  <p class="step-note">Start month: the month a loan began. Month of the loan: how far into its life a loan is, counted in months from the month it began.</p>
+</article>
+<article class="step" data-step="s5" data-act="medium" data-camera="bands" data-cutoff="550">
+  <p class="step-meta"><span>Medium shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <h2 class="step-h">A score sorts people into risk groups, then the lender checks the forecast</h2>
+  <p class="step-everyday">A score band is a group of similar scores. Like a weather forecast you check against the real rain, the lender&#x27;s forecast is the bad rate it expected.</p>
+  <p class="step-cap">In its score band, loans were predicted to go bad at 4.0% and did so at 3.8%.</p>
+  <p class="step-note">Here, a score band spans 100 scores. The prediction uses loans from start months 1 to 6; the later result uses start months 7 to 12.</p>
+</article>
+<article class="step" data-step="s6" data-act="medium" data-camera="roll" data-cutoff="550">
+  <p class="step-meta"><span>Medium shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <h2 class="step-h">A loan that falls behind either gets worse or recovers</h2>
+  <p class="step-everyday">Like a bill that ends up paid after a delay or never paid, a loan that is behind either catches up or slips further. Lenders call these cure and roll.</p>
+  <p class="step-cap">Month to month, loans just behind slip further 29.4% of the time and catch up 45.8%.</p>
+  <p class="step-note">Roll means it gets worse; cure means it recovers.</p>
+  <p class="step-note">Just behind means 1 to 30 days past due. These percentages count moves from one month to the next; one loan can count several times.</p>
+</article>
+<article class="step" data-step="s7" data-act="wide" data-camera="book" data-cutoff="550">
+  <p class="step-meta"><span>Wide shot</span> <span class="step-cut">At cutoff 550</span></p>
+  <p class="step-analyst">Typically, the analyst reports the health of all loans together and investigates when a number moves.</p>
+  <h2 class="step-h">Three numbers show the health of all loans</h2>
+  <p class="step-everyday">Picture a shop that lets customers pay later: how many it says yes to, how many never pay, and the money left after costs. The loan book is the set of approved loans customers took.</p>
+  <p class="step-cap">The book approves 64.4% of applicants and 3.8% of its loans go bad, against 6.6% at cutoff 300.</p>
+  <p class="step-note">Money kept means fees and interest minus funding cost, running cost and loss over each loan&#x27;s 12 months. All fees and costs here are made up.</p>
+  <a class="assume-tag" href="#desk">Fees and costs are made up: see Assumptions</a>
+</article>
+<article class="step" data-step="s8" data-act="wide" data-camera="tradeoff" data-cutoff="live">
+  <p class="step-meta"><span>Wide shot</span> <span class="step-cut">Live cutoff</span></p>
+  <h2 class="step-h">Raising the score bar approves fewer people, and fewer loans go bad</h2>
+  <p class="step-everyday">Like a club doorman raising the age limit: fewer people get in, fewer problems, fewer customers. The cutoff is the lowest score the lender approves.</p>
+  <p class="step-cap">A higher cutoff never approves more applicants, and at cutoff 550 the book keeps 1029.4M VND.</p>
+  <a class="assume-tag" href="#desk">Fees and costs are made up: see Assumptions</a>
+</article>
+<article class="step" data-step="s9" data-act="wide" data-camera="case" data-cutoff="300">
+  <p class="step-meta"><span>Wide shot</span> <span class="step-cut">At cutoff 300</span></p>
+  <h2 class="step-h">Why did one month&#x27;s late rate jump?</h2>
+  <p class="step-everyday">When a school&#x27;s average exam score drops, maybe harder students joined, and the teaching is the same. Lenders call this a change in mix: who applied changed.</p>
+  <p class="step-cap">At cutoff 300, who applied explains 1.17 points of the 1.33 points rise for the book&#x27;s start month 9 loans.</p>
+  <p class="step-note">The case uses cutoff 300, where almost everyone is approved, so the mix of who applied shows.</p>
+  <p class="step-note">Points means percentage points: subtract the earlier percentage from the later one.</p>
+</article>
+<article class="case-step" data-rca="confirm">
+  <p class="step-meta"><span>Case file</span> <span class="step-cut">Step 1 of 5</span></p>
+  <h3>Confirm the jump is real</h3>
+  <p class="case-everyday">First check the change is real, like counting the exam scores again before blaming anyone.</p>
+  <p>Loans from start months 1 to 8 ran late at 4.44% by month 5 of the loan. Start month 9 ran late at 5.77%, a rise of 1.33 points.</p>
+</article>
+<article class="case-step" data-rca="when">
+  <p class="step-meta"><span>Case file</span> <span class="step-cut">Step 2 of 5</span></p>
+  <h3>Find when it happened</h3>
+  <p class="case-everyday">Then find where the change sits, like spotting which class the low scores came from.</p>
+  <p>At cutoff 300, the jump sits in loans from start month 9, measured at month 5 of the loan. Start months 10 to 12 fell back to 4.33%, 4.25% and 4.50%.</p>
+</article>
+<article class="case-step" data-rca="split">
+  <p class="step-meta"><span>Case file</span> <span class="step-cut">Step 3 of 5</span></p>
+  <h3>Split the rise</h3>
+  <p class="case-everyday">Then ask whether scores fell because students got worse or because different students came.</p>
+  <p>Who applied explains 1.17 points of the 1.33 points rise. The bands&#x27; own late rates add 0.08 points, and the overlap, where both changed at once, adds 0.08 points.</p>
+</article>
+<article class="case-step" data-rca="rule_out">
+  <p class="step-meta"><span>Case file</span> <span class="step-cut">Step 4 of 5</span></p>
+  <h3>A broken model looks unlikely</h3>
+  <p class="case-everyday">Check the teaching too: if each kind of student scored about as before, the teaching is probably fine.</p>
+  <p>Taken together, the bands&#x27; own late rates added only 0.08 points, against 1.17 points from who applied. Backtest forecasts stay within 0.63 points in bands of a thousand or more loans, which leaves out the smallest bands.</p>
+</article>
+<article class="case-step" data-rca="verdict">
+  <p class="step-meta"><span>Case file</span> <span class="step-cut">Step 5 of 5</span></p>
+  <h3>Verdict: most likely, who applied changed</h3>
+  <p class="case-everyday">Most likely different students joined; the class records support that and cannot prove it alone.</p>
+  <p>The lowest score band grew from 4.03% to 12.58% of the loans, so who applied changed. The split supports this answer; it does not prove it.</p>
+</article>
+<!-- shots:end -->
+    </div>
+  </section>
+
+  <section id="desk" tabindex="-1" aria-labelledby="desk-h">
+    <noscript><p class="note noscript">The story above reads without JavaScript; the interactive desk needs it.</p></noscript>
+    <!-- Pinned to the bottom of the screen from step 8 on (and in the desk); it sits here so Tab reaches it before the tiles. -->
+    <div id="cutoff-control" class="control" hidden>
+      <label class="cut" for="cutoff">Approve scores from <output id="cutoff-out" for="cutoff">550</output></label>
+      <span class="cut-range"><span aria-hidden="true">300</span><input type="range" id="cutoff" autocomplete="off" min="300" max="800" step="25" value="550" disabled><span aria-hidden="true">800</span></span>
+      <p id="lock-note" class="lock-note" hidden>Locked at 300 for the case. <span id="lock-how">Leave it to play again.</span></p>
+    </div>
+    <div class="desk-grid">
+      <div class="left">
+        <div class="desk-bar card">
+          <h2 id="desk-h" class="desk-h">Now move the cutoff and click anything to learn it</h2>
+          <button id="detective-start" class="btn" type="button" aria-expanded="false" aria-controls="detective">Detective: why did month 9 jump? (slider moves to 300)</button>
+        </div>
+        <!-- The three numbers first; the toggle opens the other eleven of the 14 metrics. -->
+        <div>
+          <div id="kpis" class="tiles kpis"></div>
+          <div class="kpi-note"><p class="note">Arrows compare each number with cutoff 300, where almost everyone is approved.</p><button class="assume-btn" type="button">Assumptions</button></div>
+        </div>
+        <div>
+          <button id="all-metrics" class="btn ghost" type="button" aria-expanded="false" aria-controls="more-metrics">All 14 metrics</button>
+          <div id="more-metrics" class="chips" hidden></div>
+        </div>
+
+        <div id="charts" class="charts">
+          <figure id="ch-vintage" class="chart card">
+            <figcaption class="chart-top"><button class="chart-h" type="button" data-open="vintage"></button><span class="hint">Share of loans late (31+ days) by month of the loan, one line per start month.</span></figcaption>
+            <div class="plot"></div>
+          </figure>
+          <figure id="ch-roll" class="chart card">
+            <figcaption class="chart-top"><button class="chart-h" type="button" data-open="roll_rate"></button><span class="hint">Where loans in each state are one month later.</span></figcaption>
+            <div class="plot roll"></div>
+          </figure>
+          <figure id="ch-backtest" class="chart card">
+            <figcaption class="chart-top"><button class="chart-h" type="button" data-open="backtest"></button><span class="hint"><i class="sw s-pred"></i>predicted (start months 1 to 6) <i class="sw s-act"></i>actual (start months 7 to 12), bad rate by score band</span></figcaption>
+            <div class="plot"></div>
+          </figure>
+          <figure id="ch-tradeoff" class="chart card">
+            <figcaption class="chart-top"><button class="chart-h" type="button" data-open="cutoff_tradeoff"></button><span class="hint">All 21 cutoffs; the line marks yours.</span><button class="assume-btn" type="button">Assumptions</button></figcaption>
+            <div class="plot"></div>
+          </figure>
+        </div>
+
+        <section id="detective" class="card" hidden aria-labelledby="det-h">
+          <div class="det-head">
+            <div><h2 id="det-h" class="sec-h">Detective case</h2><p id="det-intro"></p></div>
+            <button id="detective-close" class="btn ghost" type="button">Close the case</button>
+          </div>
+          <p id="case-note" class="note">Case file: the slider is locked at 300, where the case is measured. Close the case to play again.</p>
+          <ol id="det-steps" class="case-list">
+<!-- case:start -->
+<li class="case-step" data-rca="confirm"><h3 tabindex="-1">1. Confirm the jump is real</h3><p class="case-everyday">First check the change is real, like counting the exam scores again before blaming anyone.</p><p>Loans from start months 1 to 8 ran late at 4.44% by month 5 of the loan. Start month 9 ran late at 5.77%, a rise of 1.33 points.</p></li>
+<li class="case-step" data-rca="when"><h3 tabindex="-1">2. Find when it happened</h3><p class="case-everyday">Then find where the change sits, like spotting which class the low scores came from.</p><p>At cutoff 300, the jump sits in loans from start month 9, measured at month 5 of the loan. Start months 10 to 12 fell back to 4.33%, 4.25% and 4.50%.</p></li>
+<li class="case-step" data-rca="split"><h3 tabindex="-1">3. Split the rise</h3><p class="case-everyday">Then ask whether scores fell because students got worse or because different students came.</p><p>Who applied explains 1.17 points of the 1.33 points rise. The bands&#x27; own late rates add 0.08 points, and the overlap, where both changed at once, adds 0.08 points.</p></li>
+<li class="case-step" data-rca="rule_out"><h3 tabindex="-1">4. A broken model looks unlikely</h3><p class="case-everyday">Check the teaching too: if each kind of student scored about as before, the teaching is probably fine.</p><p>Taken together, the bands&#x27; own late rates added only 0.08 points, against 1.17 points from who applied. Backtest forecasts stay within 0.63 points in bands of a thousand or more loans, which leaves out the smallest bands.</p></li>
+<li class="case-step" data-rca="verdict"><h3 tabindex="-1">5. Verdict: most likely, who applied changed</h3><p class="case-everyday">Most likely different students joined; the class records support that and cannot prove it alone.</p><p>The lowest score band grew from 4.03% to 12.58% of the loans, so who applied changed. The split supports this answer; it does not prove it.</p></li>
+<!-- case:end -->
+          </ol>
+        </section>
+      </div>
+
+      <aside id="panel" class="card" aria-labelledby="panel-title">
+        <div class="panel-head">
+          <h2 id="panel-title"></h2>
+          <p id="panel-finding" class="finding"></p>
+          <p id="panel-clicked" aria-live="polite"></p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Explanation">
+          <button role="tab" type="button" id="tab-kid" data-tab="kid" aria-controls="panel-body">Kid line</button>
+          <button role="tab" type="button" id="tab-real" data-tab="real" aria-controls="panel-body">Real</button>
+          <button role="tab" type="button" id="tab-sql" data-tab="sql" aria-controls="panel-body">SQL</button>
+          <button role="tab" type="button" id="tab-rows" data-tab="rows" aria-controls="panel-body">Rows</button>
+        </div>
+        <div id="panel-body" role="tabpanel" tabindex="0"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- The hatch on predicted backtest bars, so colour is never the only cue. -->
+<svg class="defs" aria-hidden="true" focusable="false"><defs><pattern id="hatch-desk" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill: var(--card)"/><rect width="2.5" height="6" style="fill: var(--secondary)"/></pattern></defs></svg>
+<script src="data.js"></script>
+<!-- Vendored animation libraries for the stage camera (motion) and the burst (mojs). In the body, not the head: mojs touches document.body when it loads. The page works without them. -->
+<script src="vendor/motion.js"></script>
+<script src="vendor/mo.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
