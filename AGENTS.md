@@ -6,6 +6,8 @@ This repo is a demo site. Each demo is a branch `demo/<name>` with a PR that sta
 
 Follow [agents/skills/deploy-to-tonypham-proto/SKILL.md](agents/skills/deploy-to-tonypham-proto/SKILL.md). In short: build the user's project to a static folder with `index.html`, run `scripts/publish <name> <absolute-built-folder>` from a fresh clone of the repo in `deploy.config`, and report the `LIVE:` link. That request is approval to push a demo branch and open or update its draft PR, nothing more.
 
+This same skill is also installed globally (`~/.agents/skills/deploy-to-tonypham-proto`, linked into `~/.claude/skills` and `~/.codex/skills`) and as a copy in `~/.bb/skills/deploy-to-tonypham-proto`, so other agents and other repo clones can use it without this repo attached.
+
 ## Rules
 
 - A demo branch changes only `demos/<name>/`. CI fails the PR otherwise.
