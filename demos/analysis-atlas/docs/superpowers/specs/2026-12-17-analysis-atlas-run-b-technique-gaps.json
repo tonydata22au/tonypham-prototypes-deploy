@@ -1,0 +1,1446 @@
+{
+ "sourcesChecked": [
+  {
+   "url": "https://github.com/academic/awesome-datascience",
+   "what": "academic/awesome-datascience (README, branch live)",
+   "note": "Resource list (courses, tools); few named techniques. Used only as a cross-check."
+  },
+  {
+   "url": "https://github.com/josephmisiti/awesome-machine-learning",
+   "what": "josephmisiti/awesome-machine-learning",
+   "note": "Library list; mentions fuzzy matching and sentiment tools."
+  },
+  {
+   "url": "https://raw.githubusercontent.com/matheusfacure/python-causality-handbook/master/causal-inference-for-the-brave-and-true/_toc.yml",
+   "what": "python-causality-handbook table of contents",
+   "note": "All 25 chapters already covered by the TSV; no new gap."
+  },
+  {
+   "url": "https://github.com/rguo12/awesome-causality-algorithms",
+   "what": "rguo12/awesome-causality-algorithms",
+   "note": "Lists TMLE, BART, entropy balancing, mediation."
+  },
+  {
+   "url": "https://github.com/cuge1995/awesome-time-series",
+   "what": "cuge1995/awesome-time-series",
+   "note": "Mostly deep-learning papers; no business gap beyond existing rows."
+  },
+  {
+   "url": "https://github.com/lmmentel/awesome-time-series",
+   "what": "lmmentel/awesome-time-series",
+   "note": "Package list; no Croston or backtesting entries."
+  },
+  {
+   "url": "https://github.com/erikgahner/awesome-statistics",
+   "what": "erikgahner/awesome-statistics",
+   "note": "Link list by topic (missing data, sample size, surveys); few named methods."
+  },
+  {
+   "url": "https://github.com/matteocourthoud/awesome-causal-inference",
+   "what": "matteocourthoud/awesome-causal-inference",
+   "note": "Short index page only."
+  },
+  {
+   "url": "https://github.com/station-10/awesome-marketing-machine-learning",
+   "what": "station-10/awesome-marketing-machine-learning",
+   "note": "Lists ChannelAttribution, Markov attribution, GeoLift, uplift, CLV."
+  },
+  {
+   "url": "https://github.com/Acrotrend/Awesome-Customer-Analytics",
+   "what": "Acrotrend/Awesome-Customer-Analytics",
+   "note": "Topics: segmentation, churn, CLV, next-best-action."
+  },
+  {
+   "url": "https://github.com/dojinkimm/awesome-ab-testing",
+   "what": "dojinkimm/awesome-ab-testing",
+   "note": "Company blog links only; no technique inventory."
+  },
+  {
+   "url": "https://github.com/quentin-py/awesome-pricing",
+   "what": "quentin-py/awesome-pricing",
+   "note": "SaaS pricing pages, not analysis techniques. Not useful."
+  },
+  {
+   "url": "https://github.com/DallasBuyer/awesome-dynamic-pricing",
+   "what": "DallasBuyer/awesome-dynamic-pricing",
+   "note": "Paper list; cites a survey of price-elasticity estimation methods."
+  },
+  {
+   "url": "https://github.com/DrSaadLa/Awesome-Econometrics",
+   "what": "DrSaadLa/Awesome-Econometrics",
+   "note": "README is a title only (22 bytes). No usable awesome-econometrics list found."
+  },
+  {
+   "url": "https://www.statsmodels.org/stable/api.html",
+   "what": "statsmodels API index",
+   "note": "OrderedModel, MNLogit, MICE, ETSModel, ThetaModel, GEE, BetaModel."
+  },
+  {
+   "url": "https://www.statsmodels.org/stable/stats.html",
+   "what": "statsmodels stats index",
+   "note": "proportions_ztest, power classes, proportion_confint, kappa, VIF, multipletests, mediation."
+  },
+  {
+   "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.mediation.Mediation.html",
+   "what": "statsmodels Mediation page",
+   "note": "Confirms mediation analysis."
+  },
+  {
+   "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+   "what": "scipy.stats index",
+   "note": "bootstrap, permutation_test, dunnett, boxcox, yeojohnson, trim_mean, chisquare, contingency."
+  },
+  {
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html",
+   "what": "scipy.stats.pearsonr",
+   "note": "Confidence interval uses the Fisher transformation."
+  },
+  {
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mstats.winsorize.html",
+   "what": "scipy.stats.mstats.winsorize",
+   "note": "Confirms winsorising."
+  },
+  {
+   "url": "https://pingouin-stats.org/api.html",
+   "what": "pingouin API",
+   "note": "cronbach_alpha, power_*, partial_corr, compute_effsize, rm_anova, pairwise_gameshowell, mediation_analysis. Old URL /build/html/api.html returned 404."
+  },
+  {
+   "url": "https://pingouin-stats.org/generated/pingouin.compute_esci.html",
+   "what": "pingouin.compute_esci",
+   "note": "Documents Fisher r-to-z interval."
+  },
+  {
+   "url": "https://scikit-learn.org/stable/api/index.html",
+   "what": "scikit-learn API index",
+   "note": "Imputers, TimeSeriesSplit, metrics, silhouette, inspection, Tweedie, scalers."
+  },
+  {
+   "url": "https://github.com/Nixtla/statsforecast",
+   "what": "Nixtla statsforecast README",
+   "note": "AutoETS, Croston variants, ADIDA, IMAPA, TSB, Theta, SeasonalNaive, MSTL, cross-validation."
+  },
+  {
+   "url": "https://github.com/Nixtla/utilsforecast",
+   "what": "Nixtla utilsforecast README",
+   "note": "mape, mase loss functions."
+  },
+  {
+   "url": "https://otexts.com/fpp3/toolbox.html",
+   "what": "Forecasting: Principles and Practice 3e, ch. 5",
+   "note": "Seasonal naive, MASE, time-series cross-validation. curl got HTTP 403; loaded through Firecrawl."
+  },
+  {
+   "url": "https://github.com/e10v/tea-tasting",
+   "what": "e10v/tea-tasting README",
+   "note": "z-test, proportion tests, bootstrap, SRM check, power analysis."
+  },
+  {
+   "url": "https://github.com/CamDavidsonPilon/lifetimes",
+   "what": "lifetimes README (archived repo)",
+   "note": "Pareto/NBD-family CLV models."
+  },
+  {
+   "url": "https://github.com/pymc-labs/pymc-marketing",
+   "what": "PyMC-Marketing README",
+   "note": "BG/NBD, Gamma-Gamma, Shifted BG, discrete choice (multinomial/nested/mixed logit), MaxDiff, Bass diffusion, lift-test calibration."
+  },
+  {
+   "url": "https://samplics-org.github.io/samplics/",
+   "what": "samplics docs",
+   "note": "Sample size, weighting, post-stratification, calibration, replicate weights. Project says it is superseded by \"svy\"."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/survey/index.html",
+   "what": "R survey (CRAN)",
+   "note": "Post-stratification, calibration, raking; cumulative link models."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/anesrake/index.html",
+   "what": "R anesrake (CRAN)",
+   "note": "Raking implementation."
+  },
+  {
+   "url": "https://github.com/moj-analytical-services/splink",
+   "what": "splink README",
+   "note": "Probabilistic record linkage."
+  },
+  {
+   "url": "https://github.com/dedupeio/dedupe",
+   "what": "dedupe README",
+   "note": "Fuzzy matching, deduplication, entity resolution."
+  },
+  {
+   "url": "https://github.com/rapidfuzz/RapidFuzz",
+   "what": "RapidFuzz README",
+   "note": "Levenshtein, Jaro string matching."
+  },
+  {
+   "url": "https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html",
+   "what": "pandas.crosstab",
+   "note": "Cross tabulation."
+  },
+  {
+   "url": "https://www.displayr.com/what-is-a-top-2-box-score/",
+   "what": "Displayr: What is a Top 2 Box score",
+   "note": "Vendor article, not a repo; the only opened source that defines top-2-box."
+  },
+  {
+   "url": "https://github.com/gdemin/expss",
+   "what": "gdemin/expss README",
+   "note": "SPSS-style cross-tab tables in R. README.Rmd path returned 404; README.MD loaded."
+  },
+  {
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2778494/",
+   "what": "PMC2778494 ceiling effects paper",
+   "note": "Tobit approach for ceiling data."
+  },
+  {
+   "url": "https://stats.oarc.ucla.edu/r/dae/tobit-models/",
+   "what": "UCLA OARC Tobit models",
+   "note": "Censoring from above explained."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/censReg/index.html",
+   "what": "R censReg (CRAN)",
+   "note": "Tobit / censored regression."
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Ceiling_effect_(statistics)",
+   "what": "Wikipedia: Ceiling effect (statistics)",
+   "note": "Loaded, but does not mention Tobit; not used as evidence."
+  },
+  {
+   "url": "https://github.com/data-cleaning/validate",
+   "what": "data-cleaning/validate README",
+   "note": "Rule-based data validation."
+  },
+  {
+   "url": "https://github.com/unionai-oss/pandera",
+   "what": "pandera README",
+   "note": "Dataframe validation."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/careless/index.html",
+   "what": "R careless (CRAN)",
+   "note": "Longstring, insufficient-effort responding, Mahalanobis."
+  },
+  {
+   "url": "https://github.com/quanteda/quanteda",
+   "what": "quanteda README",
+   "note": "Mentions dictionaries once; weak on its own."
+  },
+  {
+   "url": "https://github.com/quanteda/quanteda.sentiment",
+   "what": "quanteda.sentiment README",
+   "note": "Dictionary-based scoring (AFINN, VADER, LSD2015)."
+  },
+  {
+   "url": "https://github.com/brendan-r/NPS",
+   "what": "brendan-r/NPS README",
+   "note": "Net Promoter Score functions and tests. Small repo."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/NPS/index.html",
+   "what": "R NPS (CRAN)",
+   "note": "Package removed from CRAN (archived 2022-06-10)."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/support.BWS/index.html",
+   "what": "R support.BWS (CRAN)",
+   "note": "Best-worst scaling."
+  },
+  {
+   "url": "https://github.com/jhelvy/cbcTools",
+   "what": "jhelvy/cbcTools README",
+   "note": "Choice-based conjoint design."
+  },
+  {
+   "url": "https://github.com/max-alletsee/pricesensitivitymeter",
+   "what": "max-alletsee/pricesensitivitymeter README",
+   "note": "Van Westendorp, Newton-Miller-Smith."
+  },
+  {
+   "url": "https://lmc2179.github.io/posts/isoelastic.html",
+   "what": "lmc2179: Elasticity and log-log models",
+   "note": "Blog post with statsmodels code; not an inventory."
+  },
+  {
+   "url": "https://github.com/facebookincubator/GeoLift-Legacy",
+   "what": "facebookincubator/GeoLift-Legacy README",
+   "note": "Original facebookincubator/GeoLift path returns 404; repo now named GeoLift-Legacy."
+  },
+  {
+   "url": "https://github.com/DavideAltomare/ChannelAttribution",
+   "what": "DavideAltomare/ChannelAttribution README",
+   "note": "markov_model, heuristic_models (first/last/linear touch), removal effects."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/ChannelAttribution/index.html",
+   "what": "R ChannelAttribution (CRAN)",
+   "note": "Markov and heuristic models."
+  },
+  {
+   "url": "https://github.com/asonthalia/autoPVM",
+   "what": "asonthalia/autoPVM README",
+   "note": "Price-volume-mix analysis. Small repo; PyPI page text did not render."
+  },
+  {
+   "url": "https://github.com/critias-ai/critias-pricing-plugin",
+   "what": "critias-ai/critias-pricing-plugin README",
+   "note": "Price waterfall and bridge skills. Small repo; weak evidence."
+  },
+  {
+   "url": "https://imbalanced-learn.org/stable/references/over_sampling.html",
+   "what": "imbalanced-learn over-sampling API",
+   "note": "SMOTE, ADASYN, RandomOverSampler."
+  },
+  {
+   "url": "https://github.com/scikit-learn-contrib/imbalanced-learn",
+   "what": "imbalanced-learn README",
+   "note": "Re-sampling for imbalanced classes; SMOTE not named in README."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/relaimpo/index.html",
+   "what": "R relaimpo (CRAN)",
+   "note": "Relative importance of regressors."
+  },
+  {
+   "url": "https://github.com/dominance-analysis/dominance-analysis",
+   "what": "dominance-analysis README",
+   "note": "Dominance analysis."
+  },
+  {
+   "url": "https://cran.r-project.org/web/packages/irr/index.html",
+   "what": "R irr (CRAN)",
+   "note": "Inter-rater reliability and agreement."
+  },
+  {
+   "url": "https://github.com/pln-fing-udelar/fast-krippendorff",
+   "what": "fast-krippendorff README",
+   "note": "Krippendorff alpha."
+  },
+  {
+   "url": "https://scikit-survival.readthedocs.io/en/stable/api/index.html",
+   "what": "scikit-survival API",
+   "note": "RandomSurvivalForest, GradientBoostingSurvivalAnalysis."
+  },
+  {
+   "url": "https://lifelines.readthedocs.io/en/latest/",
+   "what": "lifelines README and docs index",
+   "note": "Loaded; too thin to list techniques. Not used."
+  },
+  {
+   "url": "https://github.com/LarrySnyder/stockpyl",
+   "what": "stockpyl README",
+   "note": "Newsvendor, EOQ, base-stock."
+  },
+  {
+   "url": "https://github.com/py-why/dowhy",
+   "what": "DoWhy README",
+   "note": "Refutation tests, mediation."
+  }
+ ],
+ "candidates": [
+  {
+   "name": "Ordinal (ordered) logistic regression",
+   "aliases": [
+    "ordered logit",
+    "proportional odds model",
+    "OrderedModel",
+    "cumulative link model"
+   ],
+   "question": "q04",
+   "priority": "should",
+   "why": "Survey: model a 1-5 rating outcome without treating it as a number or collapsing it to yes/no.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/api.html",
+    "https://cran.r-project.org/web/packages/survey/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "logistic-regression",
+   "fixedConstant": "Latent-scale residual variance fixed at pi^2/3 (logit link); 1 for the ordered-probit variant (textbook value, not stated on the cited page)"
+  },
+  {
+   "name": "Two-proportion z-test",
+   "aliases": [
+    "proportions z-test",
+    "difference in conversion rates",
+    "test_proportions_2indep"
+   ],
+   "question": "q02",
+   "priority": "must",
+   "why": "A/B test readout: the standard test for a difference between two conversion rates.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/stats.html",
+    "https://github.com/e10v/tea-tasting"
+   ],
+   "confirmed": true,
+   "nearestExisting": "chi-square",
+   "fixedConstant": "No variance constant (pooled binomial SE); 1.96 critical value is the 95% two-sided convention"
+  },
+  {
+   "name": "Fuzzy string matching / record linkage",
+   "aliases": [
+    "deduplication",
+    "entity resolution",
+    "Levenshtein",
+    "Jaro-Winkler",
+    "probabilistic record linkage (Fellegi-Sunter)"
+   ],
+   "question": "q01",
+   "priority": "must",
+   "why": "Data cleaning: join or de-duplicate customer, product and store records that have no shared key before any other playbook.",
+   "sourceUrls": [
+    "https://github.com/moj-analytical-services/splink",
+    "https://github.com/dedupeio/dedupe",
+    "https://github.com/rapidfuzz/RapidFuzz"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Fisher-z confidence interval for a correlation",
+   "aliases": [
+    "Fisher transformation",
+    "r-to-z",
+    "CI for Pearson r"
+   ],
+   "question": "q03",
+   "priority": "should",
+   "why": "Survey and sales-drop: say how uncertain a correlation is, not only its point value.",
+   "sourceUrls": [
+    "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html",
+    "https://pingouin-stats.org/generated/pingouin.compute_esci.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "pearson",
+   "fixedConstant": "SE of z = 1/sqrt(n-3)"
+  },
+  {
+   "name": "Cross-tabulation and top-2-box score",
+   "aliases": [
+    "crosstab",
+    "contingency table",
+    "banner table",
+    "T2B",
+    "top box"
+   ],
+   "question": "q01",
+   "priority": "must",
+   "why": "Survey: the basic readout - percentage of each answer by segment, and share choosing the top two scale points.",
+   "sourceUrls": [
+    "https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html",
+    "https://www.displayr.com/what-is-a-top-2-box-score/",
+    "https://github.com/gdemin/expss"
+   ],
+   "confirmed": true,
+   "nearestExisting": "chi-square",
+   "fixedConstant": "None; \"top 2\" is a reporting convention that depends on scale length (5- or 7-point)"
+  },
+  {
+   "name": "Ceiling-effect check with Tobit (censored) regression",
+   "aliases": [
+    "ceiling effect sensitivity check",
+    "floor effect",
+    "censored regression",
+    "Tobit model"
+   ],
+   "question": "q04",
+   "priority": "should",
+   "why": "Survey: when most answers sit at the top of the scale, re-fit as censored data to see if the conclusion survives.",
+   "sourceUrls": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2778494/",
+    "https://stats.oarc.ucla.edu/r/dae/tobit-models/",
+    "https://cran.r-project.org/web/packages/censReg/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "ols-regression",
+   "fixedConstant": "None universal; censoring limit is the scale maximum (set by the analyst). Assumes normal latent errors"
+  },
+  {
+   "name": "Survey data validation (range, routing and consistency rules)",
+   "aliases": [
+    "data validation rules",
+    "skip-logic check",
+    "range check",
+    "schema validation"
+   ],
+   "question": "q01",
+   "priority": "must",
+   "why": "Survey and data cleaning: catch impossible values and broken skip logic before analysis.",
+   "sourceUrls": [
+    "https://github.com/data-cleaning/validate",
+    "https://github.com/unionai-oss/pandera"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Rule-based keyword (dictionary) coding of open text",
+   "aliases": [
+    "dictionary coding",
+    "keyword coding",
+    "codebook lookup",
+    "dictionary-based content analysis"
+   ],
+   "question": "q11",
+   "priority": "should",
+   "why": "Survey: turn open-text answers into countable codes with a transparent keyword list.",
+   "sourceUrls": [
+    "https://github.com/quanteda/quanteda.sentiment",
+    "https://github.com/quanteda/quanteda"
+   ],
+   "confirmed": true,
+   "nearestExisting": "thematic-analysis",
+   "fixedConstant": null
+  },
+  {
+   "name": "Power and sample-size calculation",
+   "aliases": [
+    "power analysis",
+    "minimum detectable effect",
+    "MDE",
+    "sample size calculator"
+   ],
+   "question": "q02",
+   "priority": "must",
+   "why": "A/B test design: how many users and how long before the test can detect the effect you care about.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/stats.html",
+    "https://pingouin-stats.org/api.html",
+    "https://github.com/e10v/tea-tasting"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": "None; alpha = 0.05 and power = 0.80 are conventions, not constants"
+  },
+  {
+   "name": "Sample-ratio-mismatch (SRM) check",
+   "aliases": [
+    "SRM",
+    "chi-square goodness-of-fit on allocation",
+    "traffic split check"
+   ],
+   "question": "q02",
+   "priority": "must",
+   "why": "A/B test readout: confirm the observed split matches the planned split before trusting any result.",
+   "sourceUrls": [
+    "https://github.com/e10v/tea-tasting",
+    "https://docs.scipy.org/doc/scipy/reference/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "chi-square",
+   "fixedConstant": "None; alert threshold is a team convention (not taken from the cited source)"
+  },
+  {
+   "name": "Bootstrap confidence interval",
+   "aliases": [
+    "bootstrap",
+    "resampling CI",
+    "percentile bootstrap",
+    "BCa"
+   ],
+   "question": "q02",
+   "priority": "should",
+   "why": "A/B test and pricing: interval for metrics with no simple formula (median, revenue per user, ratios).",
+   "sourceUrls": [
+    "https://docs.scipy.org/doc/scipy/reference/stats.html",
+    "https://github.com/e10v/tea-tasting"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Permutation test",
+   "aliases": [
+    "randomisation test",
+    "exact resampling test"
+   ],
+   "question": "q02",
+   "priority": "should",
+   "why": "A/B test readout: p-value without distribution assumptions, useful for small or skewed samples.",
+   "sourceUrls": [
+    "https://docs.scipy.org/doc/scipy/reference/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Effect size (Cohen's d, Hedges' g)",
+   "aliases": [
+    "standardised mean difference",
+    "effect size"
+   ],
+   "question": "q02",
+   "priority": "should",
+   "why": "A/B test and survey: report how big the difference is, not only whether it is significant.",
+   "sourceUrls": [
+    "https://pingouin-stats.org/api.html",
+    "https://www.statsmodels.org/stable/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "two-sample-t-test",
+   "fixedConstant": "None; 0.2 / 0.5 / 0.8 small-medium-large labels are conventions"
+  },
+  {
+   "name": "Confidence interval for a proportion (Wilson)",
+   "aliases": [
+    "Wilson interval",
+    "margin of error",
+    "binomial CI",
+    "proportion_confint"
+   ],
+   "question": "q02",
+   "priority": "should",
+   "why": "Survey and A/B: margin of error on a percentage, valid for small samples and rates near 0 or 1.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": "1.96 for a 95% interval (convention)"
+  },
+  {
+   "name": "Holm step-down correction",
+   "aliases": [
+    "Holm-Bonferroni",
+    "multiple comparisons"
+   ],
+   "question": "q02",
+   "priority": "could",
+   "why": "A/B test with several variants or metrics: less conservative than Bonferroni, still controls family-wise error.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/stats.html",
+    "https://pingouin-stats.org/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "bonferroni",
+   "fixedConstant": null
+  },
+  {
+   "name": "Dunnett's test (many variants vs one control)",
+   "aliases": [
+    "Dunnett",
+    "multiple comparisons with control"
+   ],
+   "question": "q02",
+   "priority": "could",
+   "why": "A/B/n test: compare every variant with the control in one procedure.",
+   "sourceUrls": [
+    "https://docs.scipy.org/doc/scipy/reference/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "tukey-hsd",
+   "fixedConstant": null
+  },
+  {
+   "name": "Games-Howell post-hoc test",
+   "aliases": [
+    "pairwise Games-Howell",
+    "unequal-variance post-hoc"
+   ],
+   "question": "q02",
+   "priority": "could",
+   "why": "Survey and A/B/n: pairwise group comparison when group variances differ.",
+   "sourceUrls": [
+    "https://pingouin-stats.org/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "tukey-hsd",
+   "fixedConstant": null
+  },
+  {
+   "name": "Repeated-measures and mixed ANOVA",
+   "aliases": [
+    "rm ANOVA",
+    "within-subject ANOVA",
+    "two-way ANOVA"
+   ],
+   "question": "q02",
+   "priority": "could",
+   "why": "Survey tracking: same respondents measured across several waves or conditions.",
+   "sourceUrls": [
+    "https://pingouin-stats.org/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "anova",
+   "fixedConstant": null
+  },
+  {
+   "name": "Survey weighting: raking and post-stratification",
+   "aliases": [
+    "raking",
+    "iterative proportional fitting",
+    "rim weighting",
+    "post-stratification",
+    "calibration weights"
+   ],
+   "question": "q01",
+   "priority": "must",
+   "why": "Survey: make the sample match the population before reporting any percentage.",
+   "sourceUrls": [
+    "https://cran.r-project.org/web/packages/survey/index.html",
+    "https://cran.r-project.org/web/packages/anesrake/index.html",
+    "https://samplics-org.github.io/samplics/"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Design-based (complex-sample) survey estimation",
+   "aliases": [
+    "Taylor linearisation",
+    "replicate weights",
+    "jackknife variance",
+    "weighted standard errors"
+   ],
+   "question": "q02",
+   "priority": "should",
+   "why": "Survey: correct standard errors and tests once weights, strata or clusters are used.",
+   "sourceUrls": [
+    "https://cran.r-project.org/web/packages/survey/index.html",
+    "https://samplics-org.github.io/samplics/"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Cronbach's alpha (scale reliability)",
+   "aliases": [
+    "internal consistency",
+    "alpha reliability",
+    "cronbach_alpha"
+   ],
+   "question": "q08",
+   "priority": "should",
+   "why": "Survey: check that several items measure one thing before averaging them into a score.",
+   "sourceUrls": [
+    "https://pingouin-stats.org/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "factor-analysis",
+   "fixedConstant": "None; the 0.70 acceptability cut-off is a convention"
+  },
+  {
+   "name": "Net Promoter Score (NPS)",
+   "aliases": [
+    "NPS",
+    "promoters minus detractors"
+   ],
+   "question": "q01",
+   "priority": "should",
+   "why": "Survey: the most requested loyalty metric, with its own variance and test.",
+   "sourceUrls": [
+    "https://github.com/brendan-r/NPS"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": "Definition (not re-verified in source text): promoters score 9-10, detractors 0-6 on a 0-10 scale"
+  },
+  {
+   "name": "Careless-response detection (straight-lining, speeders)",
+   "aliases": [
+    "insufficient-effort responding",
+    "longstring",
+    "straight-lining",
+    "intra-individual response variability"
+   ],
+   "question": "q01",
+   "priority": "should",
+   "why": "Survey cleaning: remove respondents who answered without reading.",
+   "sourceUrls": [
+    "https://cran.r-project.org/web/packages/careless/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "mahalanobis-distance",
+   "fixedConstant": null
+  },
+  {
+   "name": "Inter-rater agreement (Cohen's kappa, Krippendorff's alpha)",
+   "aliases": [
+    "inter-coder reliability",
+    "Fleiss kappa",
+    "kappa"
+   ],
+   "question": "q11",
+   "priority": "should",
+   "why": "Survey open-text coding: show that two coders (or a coder and a model) agree beyond chance.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/stats.html",
+    "https://scikit-learn.org/stable/api/index.html",
+    "https://cran.r-project.org/web/packages/irr/index.html",
+    "https://github.com/pln-fing-udelar/fast-krippendorff"
+   ],
+   "confirmed": true,
+   "nearestExisting": "thematic-analysis",
+   "fixedConstant": null
+  },
+  {
+   "name": "Relative-importance / key-driver analysis",
+   "aliases": [
+    "key driver analysis",
+    "dominance analysis",
+    "LMG / Shapley regression",
+    "relative weights"
+   ],
+   "question": "q03",
+   "priority": "should",
+   "why": "Survey: which attributes drive overall satisfaction when the drivers are correlated with each other.",
+   "sourceUrls": [
+    "https://cran.r-project.org/web/packages/relaimpo/index.html",
+    "https://github.com/dominance-analysis/dominance-analysis"
+   ],
+   "confirmed": true,
+   "nearestExisting": "shapley-attribution",
+   "fixedConstant": null
+  },
+  {
+   "name": "Lexicon-based sentiment scoring",
+   "aliases": [
+    "dictionary sentiment",
+    "VADER",
+    "polarity score",
+    "AFINN"
+   ],
+   "question": "q11",
+   "priority": "could",
+   "why": "Survey open text: quick positive/negative score without training a model.",
+   "sourceUrls": [
+    "https://github.com/quanteda/quanteda.sentiment"
+   ],
+   "confirmed": true,
+   "nearestExisting": "aspect-based-sentiment",
+   "fixedConstant": null
+  },
+  {
+   "name": "Multiple imputation of missing data (MICE)",
+   "aliases": [
+    "MICE",
+    "chained equations",
+    "iterative imputer",
+    "KNN imputation"
+   ],
+   "question": "q01",
+   "priority": "must",
+   "why": "Data cleaning: handle missing values without silently dropping rows or faking certainty.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/api.html",
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Winsorising and trimmed mean",
+   "aliases": [
+    "winsorization",
+    "capping outliers",
+    "trimmed mean",
+    "trim_mean"
+   ],
+   "question": "q01",
+   "priority": "should",
+   "why": "Data cleaning and A/B: limit the pull of a few extreme orders on revenue metrics.",
+   "sourceUrls": [
+    "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mstats.winsorize.html",
+    "https://docs.scipy.org/doc/scipy/reference/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "tukey-fences",
+   "fixedConstant": "None; cut-off percentiles are an analyst choice"
+  },
+  {
+   "name": "Power transforms (Box-Cox, Yeo-Johnson, log)",
+   "aliases": [
+    "Box-Cox",
+    "Yeo-Johnson",
+    "log transform",
+    "PowerTransformer"
+   ],
+   "question": "q01",
+   "priority": "could",
+   "why": "Data prep: make skewed revenue or volume data usable for tests and regression.",
+   "sourceUrls": [
+    "https://docs.scipy.org/doc/scipy/reference/stats.html",
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Feature scaling and encoding (standardise, one-hot)",
+   "aliases": [
+    "standardisation",
+    "z-score scaling",
+    "one-hot encoding",
+    "min-max scaling"
+   ],
+   "question": "q08",
+   "priority": "should",
+   "why": "Segmentation prep: without scaling, the variable with the largest units decides the clusters.",
+   "sourceUrls": [
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "z-score",
+   "fixedConstant": null
+  },
+  {
+   "name": "Multinomial logistic regression",
+   "aliases": [
+    "multinomial logit",
+    "MNLogit",
+    "softmax regression"
+   ],
+   "question": "q04",
+   "priority": "should",
+   "why": "Churn and survey: outcome with more than two unordered categories (stay / downgrade / leave).",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/api.html",
+    "https://github.com/pymc-labs/pymc-marketing"
+   ],
+   "confirmed": true,
+   "nearestExisting": "logistic-regression",
+   "fixedConstant": "Extreme-value (Gumbel) error with variance pi^2/6 per alternative; one category fixed as reference (textbook value, not stated on the cited page)"
+  },
+  {
+   "name": "Class-imbalance handling (re-sampling, SMOTE, class weights)",
+   "aliases": [
+    "SMOTE",
+    "oversampling",
+    "undersampling",
+    "class_weight"
+   ],
+   "question": "q04",
+   "priority": "should",
+   "why": "Churn: churners are a small minority, so an unadjusted model can look accurate while finding none.",
+   "sourceUrls": [
+    "https://imbalanced-learn.org/stable/references/over_sampling.html",
+    "https://github.com/scikit-learn-contrib/imbalanced-learn",
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "logistic-regression",
+   "fixedConstant": null
+  },
+  {
+   "name": "Classifier evaluation (confusion matrix, ROC AUC, precision-recall)",
+   "aliases": [
+    "ROC curve",
+    "AUC",
+    "precision and recall",
+    "confusion matrix",
+    "lift chart"
+   ],
+   "question": "q04",
+   "priority": "must",
+   "why": "Churn: you cannot say a churn model works without a held-out score beyond accuracy.",
+   "sourceUrls": [
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "probability-calibration",
+   "fixedConstant": null
+  },
+  {
+   "name": "Hold-out and k-fold cross-validation",
+   "aliases": [
+    "cross-validation",
+    "train/test split",
+    "stratified k-fold",
+    "grid search"
+   ],
+   "question": "q04",
+   "priority": "should",
+   "why": "Churn and pricing models: honest estimate of how a model performs on new customers.",
+   "sourceUrls": [
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Permutation importance and partial dependence plots",
+   "aliases": [
+    "permutation feature importance",
+    "PDP",
+    "ICE plots"
+   ],
+   "question": "q09",
+   "priority": "could",
+   "why": "Churn and sales drop: which inputs matter and in which direction, model-agnostic.",
+   "sourceUrls": [
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "ale-plots",
+   "fixedConstant": null
+  },
+  {
+   "name": "Gamma / Tweedie GLM",
+   "aliases": [
+    "Gamma regression",
+    "Tweedie regression",
+    "compound Poisson-gamma"
+   ],
+   "question": "q04",
+   "priority": "could",
+   "why": "Pricing and CLV: model spend that is positive, skewed and often zero.",
+   "sourceUrls": [
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "poisson-regression",
+   "fixedConstant": "None fixed; Tweedie variance power p is chosen (1 < p < 2 for zero-inflated spend)"
+  },
+  {
+   "name": "Variance inflation factor and regression diagnostics",
+   "aliases": [
+    "VIF",
+    "multicollinearity check",
+    "Breusch-Pagan",
+    "Durbin-Watson",
+    "cluster-robust standard errors"
+   ],
+   "question": "q03",
+   "priority": "should",
+   "why": "Sales drop and pricing: check a driver regression before reading its coefficients.",
+   "sourceUrls": [
+    "https://www.statsmodels.org/stable/stats.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "ols-regression",
+   "fixedConstant": "None; VIF > 5 or > 10 flags are conventions"
+  },
+  {
+   "name": "Partial correlation",
+   "aliases": [
+    "partial_corr",
+    "correlation controlling for covariates"
+   ],
+   "question": "q03",
+   "priority": "could",
+   "why": "Sales drop: is the link between two metrics still there after removing a shared driver such as seasonality.",
+   "sourceUrls": [
+    "https://pingouin-stats.org/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "pearson",
+   "fixedConstant": null
+  },
+  {
+   "name": "BG/NBD + Gamma-Gamma customer lifetime value",
+   "aliases": [
+    "BG/NBD",
+    "Pareto/NBD",
+    "Gamma-Gamma",
+    "buy-till-you-die",
+    "CLV model"
+   ],
+   "question": "q05",
+   "priority": "should",
+   "why": "Churn (non-contractual): estimate who is still an active customer and what they are worth when nobody formally cancels.",
+   "sourceUrls": [
+    "https://github.com/CamDavidsonPilon/lifetimes",
+    "https://github.com/pymc-labs/pymc-marketing"
+   ],
+   "confirmed": true,
+   "nearestExisting": "rfm",
+   "fixedConstant": null
+  },
+  {
+   "name": "Shifted beta-geometric (sBG) retention model",
+   "aliases": [
+    "sBG",
+    "contractual churn model",
+    "Shifted BG"
+   ],
+   "question": "q05",
+   "priority": "could",
+   "why": "Churn (subscription): project a retention curve from a few renewal periods.",
+   "sourceUrls": [
+    "https://github.com/pymc-labs/pymc-marketing"
+   ],
+   "confirmed": true,
+   "nearestExisting": "kaplan-meier-estimator",
+   "fixedConstant": null
+  },
+  {
+   "name": "Random survival forest",
+   "aliases": [
+    "RSF",
+    "survival forest"
+   ],
+   "question": "q05",
+   "priority": "could",
+   "why": "Churn: non-linear time-to-churn model with censoring.",
+   "sourceUrls": [
+    "https://scikit-survival.readthedocs.io/en/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "cox-ph",
+   "fixedConstant": null
+  },
+  {
+   "name": "Price elasticity via log-log regression",
+   "aliases": [
+    "constant-elasticity model",
+    "isoelastic demand",
+    "own-price elasticity",
+    "log-log model"
+   ],
+   "question": "q04",
+   "priority": "must",
+   "why": "Pricing: the number a price decision needs - percent change in volume per percent change in price.",
+   "sourceUrls": [
+    "https://lmc2179.github.io/posts/isoelastic.html",
+    "https://github.com/DallasBuyer/awesome-dynamic-pricing"
+   ],
+   "confirmed": true,
+   "nearestExisting": "ols-regression",
+   "fixedConstant": "None; the log(price) coefficient is the elasticity (assumed constant across the price range)"
+  },
+  {
+   "name": "Van Westendorp price sensitivity meter",
+   "aliases": [
+    "PSM",
+    "price sensitivity meter",
+    "acceptable price range",
+    "Newton-Miller-Smith extension"
+   ],
+   "question": "q12",
+   "priority": "should",
+   "why": "Pricing: acceptable price range from four survey questions.",
+   "sourceUrls": [
+    "https://github.com/max-alletsee/pricesensitivitymeter"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Choice-based conjoint analysis",
+   "aliases": [
+    "CBC",
+    "conjoint",
+    "discrete choice experiment",
+    "mixed logit",
+    "willingness to pay"
+   ],
+   "question": "q12",
+   "priority": "should",
+   "why": "Pricing: what customers trade off between price and features, from choice tasks.",
+   "sourceUrls": [
+    "https://github.com/jhelvy/cbcTools",
+    "https://github.com/pymc-labs/pymc-marketing"
+   ],
+   "confirmed": true,
+   "nearestExisting": "logistic-regression",
+   "fixedConstant": "Multinomial-logit utility scale: Gumbel error variance pi^2/6 (scale not separately identified) (textbook value, not stated on the cited page)"
+  },
+  {
+   "name": "MaxDiff (best-worst scaling)",
+   "aliases": [
+    "best-worst scaling",
+    "BWS",
+    "maximum difference scaling"
+   ],
+   "question": "q12",
+   "priority": "could",
+   "why": "Pricing and survey: rank many features or claims by importance without scale bias.",
+   "sourceUrls": [
+    "https://github.com/pymc-labs/pymc-marketing",
+    "https://cran.r-project.org/web/packages/support.BWS/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": "Same multinomial-logit scale normalisation as conjoint"
+  },
+  {
+   "name": "Price-volume-mix (PVM) decomposition",
+   "aliases": [
+    "PVM",
+    "price variance mix",
+    "revenue bridge",
+    "waterfall / contribution decomposition"
+   ],
+   "question": "q09",
+   "priority": "must",
+   "why": "Sales drop: split the change in revenue into price, volume and mix effects - the first diagnostic.",
+   "sourceUrls": [
+    "https://github.com/asonthalia/autoPVM",
+    "https://github.com/critias-ai/critias-pricing-plugin"
+   ],
+   "confirmed": true,
+   "nearestExisting": "funnel-decomposition",
+   "fixedConstant": "None; the split depends on which period is the base (convention to state)"
+  },
+  {
+   "name": "Forecast backtesting (time-series cross-validation, MASE)",
+   "aliases": [
+    "rolling-origin evaluation",
+    "time series CV",
+    "MASE",
+    "MAPE / sMAPE",
+    "TimeSeriesSplit"
+   ],
+   "question": "q07",
+   "priority": "must",
+   "why": "Demand forecasting: no forecast can be trusted without out-of-sample error against past data.",
+   "sourceUrls": [
+    "https://otexts.com/fpp3/toolbox.html",
+    "https://github.com/Nixtla/statsforecast",
+    "https://github.com/Nixtla/utilsforecast",
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": "MASE is scaled by in-sample naive-forecast MAE; MASE = 1 means no better than naive"
+  },
+  {
+   "name": "Naive and seasonal-naive baselines",
+   "aliases": [
+    "seasonal naive",
+    "same week last year",
+    "drift method",
+    "benchmark forecast"
+   ],
+   "question": "q07",
+   "priority": "should",
+   "why": "Demand forecasting: the benchmark every model must beat.",
+   "sourceUrls": [
+    "https://otexts.com/fpp3/toolbox.html",
+    "https://github.com/Nixtla/statsforecast"
+   ],
+   "confirmed": true,
+   "nearestExisting": "moving-average",
+   "fixedConstant": null
+  },
+  {
+   "name": "ETS (error-trend-seasonal state-space smoothing)",
+   "aliases": [
+    "AutoETS",
+    "exponential smoothing state space",
+    "ETSModel"
+   ],
+   "question": "q07",
+   "priority": "should",
+   "why": "Demand forecasting: automatic choice among exponential smoothing forms, with prediction intervals.",
+   "sourceUrls": [
+    "https://github.com/Nixtla/statsforecast",
+    "https://www.statsmodels.org/stable/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "holt-winters",
+   "fixedConstant": null
+  },
+  {
+   "name": "Croston and intermittent-demand methods",
+   "aliases": [
+    "Croston",
+    "SBA",
+    "ADIDA",
+    "IMAPA",
+    "TSB",
+    "sparse demand"
+   ],
+   "question": "q07",
+   "priority": "should",
+   "why": "Demand forecasting: slow-moving items with many zero-sales periods.",
+   "sourceUrls": [
+    "https://github.com/Nixtla/statsforecast"
+   ],
+   "confirmed": true,
+   "nearestExisting": "holt-winters",
+   "fixedConstant": "SBA variant applies a debiasing factor (1 - alpha/2) (textbook definition, not re-verified in the cited source); check the smoothing default in the implementation used"
+  },
+  {
+   "name": "Theta method",
+   "aliases": [
+    "Theta",
+    "AutoTheta",
+    "ThetaModel"
+   ],
+   "question": "q07",
+   "priority": "could",
+   "why": "Demand forecasting: simple, strong benchmark for monthly and quarterly series.",
+   "sourceUrls": [
+    "https://github.com/Nixtla/statsforecast",
+    "https://www.statsmodels.org/stable/api.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "holt-winters",
+   "fixedConstant": "Standard Theta method combines theta = 0 and theta = 2 lines (textbook definition, not re-verified in the cited source)"
+  },
+  {
+   "name": "Newsvendor and safety-stock models",
+   "aliases": [
+    "newsvendor",
+    "EOQ",
+    "base-stock policy",
+    "safety stock"
+   ],
+   "question": "q12",
+   "priority": "could",
+   "why": "Demand forecasting: turn a forecast and its uncertainty into an order quantity.",
+   "sourceUrls": [
+    "https://github.com/LarrySnyder/stockpyl"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Bass diffusion model",
+   "aliases": [
+    "Bass model",
+    "new-product adoption curve"
+   ],
+   "question": "q07",
+   "priority": "could",
+   "why": "Demand forecasting: a new product with no sales history.",
+   "sourceUrls": [
+    "https://github.com/pymc-labs/pymc-marketing"
+   ],
+   "confirmed": true,
+   "nearestExisting": null,
+   "fixedConstant": null
+  },
+  {
+   "name": "Cluster-count and quality checks (silhouette, elbow)",
+   "aliases": [
+    "silhouette score",
+    "elbow method",
+    "Calinski-Harabasz",
+    "Davies-Bouldin"
+   ],
+   "question": "q08",
+   "priority": "must",
+   "why": "Customer segmentation: any k gives clusters; this is the check that the segments are real.",
+   "sourceUrls": [
+    "https://scikit-learn.org/stable/api/index.html"
+   ],
+   "confirmed": true,
+   "nearestExisting": "k-means",
+   "fixedConstant": "None; silhouette ranges from -1 to 1"
+  },
+  {
+   "name": "Geo-lift experiment",
+   "aliases": [
+    "geo experiment",
+    "matched-market test",
+    "GeoLift",
+    "incrementality test"
+   ],
+   "question": "q06",
+   "priority": "must",
+   "why": "Campaign incrementality: measure true lift when you cannot randomise individual users.",
+   "sourceUrls": [
+    "https://github.com/facebookincubator/GeoLift-Legacy",
+    "https://github.com/station-10/awesome-marketing-machine-learning"
+   ],
+   "confirmed": true,
+   "nearestExisting": "synthetic-control",
+   "fixedConstant": null
+  },
+  {
+   "name": "Markov-chain attribution (removal effect)",
+   "aliases": [
+    "Markov attribution",
+    "data-driven attribution",
+    "removal effect"
+   ],
+   "question": "q09",
+   "priority": "should",
+   "why": "Campaign attribution: credit channels by how many conversions vanish when a channel is removed.",
+   "sourceUrls": [
+    "https://github.com/DavideAltomare/ChannelAttribution",
+    "https://cran.r-project.org/web/packages/ChannelAttribution/index.html",
+    "https://github.com/station-10/awesome-marketing-machine-learning"
+   ],
+   "confirmed": true,
+   "nearestExisting": "markov-chain",
+   "fixedConstant": null
+  },
+  {
+   "name": "Heuristic attribution (first-, last- and linear-touch)",
+   "aliases": [
+    "last-click",
+    "first-touch",
+    "linear attribution",
+    "rule-based attribution"
+   ],
+   "question": "q09",
+   "priority": "should",
+   "why": "Campaign attribution: the baselines every ad platform reports, needed to explain why models disagree.",
+   "sourceUrls": [
+    "https://github.com/DavideAltomare/ChannelAttribution"
+   ],
+   "confirmed": true,
+   "nearestExisting": "shapley-attribution",
+   "fixedConstant": null
+  },
+  {
+   "name": "Mediation analysis",
+   "aliases": [
+    "causal mediation",
+    "indirect effect",
+    "mediation_analysis"
+   ],
+   "question": "q06",
+   "priority": "could",
+   "why": "Churn and sales drop: how much of an effect runs through an intermediate step.",
+   "sourceUrls": [
+    "https://pingouin-stats.org/api.html",
+    "https://www.statsmodels.org/stable/generated/statsmodels.stats.mediation.Mediation.html",
+    "https://github.com/py-why/dowhy"
+   ],
+   "confirmed": true,
+   "nearestExisting": "sem",
+   "fixedConstant": null
+  },
+  {
+   "name": "Refutation and placebo tests",
+   "aliases": [
+    "placebo test",
+    "negative control",
+    "refute estimate"
+   ],
+   "question": "q06",
+   "priority": "could",
+   "why": "Incrementality: stress-test a causal estimate with a fake treatment or fake outcome.",
+   "sourceUrls": [
+    "https://github.com/py-why/dowhy"
+   ],
+   "confirmed": true,
+   "nearestExisting": "e-value",
+   "fixedConstant": null
+  },
+  {
+   "name": "Targeted maximum likelihood estimation (TMLE)",
+   "aliases": [
+    "TMLE",
+    "targeted learning"
+   ],
+   "question": "q06",
+   "priority": "could",
+   "why": "Churn interventions: doubly robust effect estimate from observational data.",
+   "sourceUrls": [
+    "https://github.com/rguo12/awesome-causality-algorithms"
+   ],
+   "confirmed": true,
+   "nearestExisting": "aipw",
+   "fixedConstant": null
+  }
+ ]
+}
