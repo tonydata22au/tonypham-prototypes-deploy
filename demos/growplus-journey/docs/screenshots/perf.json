@@ -1,0 +1,16 @@
+{
+  "viewport": "1440×900",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "steadyOverview3s": {
+    "frames": 180,
+    "meanMs": 16.67,
+    "p95Ms": 16.8,
+    "maxMs": 16.8
+  },
+  "stageTransition1s": {
+    "frames": 60,
+    "meanMs": 16.67,
+    "p95Ms": 16.7,
+    "maxMs": 16.7
+  }
+}
