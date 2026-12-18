@@ -1,6 +1,7 @@
-// Pages Function for the mock Connected Product Cloud: GET and POST /api/twin/:batchId.
+// Pages Function source for the mock Connected Product Cloud: GET and POST /api/twin/:batchId.
+// Deployed as functions/api/twin/[batchId].js, built by `npm run build:functions`.
 // The rules live in src/api/twinApi.ts; this file only connects them to the KV binding TWIN.
-import { handleTwin, type EventStore } from '../../../src/api/twinApi';
+import { handleTwin, type EventStore } from '../api/twinApi';
 
 /** The parts of Cloudflare KV this function uses. */
 interface KV {

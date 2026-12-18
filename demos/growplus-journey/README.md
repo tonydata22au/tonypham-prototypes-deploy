@@ -81,7 +81,7 @@ Everything you click uses Nutifood's brand green (#086D46) with a yellow accent 
 | The walkthrough: its six steps, captions, technology tags, timing and camera shots | `src/scene/walkthrough.ts` (captions and shot list), `src/ui/Walkthrough.tsx` (caption bubble or card, and step strip), `src/scene/callout.ts` (where the bubble sits) |
 | The people, forklifts and trucks acting out each step | `src/scene/story.ts` (who does what, and when, in batch time), `src/scene/motion.ts` (walking and keyframe helpers), `src/scene/models.ts` (rigged people, forklift, vehicle doors) |
 | Clock, pause, speed, Next event, scan rules | `src/sim/clock.ts`, `src/store.ts` |
-| Product cloud rules: what counts as a valid event, retries, conflicts | `src/api/twinApi.ts` (the Pages Function `functions/api/twin/[batchId].ts` only connects it to storage) |
+| Product cloud rules: what counts as a valid event, retries, conflicts | `src/api/twinApi.ts` (the Pages Function source `src/functions/twin.ts`, built into `functions/api/twin/[batchId].js` by `npm run build:functions`, only connects it to storage) |
 | How the page talks to the cloud, and what it does when a request fails | `src/cloud.ts` |
 | Vietnamese text: one entry per English sentence, keyed by the exact English text | `src/i18n/vi.json` (run `npm run i18n` to list sentences with no translation yet) |
 | Recall trace panel, its yellow route, and the mini-map | `src/ui/TracePanel.tsx`, `TRACE_LEGS` in `src/scene/layout.ts`, `src/ui/MiniMap.tsx` |
@@ -128,7 +128,7 @@ CREATE TABLE events (
 );
 ```
 
-Then create it with `npx wrangler d1 create growplus-twin`, add a `[[d1_databases]]` binding, and run `npx wrangler d1 migrations apply growplus-twin`. Use `INSERT … ON CONFLICT DO NOTHING` and compare the stored `body` to tell a retry from a conflict. Only the storage adapter in `functions/api/twin/[batchId].ts` changes; the rules in `src/api/twinApi.ts` stay the same.
+Then create it with `npx wrangler d1 create growplus-twin`, add a `[[d1_databases]]` binding, and run `npx wrangler d1 migrations apply growplus-twin`. Use `INSERT … ON CONFLICT DO NOTHING` and compare the stored `body` to tell a retry from a conflict. Only the storage adapter in `src/functions/twin.ts` changes (rebuild with `npm run build:functions`); the rules in `src/api/twinApi.ts` stay the same.
 
 ## How is it tested?
 

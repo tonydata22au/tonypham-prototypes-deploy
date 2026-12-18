@@ -57,7 +57,7 @@
 ## Phase 2 (approved 2026-11-28, local only)
 
 1. **API rules** in `src/api/twinApi.ts`, tested with an in-memory store: GET a batch, POST an event, an identical retry keeps one copy (canonical JSON compare), different content under one ID is a 409, an unknown batch is a 404, malformed events are a 400 with reasons.
-2. **Pages Function** `functions/api/twin/[batchId].ts` connects the rules to KV (`TWIN`, `wrangler.toml`). Local data persists in `.wrangler/state`.
+2. **Pages Function** `src/functions/twin.ts` (built into `functions/api/twin/[batchId].js`) connects the rules to KV (`TWIN`, `wrangler.toml`). Local data persists in `.wrangler/state`.
 3. **One data source:** the store keeps `emitted` (what happened in the scene) apart from `released` (what the data source saved). With a cloud, a record shows only after the cloud saves it; `src/cloud.ts` sends events in order, retries failures and continues from the cloud's records on reload. Without a cloud, the built-in records behave as in Phase 1.
 4. **Recall trace:** header button, trace panel from `traceCarton()`, yellow route legs (`TRACE_LEGS`) drawn once their end event is saved, highlighted pins. Exiting restores the selection, tab and framing.
 5. **Mini-map:** a fixed SVG map in screen orientation. The Viewer writes the camera's ground footprint (`groundRect`) into it every frame.

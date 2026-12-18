@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "cloud": "wrangler pages dev --port 8788",
     "e2e:cloud": "playwright test --config playwright.cloud.config.ts",
-    "i18n": "node scripts/i18n-keys.mjs"
+    "i18n": "node scripts/i18n-keys.mjs",
+    "build:functions": "npx -y esbuild@0.24.0 src/functions/twin.ts --bundle --format=esm --platform=neutral --banner:js=\"// Built from src/functions/twin.ts by npm run build:functions. Do not edit.\" --outfile=functions/api/twin/[batchId].js"
   },
   "dependencies": {
     "react": "^19.3.1",

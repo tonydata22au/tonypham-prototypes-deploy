@@ -1,4 +1,4 @@
-// Connects the page to the mock Connected Product Cloud (functions/api/twin/[batchId].ts).
+// Connects the page to the mock Connected Product Cloud (src/functions/twin.ts).
 // Without a cloud (Vite, a plain static host) the demo runs on its built-in records, as in Phase 1.
 import { BATCH_ID, eventById } from './data/fixture';
 import type { TraceEvent } from './data/types';
