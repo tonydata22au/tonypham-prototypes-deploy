@@ -20,6 +20,7 @@ export interface AtlasCanvasProps { graph: AtlasGraph; openPath: string[]; onOpe
 
 function Inner({ graph, openPath, onOpen, drawerOpen, lit }: AtlasCanvasProps) {
   const wrap = useRef<HTMLDivElement>(null);
+  const refit = useRef<(duration: number) => void>(() => {});
   const { fitView } = useReactFlow();
   const layout = useMemo(() => layoutVisible(graph, openPath, lit), [graph, openPath, lit]);
 
@@ -50,12 +51,24 @@ function Inner({ graph, openPath, onOpen, drawerOpen, lit }: AtlasCanvasProps) {
     const focus = lit ? layout.nodes.filter((n) => n.state === 'active').map((n) => ({ id: n.id })) : layout.nodes.filter((n) => (narrow && openPath.length > 1 ? n.id === last : n.state === 'active') || n.state === 'open').map((n) => ({ id: n.id }));
     const side = 24;
     const right = drawerOpen && window.innerWidth >= 768 ? side + 520 : side;
-    const raf = requestAnimationFrame(() => void fitView({
-      nodes: focus.length ? focus : undefined, duration: reduced() ? 0 : 300,
+    const run = (duration: number) => void fitView({
+      nodes: focus.length ? focus : undefined, duration,
       padding: { top: `${side}px`, bottom: `${side}px`, left: `${side}px`, right: `${right}px` }, minZoom: narrow ? 0.45 : 0.2,
-    }));
+    });
+    refit.current = run;
+    const raf = requestAnimationFrame(() => run(reduced() ? 0 : 300));
     return () => cancelAnimationFrame(raf);
   }, [layout, openPath, drawerOpen, fitView, lit]);
+
+  // The pane changes size when the cards beside or above it appear, and when the window is resized: frame the same nodes again so none is cut off.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => refit.current(0)); });
+    ro.observe(el);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
 
   return (
     <div ref={wrap} style={{ width: '100%', height: '100%', minHeight: 400 }}>

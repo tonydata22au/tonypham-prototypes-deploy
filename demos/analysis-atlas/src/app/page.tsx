@@ -86,7 +86,7 @@ export default function Page() {
   return (
     <div className={`atlas-app${panelOpen ? ' has-drawer' : ''}`}>
       <Header onSearch={() => setPalette(true)} mode={mode} onMode={setMode} onCatalog={() => setCatalog(true)} />
-      <main className="atlas-main">
+      <main className={`atlas-main${landing && mode === 'business' ? ' is-business-start' : ''}`}>
         {landing && <Hero onTry={tryScenario} mode={mode} onPickPlaybook={openPlaybook} />}
         <div className="atlas-canvas"><AtlasCanvas graph={atlasGraph} openPath={openPath} onOpen={openNode} drawerOpen={panelOpen} lit={lit} /></div>
         {openPath.length > 1 && !playbook && (

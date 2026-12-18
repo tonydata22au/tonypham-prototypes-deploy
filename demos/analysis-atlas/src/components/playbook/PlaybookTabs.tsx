@@ -60,7 +60,7 @@ const VERDICT_WORD = { fits: 'Fits', 'at-risk': 'At risk', 'no-fit': 'Does not f
 interface CheckProps {
   playbook: Playbook; methods: string[]; profile: FileProfile | null; datasetLabel: string | null;
   answers: Answers; detected: string[]; data: LoadedData | null; onData: (d: LoadedData | null) => void;
-  onProfile: (p: FileProfile, label: string, detected: Answers) => void;
+  onProfile: (p: FileProfile | null, label: string | null, detected: Answers) => void;
 }
 
 export function CheckTab({ playbook, methods, profile, datasetLabel, answers, detected, data, onData, onProfile }: CheckProps) {
@@ -80,7 +80,8 @@ export function CheckTab({ playbook, methods, profile, datasetLabel, answers, de
     const outcome = pick?.outcome && header.includes(pick.outcome) ? pick.outcome : (proposeOutcome(header, rows) ?? header[0]);
     apply({ csv: { header, rows }, label, outcome, group: pick?.group && header.includes(pick.group) ? pick.group : undefined, truncated });
   };
-  const fail = (e: unknown) => setError(e instanceof CsvError ? e.message : 'This file could not be checked. Try another CSV file.');
+  // A failed load drops the earlier file too, so its results are never shown under the new file's error.
+  const fail = (e: unknown) => { onData(null); onProfile(null, null, {}); setError(e instanceof CsvError ? e.message : 'This file could not be checked. Try another CSV file.'); };
 
   const useSample = async () => {
     setError(null);

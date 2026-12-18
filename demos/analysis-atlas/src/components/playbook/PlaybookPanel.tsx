@@ -23,7 +23,7 @@ interface Props {
   trap?: boolean;
   /** What the loaded file showed. `detected` lists the check ids picked from the data. */
   profile?: FileProfile | null; datasetLabel?: string | null; detected?: string[];
-  onProfile?: (p: FileProfile, label: string, detected: Answers) => void;
+  onProfile?: (p: FileProfile | null, label: string | null, detected: Answers) => void;
   /** Opens the catalog. */
   onBrowse?: () => void;
 }

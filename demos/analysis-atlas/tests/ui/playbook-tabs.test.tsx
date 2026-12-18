@@ -88,6 +88,16 @@ describe('Check data tab', () => {
     expect(screen.getByText(/tiny\.csv/)).toBeTruthy();
   });
 
+  it('a file that fails to load removes the earlier file\'s results instead of showing them next to the error', async () => {
+    openSurvey(); tab('Check data');
+    fireEvent.change(screen.getByLabelText('Choose a CSV file'), { target: { files: [new File(['a,b\n1,x\n2,y\n3,x\n'], 'tiny.csv', { type: 'text/csv' })] } });
+    await screen.findByText(/Your data at a glance/);
+    fireEvent.change(screen.getByLabelText('Choose a CSV file'), { target: { files: [new File([''], 'empty.csv', { type: 'text/csv' })] } });
+    expect((await screen.findByRole('alert')).textContent).toMatch(/no rows, or is empty/);
+    expect(screen.queryByText(/Your data at a glance/)).toBeNull();
+    expect(screen.queryByText(/tiny\.csv/)).toBeNull();
+  });
+
   it('loading a sample and choosing a file never use fetch, localStorage or sessionStorage', async () => {
     const f = vi.spyOn(globalThis, 'fetch');
     const l = vi.spyOn(Storage.prototype, 'setItem');

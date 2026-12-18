@@ -140,9 +140,10 @@ test('8. deep links open the playbook and the Try it tab', async ({ page }) => {
   await expect(drawer.getByRole('slider').first()).toBeVisible();
 });
 
-test('8b. a bad deep link opens a sensible state', async ({ page }) => {
+test('8b. a bad deep link opens a sensible state', async ({ page, isMobile }) => {
   await page.goto('/#/p/nope');
-  await expect(page.getByTestId('node-root')).toBeVisible();
+  await expect(page.getByTestId('problem-card')).toHaveCount(8); // the start screen, no panel
+  if (!isMobile) await expect(page.getByTestId('node-root')).toBeVisible(); // on a phone the business start hides the map
   await expect(panelOf(page)).toHaveCount(0);
   await page.goto('/#/p');
   await page.reload();
@@ -178,6 +179,34 @@ test('10. after a file is chosen in Check data, the page makes no network reques
   await expect(panel.getByRole('heading', { name: 'Does each technique fit?' })).toBeVisible();
   await expect(panel.locator('[data-verdict]').first()).toBeVisible();
   expect(requests).toEqual([]);
+});
+
+test('business start: the cards and the whole map fit on screen, no node is cut off', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'By business problem' }).click();
+  await expect(page.getByTestId('problem-card')).toHaveCount(8);
+  const pane = page.locator('.atlas-canvas');
+  if (isMobile) { await expect(pane).toBeHidden(); return; } // on a phone the cards are the start; a tiny map would only be noise
+  const cut = () => page.evaluate(() => {
+    const p = document.querySelector('.atlas-canvas')!.getBoundingClientRect();
+    return [...document.querySelectorAll('[data-testid^="node-"]')].filter((n) => {
+      const b = n.getBoundingClientRect();
+      return b.top < p.top - 1 || b.bottom > p.bottom + 1 || b.left < p.left - 1 || b.right > p.right + 1;
+    }).length;
+  });
+  await expect.poll(cut).toBe(0); // the map refits to the space it has
+  const lastCard = await page.getByTestId('problem-card').last().boundingBox();
+  const mapBox = await pane.boundingBox();
+  expect(lastCard!.x + lastCard!.width).toBeLessThanOrEqual(mapBox!.x + 1); // side by side: the cards never sit under the map
+});
+
+test('catalog: no filter runs past the screen edge, so the dialog never scrolls sideways', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Catalog' }).click();
+  const catalog = page.getByRole('dialog', { name: 'Technique catalog' });
+  await expect(catalog).toBeVisible();
+  const { scrollW, clientW } = await catalog.evaluate((e) => ({ scrollW: e.scrollWidth, clientW: e.clientWidth }));
+  expect(scrollW).toBeLessThanOrEqual(clientW);
 });
 
 test('catalog: open from the header, filter, pick a technique, close it, focus returns to Catalog', async ({ page }) => {

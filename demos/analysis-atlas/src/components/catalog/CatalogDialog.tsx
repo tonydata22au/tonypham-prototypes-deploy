@@ -7,7 +7,7 @@ import { filterCatalog } from '@/lib/catalog';
 
 const ALL = PACKS.flatMap((p) => p.methods);
 const OUTCOMES: ColumnType[] = ['number', 'count', 'yes-no', 'category', 'ordered-scale', 'time-to-event', 'text'];
-const field = 'rounded border p-2 text-sm';
+const field = 'min-w-0 max-w-full rounded border p-2 text-sm'; // max-w-full: a long option may not push the filters past a phone's edge
 const line = { borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text)' };
 
 export function CatalogDialog({ onPick, onClose }: { onPick: (id: string) => void; onClose: () => void }) {
@@ -53,19 +53,19 @@ export function CatalogDialog({ onPick, onClose }: { onPick: (id: string) => voi
         <button type="button" className="atlas-btn" onClick={onClose} aria-label="Close"><X size={18} aria-hidden="true" /></button>
       </div>
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1 text-sm">What you want
+        <label className="flex max-w-full flex-col gap-1 text-sm">What you want
           <select className={field} style={line} value={question} onChange={(e) => setQuestion(e.target.value)}>
             <option value="">Anything</option>
             {PACKS.map((p) => <option key={p.id} value={p.id}>{p.question}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">Your answer column
+        <label className="flex max-w-full flex-col gap-1 text-sm">Your answer column
           <select className={field} style={line} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
             <option value="">Any</option>
             {OUTCOMES.map((c) => <option key={c} value={c}>{COLUMN_LABEL[c]}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">How many rows you have
+        <label className="flex max-w-full flex-col gap-1 text-sm">How many rows you have
           <input type="number" min={0} inputMode="numeric" className={field} style={line} value={rows} onChange={(e) => setRows(e.target.value)} />
         </label>
       </div>
