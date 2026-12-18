@@ -1,0 +1,33 @@
+[
+  { "text": "what do customers' form answers tell us", "expect": "analyse-a-survey" },
+  { "text": "We emailed 2,000 people a questionnaire and got 600 replies back. How do I make sense of what they said and who said it?", "expect": "analyse-a-survey" },
+  { "text": "Got a spreadsheet of feedback ratings from our members, no idea where to start digging into it", "expect": "analyse-a-survey" },
+
+  { "text": "stop subscribers cancelling", "expect": "reduce-churn" },
+  { "text": "How can I tell which of my clients are about to walk away, and is a discount worth offering them?", "expect": "reduce-churn" },
+  { "text": "Every month a chunk of our members quit and we lose the recurring income. Support keeps asking what we can do about it.", "expect": "reduce-churn" },
+
+  { "text": "why did revenue fall", "expect": "diagnose-a-sales-drop" },
+  { "text": "What went wrong last month, did we sell fewer things, charge less, or did people just stop checking out?", "expect": "diagnose-a-sales-drop" },
+  { "text": "Our numbers fell last quarter and the boss wants to know why", "expect": "diagnose-a-sales-drop" },
+
+  { "text": "best price to charge", "expect": "pricing-and-revenue" },
+  { "text": "If I put my prices up by ten percent, how many buyers will I lose and will I still come out ahead?", "expect": "pricing-and-revenue" },
+  { "text": "We've never changed what we charge in four years and I think we're leaving money on the table, but I'm scared of scaring people off.", "expect": "pricing-and-revenue" },
+
+  { "text": "is the new page better", "expect": "run-an-ab-test" },
+  { "text": "We showed half our visitors a different button colour. How do I know the difference isn't just luck before we switch everyone over?", "expect": "run-an-ab-test" },
+  { "text": "Marketing built a second version of the landing page and half the traffic sees each one. Dev wants to know if they can retire the old one.", "expect": "run-an-ab-test" },
+
+  { "text": "how much stock to order", "expect": "forecast-demand" },
+  { "text": "How many staff should I roster next month, and how far off might my guess be?", "expect": "forecast-demand" },
+  { "text": "We ran out of stock twice at Christmas and then sat on piles of unsold boxes in January. I want to get the ordering right this year.", "expect": "forecast-demand" },
+
+  { "text": "group my buyers by behaviour", "expect": "segment-customers" },
+  { "text": "Are there different kinds of shoppers in our database, and should we talk to each kind differently?", "expect": "segment-customers" },
+  { "text": "We send the same newsletter to everyone on the list but I suspect a few very different crowds are hiding in there.", "expect": "segment-customers" },
+
+  { "text": "which ads actually made the sale", "expect": "credit-campaigns" },
+  { "text": "Facebook, Google and email all claim they brought the order. Who really deserves the credit and where should my money go?", "expect": "credit-campaigns" },
+  { "text": "We spend on six different marketing channels and customers usually touch a few before buying. Not sure which ones are pulling their weight.", "expect": "credit-campaigns" }
+]

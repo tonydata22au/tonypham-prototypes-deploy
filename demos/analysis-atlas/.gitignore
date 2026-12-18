@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.venv
+test-results
+playwright-report
+graphify-out
+next-env.d.ts
+*.tsbuildinfo
+
+tsconfig.tsbuildinfo
+.published-public
+
+__pycache__/
+*.pyc

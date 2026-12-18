@@ -1,0 +1,109 @@
+[
+  { "text": "survey results analysis", "intent": "playbook", "expect": "analyse-a-survey" },
+  { "text": "make sense of survey answers", "intent": "playbook", "expect": "analyse-a-survey" },
+  { "text": "What do my survey respondents actually care about?", "intent": "playbook", "expect": "analyse-a-survey" },
+  { "text": "Do younger and older customers answer our questionnaire differently?", "intent": "playbook", "expect": "analyse-a-survey" },
+  { "text": "we sent out a questionnaire to 2,000 people and have a spreadsheet of ratings, no idea where to start", "intent": "playbook", "expect": "analyse-a-survey" },
+  { "text": "got satisfaction scores and comments from every region and want to know which region is unhappy and why", "intent": "playbook", "expect": "analyse-a-survey" },
+
+  { "text": "stop customers leaving", "intent": "playbook", "expect": "reduce-churn" },
+  { "text": "who will cancel next", "intent": "playbook", "expect": "reduce-churn" },
+  { "text": "Which of our subscribers are about to cancel, and what should we offer them?", "intent": "playbook", "expect": "reduce-churn" },
+  { "text": "Why are people dropping our service after three months?", "intent": "playbook", "expect": "reduce-churn" },
+  { "text": "we lost a lot of subscribers after the price change and I need to know who is next", "intent": "playbook", "expect": "reduce-churn" },
+  { "text": "a bunch of our long-time members stopped renewing this year and I want to win them back without wasting discounts", "intent": "playbook", "expect": "reduce-churn" },
+
+  { "text": "why did sales fall", "intent": "playbook", "expect": "diagnose-a-sales-drop" },
+  { "text": "revenue down last month", "intent": "playbook", "expect": "diagnose-a-sales-drop" },
+  { "text": "What caused our sales to drop in March?", "intent": "playbook", "expect": "diagnose-a-sales-drop" },
+  { "text": "Is the drop in revenue because of fewer orders or smaller baskets?", "intent": "playbook", "expect": "diagnose-a-sales-drop" },
+  { "text": "orders were fine through summer then suddenly fell off a cliff and nobody knows whether it was the site, the prices or the weather", "intent": "playbook", "expect": "diagnose-a-sales-drop" },
+  { "text": "fewer people finish checkout since the redesign and total takings are well below last quarter", "intent": "playbook", "expect": "diagnose-a-sales-drop" },
+
+  { "text": "best price to charge", "intent": "playbook", "expect": "pricing-and-revenue" },
+  { "text": "how sensitive are buyers to price", "intent": "playbook", "expect": "pricing-and-revenue" },
+  { "text": "If I raise prices by 10%, how many customers will I lose?", "intent": "playbook", "expect": "pricing-and-revenue" },
+  { "text": "What price should we set to make the most money?", "intent": "playbook", "expect": "pricing-and-revenue" },
+  { "text": "we want to bump up the subscription fee but are afraid people will walk away", "intent": "playbook", "expect": "pricing-and-revenue" },
+  { "text": "we sold the same item at three different prices in different stores and want to know which earned most", "intent": "playbook", "expect": "pricing-and-revenue" },
+
+  { "text": "A/B test result", "intent": "playbook", "expect": "run-an-ab-test" },
+  { "text": "did the new page win", "intent": "playbook", "expect": "run-an-ab-test" },
+  { "text": "Is version B actually better than version A or is it chance?", "intent": "playbook", "expect": "run-an-ab-test" },
+  { "text": "How many visitors do I need before I can call my split test?", "intent": "playbook", "expect": "run-an-ab-test" },
+  { "text": "we showed half the visitors a green button and half a red one and the green got a few more clicks", "intent": "playbook", "expect": "run-an-ab-test" },
+  { "text": "marketing emailed two subject lines to random halves of the list and wants to know which to use for the rest", "intent": "playbook", "expect": "run-an-ab-test" },
+
+  { "text": "forecast next month's demand", "intent": "playbook", "expect": "forecast-demand" },
+  { "text": "how much stock to order", "intent": "playbook", "expect": "forecast-demand" },
+  { "text": "How many staff do I need on the floor next Christmas?", "intent": "playbook", "expect": "forecast-demand" },
+  { "text": "How accurate can I expect my sales forecast to be?", "intent": "playbook", "expect": "forecast-demand" },
+  { "text": "we keep running out of stock in peak weeks and sitting on too much in quiet ones", "intent": "playbook", "expect": "forecast-demand" },
+  { "text": "our call centre gets slammed some Mondays and I need to roster the right number of agents weeks ahead", "intent": "playbook", "expect": "forecast-demand" },
+
+  { "text": "group my customers", "intent": "playbook", "expect": "segment-customers" },
+  { "text": "customer segments", "intent": "playbook", "expect": "segment-customers" },
+  { "text": "What types of customers do we have and how should we treat each?", "intent": "playbook", "expect": "segment-customers" },
+  { "text": "Which customers behave similarly based on what they buy?", "intent": "playbook", "expect": "segment-customers" },
+  { "text": "we have a big list of buyers with purchase history and want to send different messages to different kinds of people", "intent": "playbook", "expect": "segment-customers" },
+  { "text": "our loyalty members seem to fall into a few distinct habits but I can't see them in the data", "intent": "playbook", "expect": "segment-customers" },
+
+  { "text": "which channel gets credit", "intent": "playbook", "expect": "credit-campaigns" },
+  { "text": "marketing attribution", "intent": "playbook", "expect": "credit-campaigns" },
+  { "text": "Which ad channels deserve credit for our sales?", "intent": "playbook", "expect": "credit-campaigns" },
+  { "text": "Where should I move my marketing budget next quarter?", "intent": "playbook", "expect": "credit-campaigns" },
+  { "text": "customers see our email, a social ad and a search ad before they buy and everyone claims the win", "intent": "playbook", "expect": "credit-campaigns" },
+  { "text": "paid search says it drove most sales and so does social, but the totals add up to more than we actually sold", "intent": "playbook", "expect": "credit-campaigns" },
+
+  { "text": "spot the odd values in one column", "intent": "technique" },
+  { "text": "is my data bell-shaped", "intent": "technique" },
+  { "text": "count missing values in each field", "intent": "technique" },
+  { "text": "find duplicates and impossible values in a table", "intent": "technique" },
+
+  { "text": "compare the middle value of three groups", "intent": "technique" },
+  { "text": "t-test for two samples", "intent": "technique" },
+  { "text": "is the difference between before and after readings real", "intent": "technique" },
+
+  { "text": "are these two rankings related", "intent": "technique" },
+  { "text": "correlation between height and weight", "intent": "technique" },
+  { "text": "does the link between two variables hold after controlling for a third", "intent": "technique" },
+  { "text": "association between two yes/no columns", "intent": "technique" },
+
+  { "text": "predict a number from several input columns", "intent": "technique" },
+  { "text": "classify records into two categories using labelled examples", "intent": "technique" },
+  { "text": "random forest versus logistic regression", "intent": "technique" },
+  { "text": "which input columns matter most in a prediction model", "intent": "technique" },
+
+  { "text": "how long until a machine part fails", "intent": "technique" },
+  { "text": "survival curve with censored observations", "intent": "technique" },
+  { "text": "Kaplan-Meier estimate of time to event", "intent": "technique" },
+
+  { "text": "estimate the effect of a policy without a randomised trial", "intent": "technique" },
+  { "text": "difference-in-differences with treated and untreated regions", "intent": "technique" },
+  { "text": "propensity score matching", "intent": "technique" },
+
+  { "text": "split a monthly series into trend and seasonality", "intent": "technique" },
+  { "text": "predict the next 12 weeks from weekly history", "intent": "technique" },
+  { "text": "detect a sudden shift in a time series", "intent": "technique" },
+  { "text": "is my time series stationary", "intent": "technique" },
+
+  { "text": "find natural clusters in unlabelled data", "intent": "technique" },
+  { "text": "reduce 50 columns to a few underlying factors", "intent": "technique" },
+  { "text": "k-means how many clusters", "intent": "technique" },
+
+  { "text": "what sequence of steps comes before an outcome", "intent": "technique" },
+  { "text": "Markov chain of page visits", "intent": "technique" },
+  { "text": "which touchpoints along the path led to the result", "intent": "technique" },
+
+  { "text": "who is connected to whom in a network of accounts", "intent": "technique" },
+  { "text": "map hotspots of incidents by location", "intent": "technique" },
+  { "text": "find repeating cycles in a noisy signal", "intent": "technique" },
+
+  { "text": "what topics come up in free-text comments", "intent": "technique" },
+  { "text": "positive or negative tone in written reviews", "intent": "technique" },
+  { "text": "group similar open-ended responses", "intent": "technique" },
+
+  { "text": "choose the best action when outcomes are uncertain", "intent": "technique" },
+  { "text": "multi-armed bandit", "intent": "technique" },
+  { "text": "split a fixed budget across options to maximise expected return", "intent": "technique" }
+]

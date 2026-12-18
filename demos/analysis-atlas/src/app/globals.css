@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+
+/* Tokens. Light by default, dark when the system asks for it, and data-theme overrides both. One colour (--qNN) per big question. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --text: #12161c; --muted: #4b5563; --border: #d3d8e0; --edge: #8b95a5;
+  --accent: #3446c4; --accent-soft: #e4e8fb; --on-accent: #ffffff; --code-bg: #eceef3; --shadow: 0 8px 28px rgb(15 23 42 / 0.12);
+  --q01: hsl(215 58% 38%);
+  --q02: hsl(250 58% 38%);
+  --q03: hsl(280 58% 38%);
+  --q04: hsl(315 58% 38%);
+  --q05: hsl(345 58% 38%);
+  --q06: hsl(12 58% 38%);
+  --q07: hsl(32 58% 38%);
+  --q08: hsl(50 58% 38%);
+  --q09: hsl(95 58% 38%);
+  --q10: hsl(150 58% 38%);
+  --q11: hsl(175 58% 38%);
+  --q12: hsl(195 58% 38%);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  --bg: #0d1117; --surface: #151b23; --text: #e6e9ee; --muted: #a3acb9; --border: #2d3641; --edge: #5b6676;
+  --accent: #9aa8ff; --accent-soft: #1f2650; --on-accent: #0d1117; --code-bg: #1b222c; --shadow: 0 8px 28px rgb(0 0 0 / 0.5);
+  --q01: hsl(215 70% 70%);
+  --q02: hsl(250 70% 70%);
+  --q03: hsl(280 70% 70%);
+  --q04: hsl(315 70% 70%);
+  --q05: hsl(345 70% 70%);
+  --q06: hsl(12 70% 70%);
+  --q07: hsl(32 70% 70%);
+  --q08: hsl(50 70% 70%);
+  --q09: hsl(95 70% 70%);
+  --q10: hsl(150 70% 70%);
+  --q11: hsl(175 70% 70%);
+  --q12: hsl(195 70% 70%);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0d1117; --surface: #151b23; --text: #e6e9ee; --muted: #a3acb9; --border: #2d3641; --edge: #5b6676;
+  --accent: #9aa8ff; --accent-soft: #1f2650; --on-accent: #0d1117; --code-bg: #1b222c; --shadow: 0 8px 28px rgb(0 0 0 / 0.5);
+  --q01: hsl(215 70% 70%);
+  --q02: hsl(250 70% 70%);
+  --q03: hsl(280 70% 70%);
+  --q04: hsl(315 70% 70%);
+  --q05: hsl(345 70% 70%);
+  --q06: hsl(12 70% 70%);
+  --q07: hsl(32 70% 70%);
+  --q08: hsl(50 70% 70%);
+  --q09: hsl(95 70% 70%);
+  --q10: hsl(150 70% 70%);
+  --q11: hsl(175 70% 70%);
+  --q12: hsl(195 70% 70%);
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
+[tabindex='-1']:focus-visible { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.atlas-app { display: flex; flex-direction: column; height: 100dvh; }
+.atlas-header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.atlas-brand { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.atlas-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.atlas-btn:hover { background: var(--accent-soft); }
+.atlas-search { padding: 0 10px; }
+.atlas-kbd { font: inherit; font-size: 11px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
+@media (max-width: 520px) {
+  .atlas-kbd, .atlas-footer-hint { display: none; }
+  .atlas-search-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+.atlas-main { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.atlas-hero { padding: 20px 16px 8px; max-width: 760px; }
+.atlas-hero h1 { margin: 0; font-size: clamp(26px, 5vw, 40px); line-height: 1.1; font-weight: 650; letter-spacing: -0.03em; }
+.atlas-hero p { margin: 8px 0 14px; max-width: 56ch; font-size: 15px; color: var(--muted); }
+.atlas-chip { border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.atlas-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+/* Mode switch: a two-option radio group. */
+.atlas-mode { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.atlas-mode button { min-height: 36px; padding: 0 14px; border: 0; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.atlas-mode button[aria-checked='true'] { background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.atlas-mode button[aria-checked='true']::before { content: '✓ ' / ''; }
+@media (max-width: 640px) { .atlas-header { flex-wrap: wrap; } .atlas-mode { order: 3; width: 100%; } .atlas-mode button { flex: 1; min-height: 44px; } }
+/* Business problem cards. */
+.atlas-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 14px 0 6px; padding: 0; list-style: none; max-width: 980px; }
+.atlas-card { display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%; min-height: 44px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.atlas-card strong { font-size: 15px; }
+.atlas-card span { font-size: 13px; color: var(--muted); }
+.atlas-card:hover, .atlas-step:hover { border-color: var(--accent); background: var(--accent-soft); }
+.atlas-step { background: var(--surface); color: var(--text); cursor: pointer; }
+.atlas-step span { color: var(--muted); }
+.atlas-step:hover span { color: var(--text); }
+.atlas-link { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
+.atlas-canvas { flex: 1; min-height: 0; }
+/* Business start: the cards would squeeze the map into the leftover strip and cut it off. Narrow: stack, keep the map a usable height and let the page scroll. */
+.atlas-main.is-business-start { overflow-y: auto; }
+.atlas-main.is-business-start .atlas-canvas { flex: 1 0 auto; min-height: 420px; }
+/* Wide: cards left, map right, so each has the whole height. */
+@media (min-width: 1024px) {
+  .atlas-main.is-business-start { flex-direction: row; overflow: hidden; }
+  .atlas-main.is-business-start .atlas-hero { flex: 0 0 min(760px, 55%); max-width: none; overflow-y: auto; }
+  .atlas-main.is-business-start .atlas-canvas { flex: 1; min-width: 0; min-height: 0; }
+}
+/* Phone: the cards are the start; a tiny map would only be noise. It returns when a problem is picked. */
+@media (max-width: 639px) { .atlas-main.is-business-start .atlas-canvas { display: none; } }
+.atlas-trail { display: grid; gap: 4px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+@media (min-width: 768px) { .atlas-app.has-drawer .atlas-trail { padding-right: calc(520px + 16px); } } /* the drawer is 520px wide on md+ */
+.atlas-footer { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--border); background: var(--surface); font-size: 12px; color: var(--muted); }
+.atlas-about { position: absolute; top: calc(100% + 8px); right: 16px; z-index: 50; width: min(380px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-size: 14px; }
+.atlas-about p { margin: 10px 0; }
+
+/* React Flow, restyled to the tokens. */
+.react-flow { --xy-background-color: var(--bg); --xy-controls-button-background-color: var(--surface); --xy-controls-button-background-color-hover: var(--accent-soft);
+  --xy-controls-button-color: var(--text); --xy-controls-button-border-color: var(--border); --xy-minimap-background-color: var(--surface); --xy-minimap-mask-background-color: rgb(120 130 150 / 0.18); }
+.react-flow__controls { box-shadow: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.react-flow__minimap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.react-flow__controls-button svg { fill: currentColor; }
+.atlas-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) { .react-flow__minimap { display: none; } }
+/* The 520px panel (md+) sits over the canvas's right edge: keep the minimap clear of it. */
+@media (min-width: 768px) { .react-flow__minimap.beside-panel { margin-right: calc(520px + 15px); } }
+
+.atlas-formula [data-sym] { cursor: help; border-radius: 3px; }
+.atlas-formula [data-sym][data-active] { background: var(--accent-soft); outline: 1px solid var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+/* React Flow sets pointer-events:none on nodes when nothing is selectable or draggable, which made real mouse clicks hit the pane. */
+.react-flow__node { pointer-events: all !important; }
+/* Constants a formula declares with \fixed{key}{tex} (Task 8). */
+.atlas-formula [data-fixed] { outline: 1px dashed var(--accent); outline-offset: 2px; border-radius: 3px; }
+.atlas-callout { overflow-wrap: anywhere; }
+.atlas-fixed-key { outline: 1px dashed var(--accent); outline-offset: 2px; border-radius: 3px; }

@@ -1,0 +1,19 @@
+import type { MethodTags } from '../types';
+
+export const tags: Record<string, MethodTags> = {
+  'funnel-decomposition': { objective: 'Find which funnel step explains a change in overall conversion, so you know where to look first.', outcome: [], inputs: ['count', 'category'], shape: 'two-groups', minRows: 100, tier: 'baseline', checks: ['no-duplicates', 'min-rows-per-group'] },
+  prefixspan: { objective: 'Find the sequences of actions that many customers repeat, so you can act on common routes.', outcome: ['category'], inputs: ['category', 'date'], shape: 'journeys', minRows: 100, tier: 'classical', checks: [] },
+  'markov-chain': { objective: 'Estimate how much each channel adds along customer journeys, by testing what is lost if it disappears.', outcome: [], inputs: ['category', 'date'], shape: 'journeys', minRows: 200, tier: 'classical', checks: [] },
+  'process-mining': { objective: 'Show how work really flows through a process, and where cases loop, skip steps or wait.', outcome: ['category'], inputs: ['category', 'date'], shape: 'journeys', minRows: 100, tier: 'classical', checks: [] },
+  'marketing-mix-model': { objective: 'Estimate how much each marketing channel adds to sales, from weekly totals of spend and sales.', outcome: ['number'], inputs: ['number', 'date'], shape: 'series', minRows: 104, tier: 'advanced', checks: ['interval-scale', 'few-missing'] },
+  'shapley-attribution': { objective: 'Share credit for conversions fairly among channels by averaging what each adds across every order of arrival.', outcome: [], inputs: ['category'], shape: 'journeys', minRows: 300, tier: 'classical', checks: [] },
+  shap: { objective: 'Explain one prediction by showing how much each input pushed it up or down.', outcome: [], inputs: ['number', 'category'], shape: 'table', minRows: 100, tier: 'advanced', checks: [] },
+  lime: { objective: 'Explain one prediction with a short list of weights fitted on lookalike rows nearby.', outcome: ['number'], inputs: ['number', 'category'], shape: 'table', minRows: 100, tier: 'advanced', checks: [] },
+  'ale-plots': { objective: 'Show how a model\'s answer changes as one input moves, even when inputs are linked.', outcome: ['number'], inputs: ['number'], shape: 'table', minRows: 200, tier: 'advanced', checks: [] },
+  'counterfactual-explanations': { objective: 'Tell a person the smallest realistic change that would flip a model\'s decision for their case.', outcome: ['yes-no'], inputs: ['number', 'category'], shape: 'table', minRows: 200, tier: 'advanced', checks: [] },
+  'predictive-process-monitoring': { objective: 'Warn about late or failing cases early, by predicting the next step from the steps taken so far.', outcome: ['category'], inputs: ['category', 'date'], shape: 'journeys', minRows: 1000, tier: 'advanced', checks: [] },
+  'permutation-importance': { objective: 'Rank which inputs a model relies on, by how much its score drops when one input is shuffled.', outcome: ['number'], inputs: ['number', 'category'], shape: 'table', minRows: 200, tier: 'classical', checks: [] },
+  'price-volume-mix': { objective: 'Split the change in revenue between two periods into price, volume and mix effects.', outcome: ['number'], inputs: ['number', 'category'], shape: 'table', minRows: 4, tier: 'baseline', checks: [] },
+  'markov-attribution': { objective: 'Credit each channel by how many conversions are lost when it is removed from the customer journeys.', outcome: [], inputs: ['category', 'date'], shape: 'journeys', minRows: 500, tier: 'classical', checks: [] },
+  'heuristic-attribution': { objective: 'Give each channel credit with a simple rule, such as first, last or equal share, to see why tools disagree.', outcome: ['yes-no'], inputs: ['category'], shape: 'journeys', minRows: 100, tier: 'baseline', checks: [] },
+};

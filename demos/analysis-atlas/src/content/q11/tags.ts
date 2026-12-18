@@ -1,0 +1,20 @@
+import type { MethodTags } from '../types';
+
+export const tags: Record<string, MethodTags> = {
+  'tf-idf': { objective: 'Find which words set each document apart, to choose keywords, search terms or tags.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 30, tier: 'baseline', checks: ['few-missing', 'no-duplicates'] },
+  'lda-topic-model': { objective: 'Find what people write about across many documents, and how much each subject takes up.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 200, tier: 'classical', checks: ['few-missing', 'no-duplicates'] },
+  bertopic: { objective: 'Group texts by meaning and name each group, to see what people discuss without choosing a topic count.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 300, tier: 'advanced', checks: ['few-missing', 'no-duplicates'] },
+  ner: { objective: 'Pull names of people, companies, places and dates out of free text, so they can be counted.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 100, tier: 'advanced', checks: ['few-missing'] },
+  'aspect-based-sentiment': { objective: 'Find how people feel about each part of a product, so you fix the worst-rated, most-mentioned part first.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 100, tier: 'advanced', checks: ['few-missing', 'no-duplicates'] },
+  'embedding-clustering': { objective: 'Group or search texts by meaning, so different wording for the same idea lands together.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 200, tier: 'advanced', checks: ['few-missing', 'no-duplicates'] },
+  'thematic-analysis': { objective: 'Find the main themes that recur in interviews or open answers, to decide what to measure next.', outcome: [], inputs: ['text'], shape: 'documents', minRows: 10, tier: 'classical', checks: [] },
+  'grounded-theory': { objective: 'Build an explanation of how or why something happens from interviews, with no theory chosen in advance.', outcome: ['text'], inputs: ['text'], shape: 'documents', minRows: 10, tier: 'classical', checks: [] },
+  qca: { objective: 'Find which combinations of conditions go with an outcome across a modest number of known cases.', outcome: ['yes-no'], inputs: ['yes-no', 'ordered-scale'], shape: 'table', minRows: 10, tier: 'classical', checks: ['few-missing'] },
+  'delphi-method': { objective: 'Reach a firm expert view on an uncertain question when no data exists, without a meeting.', outcome: ['number', 'ordered-scale'], inputs: ['number', 'ordered-scale'], shape: 'one-column', minRows: 10, tier: 'classical', checks: ['few-missing'] },
+  setfit: { objective: 'Sort texts into your categories after labelling only a handful of examples per category.', outcome: ['category'], inputs: ['text'], shape: 'documents', minRows: 8, tier: 'advanced', checks: ['min-rows-per-group', 'no-duplicates'] },
+  'zero-shot-classification': { objective: 'Sort texts into categories you name, with no labelled examples, to get a first estimate of sizes.', outcome: ['category'], inputs: ['text'], shape: 'documents', minRows: 100, tier: 'advanced', checks: ['few-missing'] },
+  'llm-annotation': { objective: 'Label thousands of texts quickly with a language model, checked against a person\'s labels on a sample.', outcome: ['category'], inputs: ['text'], shape: 'documents', minRows: 100, tier: 'advanced', checks: ['few-missing'] },
+  'keyword-coding': { objective: 'Turn open answers into countable codes with a keyword list you can read and change.', outcome: ['category'], inputs: ['text'], shape: 'documents', minRows: 100, tier: 'baseline', checks: [] },
+  'inter-rater-agreement': { objective: 'Show that two coders, or a coder and a model, agree more often than chance would explain.', outcome: ['category'], inputs: ['category'], shape: 'paired', minRows: 50, tier: 'classical', checks: [] },
+  'lexicon-sentiment': { objective: 'Score each text as positive or negative by adding up word scores from a fixed list.', outcome: ['number'], inputs: ['text'], shape: 'documents', minRows: 50, tier: 'baseline', checks: [] },
+};

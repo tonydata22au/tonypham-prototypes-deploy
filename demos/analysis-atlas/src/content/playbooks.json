@@ -1,0 +1,1499 @@
+[
+  {
+    "id": "analyse-a-survey",
+    "title": "Analyse a survey",
+    "decision": "Which groups differ, what drives the answers, and what to change.",
+    "aliases": [
+      "survey analysis",
+      "questionnaire results",
+      "customer feedback analysis",
+      "satisfaction survey",
+      "survey results",
+      "poll results",
+      "questionnaire analysis",
+      "customer satisfaction",
+      "respondents",
+      "rating scale",
+      "likert scale",
+      "employee engagement survey",
+      "net promoter score",
+      "satisfaction questionnaire"
+    ],
+    "triggers": [
+      "analyze a survey",
+      "what do my survey results mean",
+      "compare survey answers between groups",
+      "is this survey gap real",
+      "nps survey analysis",
+      "how do i read my survey results",
+      "what are respondents telling us",
+      "compare ratings between groups",
+      "which survey questions matter most",
+      "analyse questionnaire responses",
+      "what drives satisfaction scores",
+      "do men and women answer differently",
+      "summarise open text feedback",
+      "are the survey differences significant"
+    ],
+    "checks": [
+      {
+        "id": "scale",
+        "prompt": "What do the answers look like?",
+        "detectFrom": "outcome-type",
+        "options": [
+          {
+            "id": "scale-points",
+            "label": "1 to 5 or 1 to 10 agree/disagree answers",
+            "when": {
+              "types": [
+                "ordered-scale"
+              ]
+            },
+            "warn": {
+              "core": "Do not average a 5-point scale like a measured number. Compare ranks or the share of top answers."
+            }
+          },
+          {
+            "id": "numbers",
+            "label": "Numbers (money, minutes)",
+            "when": {
+              "types": [
+                "number",
+                "count"
+              ]
+            },
+            "swap": {
+              "mann-whitney-u-test": "welchs-t-test",
+              "kruskal-wallis": "anova",
+              "spearman": "pearson",
+              "ordinal-logistic-regression": "ols-regression"
+            },
+            "remove": [
+              "cronbachs-alpha",
+              "cross-tab",
+              "cramers-v",
+              "chi-square"
+            ]
+          },
+          {
+            "id": "yes-no",
+            "label": "Yes or no",
+            "when": {
+              "types": [
+                "yes-no"
+              ]
+            },
+            "remove": [
+              "mann-whitney-u-test",
+              "kruskal-wallis",
+              "spearman",
+              "ordinal-logistic-regression",
+              "cronbachs-alpha"
+            ],
+            "add": {
+              "core": [
+                {
+                  "method": "logistic-regression",
+                  "why": "Find what drives a yes."
+                },
+                {
+                  "method": "two-proportion-z-test",
+                  "why": "Test whether two groups say yes at different rates."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "group-size",
+        "prompt": "How many people are in your smallest group?",
+        "detectFrom": "group-size",
+        "options": [
+          {
+            "id": "under-30",
+            "label": "Under 30",
+            "when": {
+              "below": 30
+            },
+            "swap": {
+              "chi-square": "fisher-exact"
+            },
+            "warn": {
+              "core": "Do not call a gap real when a group has under 30 people."
+            },
+            "remove": [
+              "two-proportion-z-test"
+            ]
+          },
+          {
+            "id": "30-plus",
+            "label": "30 or more",
+            "when": {
+              "atLeast": 30
+            }
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "survey-data-checks",
+          "why": "Catch impossible answers before they reach a table."
+        },
+        {
+          "method": "survey-weighting",
+          "why": "Make the sample look like the people you want to describe."
+        },
+        {
+          "method": "cross-tab",
+          "why": "See each answer's share by group, including the share of top answers."
+        },
+        {
+          "method": "cronbachs-alpha",
+          "why": "Check that a set of questions measures one thing."
+        }
+      ],
+      "core": [
+        {
+          "method": "chi-square",
+          "why": "Test whether answer shares differ between groups."
+        },
+        {
+          "method": "mann-whitney-u-test",
+          "why": "Compare two groups on one question, using the order of answers rather than the exact values."
+        },
+        {
+          "method": "kruskal-wallis",
+          "why": "Compare three or more groups on one question, using the order of answers rather than the exact values."
+        },
+        {
+          "method": "spearman",
+          "why": "See whether two questions move together."
+        },
+        {
+          "method": "ordinal-logistic-regression",
+          "why": "Find what drives a higher rating."
+        }
+      ],
+      "validate": [
+        {
+          "method": "benjamini-hochberg",
+          "why": "You ran many tests. This keeps false alarms down."
+        },
+        {
+          "method": "cramers-v",
+          "why": "Show how strong a gap is, not just whether it exists."
+        },
+        {
+          "method": "thematic-analysis",
+          "why": "Group typed answers into themes."
+        },
+        {
+          "step": "Write up what you found in plain English",
+          "why": "A finding nobody reads changes nothing."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "heuristic": "Compare the share of top answers by group in a cross-tab",
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "A gap looks real and someone will act on it."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "ordinal-logistic-regression"
+          ],
+          "scores": {
+            "power": 4,
+            "explain": 3,
+            "effort": 3,
+            "upkeep": 4
+          },
+          "moveUpWhen": "You need hidden segments, not known groups."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "latent-class-analysis"
+          ],
+          "scores": {
+            "power": 4,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "survey-sample.csv",
+      "outcome": "satisfaction",
+      "group": "city"
+    }
+  },
+  {
+    "id": "reduce-churn",
+    "title": "Reduce churn",
+    "decision": "Which customers are likely to leave, why, and which offer is worth sending.",
+    "aliases": [
+      "customer churn",
+      "customer retention",
+      "cancellations",
+      "attrition",
+      "churn rate",
+      "subscription cancellations",
+      "customer loss",
+      "lost customers",
+      "customer leaving",
+      "retention rate",
+      "win back customers",
+      "customer lifetime",
+      "cancelling subscription",
+      "reduce churn",
+      "churn"
+    ],
+    "triggers": [
+      "why are customers leaving",
+      "predict who will cancel",
+      "reduce customer churn",
+      "keep more customers",
+      "who is about to leave",
+      "why are people cancelling",
+      "why do subscribers cancel",
+      "who is likely to churn",
+      "which customers will leave next",
+      "how do we stop customers leaving",
+      "which offer keeps customers",
+      "improve retention",
+      "predict cancellation risk",
+      "customers stop buying",
+      "lower our churn rate"
+    ],
+    "checks": [
+      {
+        "id": "leave-date",
+        "prompt": "Do you know the date each customer left, or only whether they left?",
+        "options": [
+          {
+            "id": "know-date",
+            "label": "I know the date each one left"
+          },
+          {
+            "id": "only-whether",
+            "label": "Only whether they left",
+            "remove": [
+              "kaplan-meier-estimator",
+              "cox-ph"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rare-churn",
+        "prompt": "Do fewer than 5 in 100 customers leave in the period?",
+        "options": [
+          {
+            "id": "rare",
+            "label": "Yes, under 5%",
+            "warn": {
+              "validate": "Plain accuracy misleads when few customers leave. Check how many of the customers it flags really leave, and how many leavers it finds."
+            }
+          },
+          {
+            "id": "common",
+            "label": "No, 5% or more"
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "cohort-analysis",
+          "why": "Compare customers who joined in the same month."
+        },
+        {
+          "method": "rfm",
+          "why": "Score each customer on recency, frequency and spend."
+        },
+        {
+          "method": "kaplan-meier-estimator",
+          "why": "Show how long customers stay."
+        }
+      ],
+      "core": [
+        {
+          "method": "cox-ph",
+          "why": "Find what makes customers leave sooner."
+        },
+        {
+          "method": "logistic-regression",
+          "why": "Find what raises the chance of leaving."
+        },
+        {
+          "method": "xgboost",
+          "why": "Rank customers by risk of leaving."
+        },
+        {
+          "method": "shap",
+          "why": "Explain why the model flags each customer."
+        }
+      ],
+      "validate": [
+        {
+          "method": "classifier-evaluation",
+          "why": "Check how often the risk list is right."
+        },
+        {
+          "method": "probability-calibration",
+          "why": "Make \"30% risk\" mean 30 in 100 leave."
+        },
+        {
+          "method": "uplift-meta-learners",
+          "why": "Find who a retention offer changes, not just who is at risk."
+        },
+        {
+          "method": "two-proportion-z-test",
+          "why": "Test whether the offer cut the leave rate."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "heuristic": "Flag customers with no purchase in 60 days (a rule from RFM)",
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 4
+          },
+          "moveUpWhen": "The rule misses many leavers or flags too many loyal customers."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "logistic-regression",
+            "cox-ph"
+          ],
+          "scores": {
+            "power": 3,
+            "explain": 4,
+            "effort": 3,
+            "upkeep": 3
+          },
+          "moveUpWhen": "You have many signals and the simple model stops improving."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "xgboost",
+            "shap"
+          ],
+          "scores": {
+            "power": 5,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "churn-sample.csv",
+      "outcome": "churned",
+      "group": "plan"
+    }
+  },
+  {
+    "id": "diagnose-a-sales-drop",
+    "title": "Diagnose a sales drop",
+    "decision": "What caused the drop: price, volume, mix, a funnel step or an outside event, and what to fix first.",
+    "aliases": [
+      "sales decline",
+      "revenue drop",
+      "why did sales fall",
+      "revenue decline",
+      "sales slump",
+      "revenue fell",
+      "revenue slump",
+      "falling sales",
+      "sales are down",
+      "income dropped",
+      "sales decrease",
+      "fall in revenue",
+      "root cause of a drop",
+      "revenue fell last quarter"
+    ],
+    "triggers": [
+      "why did our sales drop",
+      "sales fell last month",
+      "revenue is down",
+      "find the cause of a drop in sales",
+      "what changed in our numbers",
+      "revenue dropped what happened",
+      "why is revenue lower than last year",
+      "sales went down this quarter",
+      "what caused the fall in sales",
+      "was it price volume or mix",
+      "where did the lost revenue come from",
+      "which product lost sales",
+      "conversion fell at a funnel step",
+      "sales dipped after a change",
+      "explain a decline in sales"
+    ],
+    "checks": [
+      {
+        "id": "untouched-group",
+        "prompt": "Is there a group of customers or stores the change did not touch?",
+        "options": [
+          {
+            "id": "has-group",
+            "label": "Yes, one group looks normal"
+          },
+          {
+            "id": "none",
+            "label": "No, everyone was hit",
+            "remove": [
+              "difference-in-differences"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "two-years",
+        "prompt": "Do you have two years of weekly history?",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes, two years or more"
+          },
+          {
+            "id": "no",
+            "label": "No, less than two years",
+            "remove": [
+              "stl-decomposition"
+            ],
+            "warn": {
+              "prep": "Compare the same weeks only, such as this March with last March."
+            }
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "stl-decomposition",
+          "why": "Split sales into trend, season and leftovers."
+        },
+        {
+          "method": "changepoint-detection",
+          "why": "Find the week the level changed."
+        },
+        {
+          "method": "data-drift-detection",
+          "why": "Check whether your inputs changed shape."
+        }
+      ],
+      "core": [
+        {
+          "method": "price-volume-mix",
+          "why": "Split the drop into price, volume and product mix."
+        },
+        {
+          "method": "funnel-decomposition",
+          "why": "Find which step of the buying path lost people."
+        },
+        {
+          "method": "pareto-abc",
+          "why": "Find the few products or regions behind most of the drop."
+        },
+        {
+          "method": "interrupted-time-series",
+          "why": "Measure the jump or slope change at the break."
+        }
+      ],
+      "validate": [
+        {
+          "method": "difference-in-differences",
+          "why": "Compare the hit group with the untouched group."
+        },
+        {
+          "method": "bsts",
+          "why": "Estimate what sales would have been without the event."
+        },
+        {
+          "method": "e-value",
+          "why": "Show how strong a hidden cause would need to be to explain it away."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "heuristic": "Compare the same weeks last year, split by segment",
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "The gap is large and you cannot tell why."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "stl-decomposition",
+            "interrupted-time-series"
+          ],
+          "scores": {
+            "power": 3,
+            "explain": 4,
+            "effort": 3,
+            "upkeep": 3
+          },
+          "moveUpWhen": "You need a number for the effect of a specific event."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "bsts",
+            "synthetic-control"
+          ],
+          "scores": {
+            "power": 5,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 3
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "sales-drop-sample.csv",
+      "outcome": "revenue",
+      "group": "region"
+    }
+  },
+  {
+    "id": "pricing-and-revenue",
+    "title": "Pricing and revenue",
+    "decision": "How much demand falls when price rises, and which price earns the most.",
+    "aliases": [
+      "price optimization",
+      "price setting",
+      "revenue optimization",
+      "price sensitivity",
+      "price elasticity",
+      "pricing strategy",
+      "price increase",
+      "price change",
+      "optimal price",
+      "discount effect",
+      "willingness to pay",
+      "demand curve"
+    ],
+    "triggers": [
+      "what should we charge",
+      "how sensitive are customers to price",
+      "should we raise prices",
+      "find the best price",
+      "will a price rise hurt sales",
+      "how much should i charge",
+      "what price should i set",
+      "raise prices without losing customers",
+      "how does demand respond to price",
+      "what happens if i cut the price",
+      "which price makes the most money",
+      "is my product too cheap",
+      "test a price increase",
+      "cost of a discount",
+      "set a price for a new product"
+    ],
+    "checks": [
+      {
+        "id": "price-evidence",
+        "prompt": "Do you have data from past price changes, or only what people say they would pay?",
+        "options": [
+          {
+            "id": "past-changes",
+            "label": "Past price changes"
+          },
+          {
+            "id": "say-only",
+            "label": "Only what people say",
+            "remove": [
+              "price-elasticity",
+              "quantile-regression",
+              "spearman",
+              "welchs-t-test",
+              "delta-method",
+              "monte-carlo-simulation"
+            ],
+            "warn": {
+              "core": "What people say they will pay differs from what they do. Treat these answers as a guide, not a forecast."
+            },
+            "add": {
+              "validate": [
+                {
+                  "step": "Compare the price you pick with the range people said they would accept",
+                  "why": "Stated answers have no past sales to test against, so check the price against the answers themselves."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "tukey-fences",
+          "why": "Flag orders so large or small they may be errors."
+        },
+        {
+          "method": "spearman",
+          "why": "See whether higher prices go with fewer sales."
+        }
+      ],
+      "core": [
+        {
+          "method": "price-elasticity",
+          "why": "Estimate how much sales fall for each 1% price rise."
+        },
+        {
+          "method": "quantile-regression",
+          "why": "See whether big and small buyers react differently."
+        },
+        {
+          "method": "van-westendorp",
+          "why": "Find the price range customers say feels fair."
+        }
+      ],
+      "validate": [
+        {
+          "method": "welchs-t-test",
+          "why": "Test whether a price test changed revenue per customer."
+        },
+        {
+          "method": "delta-method",
+          "why": "Put a margin of error on revenue per visitor."
+        },
+        {
+          "method": "monte-carlo-simulation",
+          "why": "Simulate revenue under each price to see the range."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "heuristic": "Compare sales before and after a past price change",
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "Other things changed at the same time as the price."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "price-elasticity"
+          ],
+          "scores": {
+            "power": 4,
+            "explain": 3,
+            "effort": 3,
+            "upkeep": 3
+          },
+          "moveUpWhen": "Prices were not set at random, so the groups may not be comparable."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "double-ml"
+          ],
+          "scores": {
+            "power": 5,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "pricing-sample.csv",
+      "outcome": "revenue",
+      "group": "segment"
+    }
+  },
+  {
+    "id": "run-an-ab-test",
+    "title": "Run an A/B test",
+    "decision": "Whether version B beats version A by enough to roll it out.",
+    "aliases": [
+      "ab test",
+      "split test",
+      "experiment analysis",
+      "controlled experiment",
+      "ab testing",
+      "split testing",
+      "variant test",
+      "control and treatment",
+      "randomised experiment",
+      "online experiment",
+      "conversion test",
+      "landing page test"
+    ],
+    "triggers": [
+      "did my a/b test win",
+      "how many users do i need for a test",
+      "is variant b better",
+      "analyze an experiment",
+      "can i stop my test early",
+      "did variant b beat a",
+      "is my split test result significant",
+      "which version won",
+      "is the difference between a and b real",
+      "how long should my test run",
+      "sample size for an experiment",
+      "is the lift statistically significant",
+      "compare two versions of a page",
+      "which variant converts better",
+      "should i roll out version b",
+      "peeking at test results"
+    ],
+    "checks": [
+      {
+        "id": "metric",
+        "prompt": "What are you measuring?",
+        "detectFrom": "outcome-type",
+        "options": [
+          {
+            "id": "yes-no",
+            "label": "Yes or no (did they buy?)",
+            "when": {
+              "types": [
+                "yes-no"
+              ]
+            },
+            "remove": [
+              "welchs-t-test",
+              "delta-method"
+            ]
+          },
+          {
+            "id": "money",
+            "label": "Money or time per user",
+            "when": {
+              "types": [
+                "number",
+                "count"
+              ]
+            },
+            "remove": [
+              "two-proportion-z-test",
+              "delta-method",
+              "bayesian-ab-test"
+            ],
+            "add": {
+              "core": [
+                {
+                  "method": "permutation-test",
+                  "why": "Money per user is often skewed. This test needs no bell-curve assumption."
+                }
+              ]
+            }
+          },
+          {
+            "id": "ratio",
+            "label": "A ratio (revenue per visit)",
+            "remove": [
+              "two-proportion-z-test",
+              "welchs-t-test",
+              "bayesian-ab-test"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "peeking",
+        "prompt": "Will you look at results before the planned end?",
+        "options": [
+          {
+            "id": "yes-look",
+            "label": "Yes, I will check along the way",
+            "warn": {
+              "validate": "Checking early with a normal test raises false alarms. Use the methods below that allow it."
+            }
+          },
+          {
+            "id": "no-look",
+            "label": "No, I will wait",
+            "remove": [
+              "group-sequential-design",
+              "always-valid-p-values"
+            ]
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "sample-size-calculation",
+          "why": "Work out how many users you need before you start."
+        },
+        {
+          "method": "sample-ratio-check",
+          "why": "Check the split between A and B is what you planned."
+        },
+        {
+          "method": "cuped",
+          "why": "Use past behaviour to cut noise and shorten the test."
+        }
+      ],
+      "core": [
+        {
+          "method": "two-proportion-z-test",
+          "why": "Compare the share who said yes in A and B."
+        },
+        {
+          "method": "welchs-t-test",
+          "why": "Compare average money or time per user."
+        },
+        {
+          "method": "delta-method",
+          "why": "Compare a ratio, such as revenue per visit."
+        },
+        {
+          "method": "bayesian-ab-test",
+          "why": "Give the chance that B beats A."
+        }
+      ],
+      "validate": [
+        {
+          "method": "benjamini-hochberg",
+          "why": "You checked many metrics. This keeps false alarms down."
+        },
+        {
+          "method": "group-sequential-design",
+          "why": "Plan early looks without raising the chance of a false win."
+        },
+        {
+          "method": "always-valid-p-values",
+          "why": "Check results any day and stay honest."
+        },
+        {
+          "method": "tost",
+          "why": "Show two versions are close enough to call equal."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "methods": [
+            "two-proportion-z-test"
+          ],
+          "scores": {
+            "power": 3,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "Tests run too long or you need to check along the way."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "cuped",
+            "delta-method"
+          ],
+          "scores": {
+            "power": 4,
+            "explain": 3,
+            "effort": 3,
+            "upkeep": 4
+          },
+          "moveUpWhen": "You run many tests and want decisions faster."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "always-valid-p-values",
+            "multi-armed-bandits"
+          ],
+          "scores": {
+            "power": 4,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "ab-test-sample.csv",
+      "outcome": "revenue",
+      "group": "variant"
+    }
+  },
+  {
+    "id": "forecast-demand",
+    "title": "Forecast demand",
+    "decision": "How much to stock or staff for, and how wrong the forecast might be.",
+    "aliases": [
+      "demand forecasting",
+      "sales forecast",
+      "inventory planning",
+      "predict sales",
+      "demand forecast",
+      "sales forecasting",
+      "stock planning",
+      "staffing forecast",
+      "time series forecast",
+      "seasonality",
+      "future demand",
+      "projection of sales",
+      "capacity planning",
+      "forecast demand"
+    ],
+    "triggers": [
+      "forecast next quarter sales",
+      "how much stock should i order",
+      "predict demand for next month",
+      "plan inventory",
+      "seasonal sales forecast",
+      "how many units should i stock",
+      "how much to order next month",
+      "how many staff do i need next week",
+      "predict future sales",
+      "project next year revenue",
+      "what will demand be",
+      "plan stock for the season",
+      "how wrong could the forecast be",
+      "forecast with seasonal pattern",
+      "estimate next quarter volume"
+    ],
+    "checks": [
+      {
+        "id": "short-history",
+        "prompt": "Do you have less than two full years of history?",
+        "options": [
+          {
+            "id": "short",
+            "label": "Yes, less than two years",
+            "remove": [
+              "sarima",
+              "stl-decomposition",
+              "holt-winters",
+              "prophet"
+            ],
+            "warn": {
+              "core": "With under two seasons of data, a seasonal model has little to learn from. Treat the forecast as rough."
+            }
+          },
+          {
+            "id": "long",
+            "label": "No, two years or more"
+          }
+        ]
+      },
+      {
+        "id": "zero-sales",
+        "prompt": "Do many periods have zero sales?",
+        "detectFrom": "zero-share",
+        "options": [
+          {
+            "id": "many-zeros",
+            "label": "Yes, about a third or more",
+            "when": {
+              "atLeast": 0.3
+            },
+            "swap": {
+              "holt-winters": "croston"
+            },
+            "remove": [
+              "sarima",
+              "prophet",
+              "stl-decomposition"
+            ],
+            "warn": {
+              "core": "Moving average and the other smoothing methods read a zero week as a real low, not as no demand. Treat their numbers as a rough guide and lean on Croston."
+            }
+          },
+          {
+            "id": "few-zeros",
+            "label": "No, most periods have sales",
+            "when": {
+              "below": 0.3
+            }
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "stl-decomposition",
+          "why": "Split sales into trend, season and leftovers."
+        },
+        {
+          "method": "stationarity-tests",
+          "why": "Check whether the level of your numbers shifts over time."
+        },
+        {
+          "method": "multiple-imputation",
+          "why": "Fill gaps in the history without faking certainty."
+        }
+      ],
+      "core": [
+        {
+          "method": "moving-average",
+          "why": "A simple baseline: the average of recent weeks."
+        },
+        {
+          "method": "holt-winters",
+          "why": "Forecast with a trend and a repeating season."
+        },
+        {
+          "method": "sarima",
+          "why": "Forecast from past values and past errors, with seasons."
+        },
+        {
+          "method": "prophet",
+          "why": "Handle holidays and gaps with little tuning."
+        },
+        {
+          "method": "lightgbm",
+          "why": "Use extra signals such as price and promotions."
+        }
+      ],
+      "validate": [
+        {
+          "method": "forecast-backtesting",
+          "why": "Test each model on weeks it has not seen."
+        },
+        {
+          "method": "conformal-prediction",
+          "why": "Give a range that holds up in practice."
+        },
+        {
+          "method": "hierarchical-reconciliation",
+          "why": "Make product forecasts add up to the total."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "methods": [
+            "seasonal-naive"
+          ],
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "The baseline misses by more than your plan can absorb."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "holt-winters",
+            "sarima"
+          ],
+          "scores": {
+            "power": 3,
+            "explain": 3,
+            "effort": 3,
+            "upkeep": 3
+          },
+          "moveUpWhen": "You have promotions, prices or weather that move demand."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "lightgbm",
+            "chronos"
+          ],
+          "scores": {
+            "power": 5,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "demand-sample.csv",
+      "outcome": "units_sold",
+      "group": "product"
+    }
+  },
+  {
+    "id": "segment-customers",
+    "title": "Segment customers",
+    "decision": "Which groups of customers behave alike, and how to treat each group.",
+    "aliases": [
+      "customer segmentation",
+      "market segmentation",
+      "customer groups",
+      "clustering customers",
+      "customer clusters",
+      "customer personas",
+      "audience segments",
+      "buyer groups",
+      "behavioural segmentation",
+      "rfm analysis",
+      "split customers into groups"
+    ],
+    "triggers": [
+      "group my customers",
+      "find customer segments",
+      "who are my best customers",
+      "cluster customers by behaviour",
+      "build personas from data",
+      "split my customers into groups",
+      "which customers behave alike",
+      "find groups of similar customers",
+      "who are my most valuable customers",
+      "group users by behaviour",
+      "tailor offers to each customer group",
+      "cluster my buyers",
+      "create customer personas",
+      "divide my audience into segments"
+    ],
+    "checks": [
+      {
+        "id": "column-types",
+        "prompt": "What kind of columns describe your customers?",
+        "options": [
+          {
+            "id": "numbers-only",
+            "label": "Numbers only (spend, visits)",
+            "remove": [
+              "k-prototypes",
+              "latent-class-analysis",
+              "chi-square"
+            ]
+          },
+          {
+            "id": "mixed",
+            "label": "Numbers and categories (plan, city)",
+            "remove": [
+              "k-means",
+              "gmm",
+              "latent-class-analysis"
+            ],
+            "warn": {
+              "prep": "PCA and Mahalanobis distance read the number columns only. Leave the category columns out of them."
+            }
+          },
+          {
+            "id": "survey-answers",
+            "label": "Survey answers",
+            "remove": [
+              "k-means",
+              "gmm",
+              "k-prototypes",
+              "rfm"
+            ]
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "rfm",
+          "why": "Score each customer on recency, frequency and spend."
+        },
+        {
+          "method": "pca",
+          "why": "Squeeze many columns into a few that carry the signal."
+        },
+        {
+          "method": "mahalanobis-distance",
+          "why": "Flag customers who look odd across several columns."
+        }
+      ],
+      "core": [
+        {
+          "method": "k-means",
+          "why": "Group customers by numbers such as spend and visits."
+        },
+        {
+          "method": "gmm",
+          "why": "Group customers and allow groups to overlap."
+        },
+        {
+          "method": "k-prototypes",
+          "why": "Group customers using numbers and categories together."
+        },
+        {
+          "method": "latent-class-analysis",
+          "why": "Find hidden groups from survey answers."
+        }
+      ],
+      "validate": [
+        {
+          "method": "cluster-quality-checks",
+          "why": "Check that groups are tight and apart."
+        },
+        {
+          "method": "anova",
+          "why": "Test whether groups differ on a number such as spend."
+        },
+        {
+          "method": "chi-square",
+          "why": "Test whether groups differ on a category such as plan."
+        },
+        {
+          "method": "decision-tree",
+          "why": "Explain each group with a few simple rules."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "methods": [
+            "rfm"
+          ],
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "The tiers do not match how customers behave."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "k-means",
+            "gmm"
+          ],
+          "scores": {
+            "power": 3,
+            "explain": 4,
+            "effort": 4,
+            "upkeep": 3
+          },
+          "moveUpWhen": "Groups are odd shapes or you have mixed columns."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "hdbscan",
+            "latent-class-analysis"
+          ],
+          "scores": {
+            "power": 4,
+            "explain": 2,
+            "effort": 2,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "segments-sample.csv",
+      "outcome": "total_spend",
+      "group": "channel"
+    }
+  },
+  {
+    "id": "credit-campaigns",
+    "title": "Credit campaigns",
+    "decision": "Which channels deserve credit for sales, and where to move budget.",
+    "aliases": [
+      "marketing attribution",
+      "campaign attribution",
+      "channel credit",
+      "ad effectiveness",
+      "marketing mix",
+      "channel attribution",
+      "advertising roi",
+      "ad spend",
+      "campaign effectiveness",
+      "marketing roi",
+      "media mix",
+      "touchpoint credit",
+      "return on ad spend",
+      "did my ad campaign work"
+    ],
+    "triggers": [
+      "which channel drives sales",
+      "where should i spend my marketing budget",
+      "did my campaign work",
+      "give credit to marketing channels",
+      "is my advertising paying off",
+      "which marketing channel deserves credit",
+      "where should i put my ad budget",
+      "is my marketing worth the money",
+      "did the promotion work",
+      "what is the return on my campaign",
+      "which channel should get more budget",
+      "measure advertising impact",
+      "give credit to touchpoints",
+      "how much did the campaign add to sales"
+    ],
+    "checks": [
+      {
+        "id": "data-grain",
+        "prompt": "Do you have each person's journey, or only weekly totals per channel?",
+        "options": [
+          {
+            "id": "journeys",
+            "label": "Each person's journey"
+          },
+          {
+            "id": "weekly-totals",
+            "label": "Weekly totals per channel",
+            "remove": [
+              "markov-chain",
+              "shapley-attribution",
+              "funnel-decomposition"
+            ],
+            "add": {
+              "prep": [
+                {
+                  "step": "Line up weekly spend and sales for each channel on the same weeks",
+                  "why": "Weekly totals have no journeys, so the plan starts from spend and sales by week."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "can-pause",
+        "prompt": "Can you pause a channel in some regions to test it?",
+        "options": [
+          {
+            "id": "can-pause",
+            "label": "Yes, in some regions"
+          },
+          {
+            "id": "cannot-pause",
+            "label": "No, every channel stays on",
+            "remove": [
+              "geo-lift"
+            ]
+          }
+        ]
+      }
+    ],
+    "stages": {
+      "prep": [
+        {
+          "method": "funnel-decomposition",
+          "why": "See where people drop out between a first touch and a sale."
+        },
+        {
+          "method": "markov-chain",
+          "why": "Map how people move from channel to channel."
+        }
+      ],
+      "core": [
+        {
+          "method": "shapley-attribution",
+          "why": "Share credit fairly between channels that work together."
+        },
+        {
+          "method": "marketing-mix-model",
+          "why": "Estimate each channel's effect from weekly spend and sales."
+        }
+      ],
+      "validate": [
+        {
+          "method": "geo-lift",
+          "why": "Pause a channel in some regions to measure its real effect."
+        },
+        {
+          "method": "synthetic-control",
+          "why": "Build a stand-in for a region you could not test."
+        },
+        {
+          "method": "difference-in-differences",
+          "why": "Compare regions that changed with regions that did not."
+        }
+      ]
+    },
+    "tradeoffs": {
+      "candidates": [
+        {
+          "tier": "baseline",
+          "methods": [
+            "heuristic-attribution"
+          ],
+          "scores": {
+            "power": 2,
+            "explain": 5,
+            "effort": 5,
+            "upkeep": 5
+          },
+          "moveUpWhen": "Channels overlap and last-touch gives one channel all the credit."
+        },
+        {
+          "tier": "classical",
+          "methods": [
+            "markov-attribution",
+            "shapley-attribution"
+          ],
+          "scores": {
+            "power": 3,
+            "explain": 3,
+            "effort": 3,
+            "upkeep": 3
+          },
+          "moveUpWhen": "You need proof that a channel causes sales."
+        },
+        {
+          "tier": "advanced",
+          "methods": [
+            "marketing-mix-model",
+            "geo-lift"
+          ],
+          "scores": {
+            "power": 5,
+            "explain": 2,
+            "effort": 1,
+            "upkeep": 2
+          }
+        }
+      ]
+    },
+    "sampleDataset": {
+      "file": "campaigns-sample.csv",
+      "outcome": "revenue",
+      "group": "channel"
+    }
+  }
+]

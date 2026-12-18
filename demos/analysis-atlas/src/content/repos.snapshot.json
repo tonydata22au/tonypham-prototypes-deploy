@@ -1,0 +1,960 @@
+{
+  "checkedAt": "2026-12-17",
+  "repos": {
+    "CamDavidsonPilon/lifelines": {
+      "stars": 2632,
+      "url": "https://github.com/CamDavidsonPilon/lifelines",
+      "description": "Survival analysis in Python"
+    },
+    "CamDavidsonPilon/lifetimes": {
+      "stars": 1475,
+      "url": "https://github.com/CamDavidsonPilon/lifetimes",
+      "description": "Lifetime value in Python"
+    },
+    "CiwPython/Ciw": {
+      "stars": 175,
+      "url": "https://github.com/CiwPython/Ciw",
+      "description": "Ciw is a simulation library for open queueing networks."
+    },
+    "DLR-RM/stable-baselines3": {
+      "stars": 14137,
+      "url": "https://github.com/DLR-RM/stable-baselines3",
+      "description": "PyTorch version of Stable Baselines, reliable implementations of reinforcement learning algorithms. "
+    },
+    "DP6/Marketing-Attribution-Models": {
+      "stars": 376,
+      "url": "https://github.com/DP6/Marketing-Attribution-Models",
+      "description": "Python Class created to address problems regarding Digital Marketing Attribution."
+    },
+    "DaemonOnCode/DeTAILS": {
+      "stars": 18,
+      "url": "https://github.com/DaemonOnCode/DeTAILS",
+      "description": "DeTAILS: Deep Thematic Analysis with Iterative LLM Support. DeTAILS is a toolkit for Thematic Analysis (and qualitative coding). By grounding LLMs in your research, DeTAILS automates the heavy lifting—scanning transcripts for quotes, generating codes and themes—while you (the researcher) guide the analysis to ensure rigor and depth."
+    },
+    "DavideAltomare/ChannelAttribution": {
+      "stars": 18,
+      "url": "https://github.com/DavideAltomare/ChannelAttribution",
+      "description": "Markov Model for Online Multi-Channel Attribution"
+    },
+    "Dirguis/ipfn": {
+      "stars": 108,
+      "url": "https://github.com/Dirguis/ipfn",
+      "description": "Iterative Proportional Fitting for Python with N dimensions"
+    },
+    "EducationalTestingService/factor_analyzer": {
+      "stars": 8,
+      "url": "https://github.com/EducationalTestingService/factor_analyzer",
+      "description": "A Python module to perform exploratory & confirmatory factor analyses."
+    },
+    "Farama-Foundation/Gymnasium": {
+      "stars": 12923,
+      "url": "https://github.com/Farama-Foundation/Gymnasium",
+      "description": "A standard API for single-agent reinforcement learning environments, with popular reference environments and related utilities (formerly Gym)"
+    },
+    "GeoStat-Framework/PyKrige": {
+      "stars": 875,
+      "url": "https://github.com/GeoStat-Framework/PyKrige",
+      "description": "Kriging Toolkit for Python"
+    },
+    "GoogleCloudPlatform/plspm-python": {
+      "stars": 49,
+      "url": "https://github.com/GoogleCloudPlatform/plspm-python",
+      "description": "A Python 3 implementation of the Partial Least Squares Path Modeling (PLS-PM) algorithm."
+    },
+    "IhorMarkevych/Traditional-Delphi-Method": {
+      "stars": 6,
+      "url": "https://github.com/IhorMarkevych/Traditional-Delphi-Method",
+      "description": "Implementation of Traditional Delphi method."
+    },
+    "JuliaDynamics/Agents.jl": {
+      "stars": 931,
+      "url": "https://github.com/JuliaDynamics/Agents.jl",
+      "description": "Agent-based modeling framework in Julia"
+    },
+    "KaveIO/phik": {
+      "stars": 176,
+      "url": "https://github.com/KaveIO/PhiK",
+      "description": "Phi_K correlation analyzer library"
+    },
+    "Labo-Lacourse/stepmix": {
+      "stars": 94,
+      "url": "https://github.com/Labo-Lacourse/stepmix",
+      "description": "A Python package following the scikit-learn API for model-based clustering and generalized mixture modeling (latent class/profile analysis) of continuous and categorical data. StepMix handles missing values through Full Information Maximum Likelihood (FIML) and provides multiple stepwise Expectation-Maximization (EM) estimation methods."
+    },
+    "Lakens/TOSTER": {
+      "stars": 46,
+      "url": "https://github.com/Lakens/TOSTER",
+      "description": "TOST equivalence test and power functions"
+    },
+    "LarrySnyder/stockpyl": {
+      "stars": 188,
+      "url": "https://github.com/LarrySnyder/stockpyl",
+      "description": "Python inventory optimization and simulation tools."
+    },
+    "MaartenGr/BERTopic": {
+      "stars": 8013,
+      "url": "https://github.com/MaartenGr/BERTopic",
+      "description": "Leveraging BERT and c-TF-IDF to create easily interpretable topics. "
+    },
+    "MasaAsami/pysynthdid": {
+      "stars": 89,
+      "url": "https://github.com/MasaAsami/pysynthdid",
+      "description": "Synthetic difference in differences for Python "
+    },
+    "MaxHalford/prince": {
+      "stars": 1490,
+      "url": "https://github.com/MaxHalford/prince",
+      "description": ":crown: Multivariate exploratory data analysis in Python — PCA, CA, MCA, MFA, FAMD, GPA"
+    },
+    "MeikeSteinhilber/sprtt": {
+      "stars": 7,
+      "url": "https://github.com/MeikeSteinhilber/sprtt",
+      "description": "Sequential Probability Ratio Test Toolbox (SPRT)"
+    },
+    "Nixtla/hierarchicalforecast": {
+      "stars": 776,
+      "url": "https://github.com/Nixtla/hierarchicalforecast",
+      "description": "Probabilistic Hierarchical forecasting 👑 with statistical and econometric methods."
+    },
+    "Nixtla/statsforecast": {
+      "stars": 5030,
+      "url": "https://github.com/Nixtla/statsforecast",
+      "description": "Lightning ⚡️ fast forecasting with statistical and econometric models."
+    },
+    "Nixtla/utilsforecast": {
+      "stars": 110,
+      "url": "https://github.com/Nixtla/utilsforecast",
+      "description": "Helper functions to plot, evaluate, preprocess and engineer features for forecasting"
+    },
+    "Novartis/torchsurv": {
+      "stars": 219,
+      "url": "https://github.com/Novartis/torchsurv",
+      "description": "Deep survival analysis made easy "
+    },
+    "OscarEngelbrektson/SyntheticControlMethods": {
+      "stars": 197,
+      "url": "https://github.com/OscarEngelbrektson/SyntheticControlMethods",
+      "description": "A Python package for causal inference using Synthetic Controls"
+    },
+    "PriorLabs/TabPFN": {
+      "stars": 8637,
+      "url": "https://github.com/PriorLabs/TabPFN",
+      "description": "⚡ TabPFN: Foundation Model for Tabular Data ⚡"
+    },
+    "PyWavelets/pywt": {
+      "stars": 2421,
+      "url": "https://github.com/PyWavelets/pywt",
+      "description": "PyWavelets - Wavelet Transforms in Python"
+    },
+    "SMPyBandits/SMPyBandits": {
+      "stars": 428,
+      "url": "https://github.com/SMPyBandits/SMPyBandits",
+      "description": "🔬 Research Framework for Single and Multi-Players 🎰 Multi-Arms Bandits (MAB) Algorithms, implementing all the state-of-the-art algorithms for single-player (UCB, KL-UCB, Thompson...) and multi-player (MusicalChair, MEGA, rhoRand, MCTop/RandTopM etc).. Available on PyPI: https://pypi.org/project/SMPyBandits/ and documentation on"
+    },
+    "ScalaConsultants/Aspect-Based-Sentiment-Analysis": {
+      "stars": 585,
+      "url": "https://github.com/ScalaConsultants/Aspect-Based-Sentiment-Analysis",
+      "description": "💭 Aspect-Based-Sentiment-Analysis: Transformer & Explainable ML (TensorFlow)"
+    },
+    "SeldonIO/alibi": {
+      "stars": 2652,
+      "url": "https://github.com/SeldonIO/alibi",
+      "description": "Algorithms for explaining machine learning models"
+    },
+    "SeldonIO/alibi-detect": {
+      "stars": 2557,
+      "url": "https://github.com/SeldonIO/alibi-detect",
+      "description": "Algorithms for outlier, adversarial and drift detection"
+    },
+    "UKPLab/sentence-transformers": {
+      "stars": 19398,
+      "url": "https://github.com/huggingface/sentence-transformers",
+      "description": "State-of-the-Art Embeddings, Retrieval, and Reranking"
+    },
+    "VowpalWabbit/vowpal_wabbit": {
+      "stars": 8753,
+      "url": "https://github.com/VowpalWabbit/vowpal_wabbit",
+      "description": "Vowpal Wabbit is a machine learning system which pushes the frontier of machine learning with techniques such as online, hashing, allreduce, reductions, learning2search, active, and interactive learning.  "
+    },
+    "WillianFuks/tfcausalimpact": {
+      "stars": 684,
+      "url": "https://github.com/WillianFuks/tfcausalimpact",
+      "description": "Python Causal Impact Implementation Based on Google's R Package. Built using TensorFlow Probability."
+    },
+    "XifengGuo/DEC-keras": {
+      "stars": 501,
+      "url": "https://github.com/XifengGuo/DEC-keras",
+      "description": "Keras implementation for Deep Embedding Clustering (DEC)"
+    },
+    "YingfanWang/PaCMAP": {
+      "stars": 1038,
+      "url": "https://github.com/YingfanWang/PaCMAP",
+      "description": "PaCMAP: Large-scale Dimension Reduction Technique Preserving Both Global and Local Structure"
+    },
+    "aditya-grover/node2vec": {
+      "stars": 2740,
+      "url": "https://github.com/aditya-grover/node2vec",
+      "description": null
+    },
+    "aeon-toolkit/aeon": {
+      "stars": 1500,
+      "url": "https://github.com/aeon-toolkit/aeon",
+      "description": "A toolkit for time series  machine learning and deep learning"
+    },
+    "alkaline-ml/pmdarima": {
+      "stars": 1745,
+      "url": "https://github.com/alkaline-ml/pmdarima",
+      "description": "A statistical library designed to fill the void in Python's time series analysis capabilities, including the equivalent of R's auto.arima function."
+    },
+    "amazon-science/chronos-forecasting": {
+      "stars": 6571,
+      "url": "https://github.com/amazon-science/chronos-forecasting",
+      "description": "Chronos: Pretrained Models for Time Series Forecasting"
+    },
+    "apache/spark": {
+      "stars": 44804,
+      "url": "https://github.com/apache/spark",
+      "description": "Apache Spark - A unified analytics engine for large-scale data processing"
+    },
+    "asonthalia/autoPVM": {
+      "stars": 6,
+      "url": "https://github.com/asonthalia/autoPVM",
+      "description": "AutoPVM project aims at conducting the Price Variance Mix analysis automatically. The main purpose of PVM analysis is to provide a high-level overview view into the past, and to break down the change in revenue or margins into some key components or categories."
+    },
+    "autogluon/autogluon": {
+      "stars": 10868,
+      "url": "https://github.com/autogluon/autogluon",
+      "description": "Fast and Accurate ML in 3 Lines of Code"
+    },
+    "awslabs/gluonts": {
+      "stars": 5274,
+      "url": "https://github.com/awslabs/gluonts",
+      "description": "Probabilistic time series modeling in Python"
+    },
+    "bashtage/arch": {
+      "stars": 1721,
+      "url": "https://github.com/bashtage/arch",
+      "description": "ARCH models in Python"
+    },
+    "bashtage/linearmodels": {
+      "stars": 1093,
+      "url": "https://github.com/bashtage/linearmodels",
+      "description": "Additional linear models including instrumental variable and panel data models that are missing from statsmodels."
+    },
+    "bayesian-optimization/BayesianOptimization": {
+      "stars": 8745,
+      "url": "https://github.com/bayesian-optimization/BayesianOptimization",
+      "description": "A Python implementation of global optimization with gaussian processes."
+    },
+    "bcallaway11/did": {
+      "stars": 431,
+      "url": "https://github.com/bcallaway11/did",
+      "description": "Difference in Differences with Multiple Periods, website: https://bcallaway11.github.io/did"
+    },
+    "blent-ai/ALEPython": {
+      "stars": 174,
+      "url": "https://github.com/blent-ai/ALEPython",
+      "description": "Python Accumulated Local Effects package"
+    },
+    "brendan-r/NPS": {
+      "stars": 4,
+      "url": "https://github.com/brendan-r/NPS",
+      "description": ":vertical_traffic_light: Stat functions for the Net Promoter Score"
+    },
+    "c-bata/outlier-utils": {
+      "stars": 58,
+      "url": "https://github.com/c-bata/outlier-utils",
+      "description": "Utility library for detecting and removing outliers from normally distributed datasets using the Smirnov-Grubbs test."
+    },
+    "catboost/catboost": {
+      "stars": 9253,
+      "url": "https://github.com/catboost/catboost",
+      "description": "A fast, scalable, high performance Gradient Boosting on Decision Trees library, used for ranking, classification, regression and other machine learning tasks for Python, R, Java, C++. Supports computation on CPU and GPU."
+    },
+    "cdt15/lingam": {
+      "stars": 514,
+      "url": "https://github.com/cdt15/lingam",
+      "description": "Python package for causal discovery based on LiNGAM."
+    },
+    "chuanconggao/PrefixSpan-py": {
+      "stars": 425,
+      "url": "https://github.com/chuanconggao/PrefixSpan-py",
+      "description": "The shortest yet efficient Python implementation of the sequential pattern mining algorithm PrefixSpan, closed sequential pattern mining algorithm BIDE, and generator sequential pattern mining algorithm FEAT."
+    },
+    "cjhutto/vaderSentiment": {
+      "stars": 5110,
+      "url": "https://github.com/cjhutto/vaderSentiment",
+      "description": "VADER Sentiment Analysis. VADER (Valence Aware Dictionary and sEntiment Reasoner) is a lexicon and rule-based sentiment analysis tool that is specifically attuned to sentiments expressed in social media, and works well on texts from other domains. "
+    },
+    "cnchapman/choicetools": {
+      "stars": 33,
+      "url": "https://github.com/cnchapman/choicetools",
+      "description": "Tools for Choice Modeling, Conjoint Analysis, and MaxDiff analysis of Best-Worst Surveys"
+    },
+    "coin-or/pulp": {
+      "stars": 2505,
+      "url": "https://github.com/coin-or/pulp",
+      "description": "A python Linear Programming API"
+    },
+    "copperheadCrotch/Sequential-Probability-Ratio-Test": {
+      "stars": 48,
+      "url": "https://github.com/copperheadCrotch/Sequential-Probability-Ratio-Test",
+      "description": "Python package for Wald's sequential probability ratio test"
+    },
+    "cran/cmprsk": {
+      "stars": 7,
+      "url": "https://github.com/cran/cmprsk",
+      "description": ":exclamation: This is a read-only mirror of the CRAN R package repository.  cmprsk — Subdistribution Analysis of Competing Risks. Homepage: https://www.R-project.org  "
+    },
+    "critias-ai/critias-pricing-plugin": {
+      "stars": 5,
+      "url": "https://github.com/critias-ai/critias-pricing-plugin",
+      "description": "Open-source pricing skills for AI agents: gross margin, price-volume-mix and price realisation analysis, opportunity scans, pricing design and rollout planning. Part of Critias. MIT."
+    },
+    "cvxopt/cvxopt": {
+      "stars": 1042,
+      "url": "https://github.com/cvxopt/cvxopt",
+      "description": "CVXOPT -- Python Software for Convex Optimization"
+    },
+    "cvxpy/cvxpy": {
+      "stars": 6431,
+      "url": "https://github.com/cvxpy/cvxpy",
+      "description": "A Python-embedded modeling language for convex optimization problems."
+    },
+    "czbiohub-sf/xicor": {
+      "stars": 149,
+      "url": "https://github.com/czbiohub-sf/xicor",
+      "description": "xi correlation method adapted for python"
+    },
+    "d2cml-ai/csdid": {
+      "stars": 70,
+      "url": "https://github.com/d2cml-ai/csdid",
+      "description": "CSDID"
+    },
+    "data-cleaning/validate": {
+      "stars": 435,
+      "url": "https://github.com/data-cleaning/validate",
+      "description": "Professional data validation for the R environment"
+    },
+    "davidberenstein1957/classy-classification": {
+      "stars": 219,
+      "url": "https://github.com/davidberenstein1957/classy-classification",
+      "description": "This repository contains an easy and intuitive approach to few-shot classification using sentence-transformers or spaCy models, or zero-shot classification with Huggingface. "
+    },
+    "deel-ai/puncc": {
+      "stars": 417,
+      "url": "https://github.com/deel-ai/puncc",
+      "description": "👋 Puncc is a python library for predictive uncertainty quantification using conformal prediction."
+    },
+    "deepcharles/ruptures": {
+      "stars": 2140,
+      "url": "https://github.com/deepcharles/ruptures",
+      "description": "ruptures: change point detection in Python"
+    },
+    "dmlc/dgl": {
+      "stars": 14304,
+      "url": "https://github.com/dmlc/dgl",
+      "description": "Python package built to ease deep learning on graph, on top of existing DL frameworks."
+    },
+    "dmlc/xgboost": {
+      "stars": 29094,
+      "url": "https://github.com/dmlc/xgboost",
+      "description": "Scalable, Portable and Distributed Gradient Boosting (GBDT, GBRT or GBM) Library,  for Python, R, Java, Scala, C and more. Runs on single machine, Hadoop, Spark, Dask, Flink and DataFlow"
+    },
+    "dominance-analysis/dominance-analysis": {
+      "stars": 181,
+      "url": "https://github.com/dominance-analysis/dominance-analysis",
+      "description": "This package can be used for dominance analysis or Shapley Value Regression for finding relative importance of predictors on given dataset. This library can be used for key driver analysis or marginal resource allocation models."
+    },
+    "dreamquark-ai/tabnet": {
+      "stars": 2958,
+      "url": "https://github.com/dreamquark-ai/tabnet",
+      "description": "PyTorch implementation of TabNet paper : https://arxiv.org/pdf/1908.07442.pdf"
+    },
+    "dswah/pyGAM": {
+      "stars": 1028,
+      "url": "https://github.com/dswah/pyGAM",
+      "description": "[CONTRIBUTORS WELCOME] Generalized Additive Models in Python"
+    },
+    "dusadrian/QCA": {
+      "stars": 7,
+      "url": "https://github.com/dusadrian/QCA",
+      "description": "CRAN package QCA"
+    },
+    "e10v/tea-tasting": {
+      "stars": 339,
+      "url": "https://github.com/e10v/tea-tasting",
+      "description": "A Python package for the statistical analysis of A/B tests"
+    },
+    "edithatogo/voiage": {
+      "stars": 3,
+      "url": "https://github.com/edithatogo/voiage",
+      "description": "Value of Information analysis with a Rust core and Python, R, and Julia interfaces."
+    },
+    "eliorc/node2vec": {
+      "stars": 1303,
+      "url": "https://github.com/eliorc/node2vec",
+      "description": "Implementation of the node2vec algorithm."
+    },
+    "eribean/girth": {
+      "stars": 129,
+      "url": "https://github.com/eribean/girth",
+      "description": "An Item Response Theory Package for Python"
+    },
+    "evan-magnusson/rdd": {
+      "stars": 72,
+      "url": "https://github.com/evan-magnusson/rdd",
+      "description": "Python tools for regression discontinuity designs"
+    },
+    "evidentlyai/evidently": {
+      "stars": 8156,
+      "url": "https://github.com/evidentlyai/evidently",
+      "description": "Evidently is ​​an open-source ML and LLM observability framework. Evaluate, test, and monitor any AI-powered system or data pipeline. From tabular data to Gen AI. 100+ metrics."
+    },
+    "explosion/spaCy": {
+      "stars": 34152,
+      "url": "https://github.com/explosion/spaCy",
+      "description": "💫 Industrial-strength Natural Language Processing (NLP) in Python"
+    },
+    "facebook/Ax": {
+      "stars": 2866,
+      "url": "https://github.com/meta/Ax",
+      "description": "Adaptive Experimentation Platform"
+    },
+    "facebook/prophet": {
+      "stars": 20556,
+      "url": "https://github.com/meta/prophet",
+      "description": "Tool for producing high quality forecasts for time series data that has multiple seasonality with linear or non-linear growth."
+    },
+    "facebookexperimental/Robyn": {
+      "stars": 1547,
+      "url": "https://github.com/facebookexperimental/Robyn",
+      "description": "Robyn is an experimental, AI/ML-powered and open sourced Marketing Mix Modeling (MMM) package from Meta Marketing Science. Our mission is to democratise modeling knowledge, inspire the industry through innovation, reduce human bias in the modeling process & build a strong open source marketing science community."
+    },
+    "facebookincubator/GeoLift-Legacy": {
+      "stars": 272,
+      "url": "https://github.com/facebookincubator/GeoLift-Legacy",
+      "description": "Legacy version of GeoLift, an end-to-end geo-experimental methodology based on synthetic control methods for measuring the incremental impact of ad campaigns.   For the current package, see: https://github.com/facebookincubator/GeoLift-Legacy/."
+    },
+    "facebookresearch/ReAgent": {
+      "stars": 3728,
+      "url": "https://github.com/facebookresearch/ReAgent",
+      "description": "A platform for Reasoning systems (Reinforcement Learning, Contextual Bandits, etc.)"
+    },
+    "flairNLP/flair": {
+      "stars": 14402,
+      "url": "https://github.com/flairNLP/flair",
+      "description": "A very simple framework for state-of-the-art Natural Language Processing (NLP)"
+    },
+    "google-research/timesfm": {
+      "stars": 36473,
+      "url": "https://github.com/google-research/timesfm",
+      "description": "TimesFM (Time Series Foundation Model) is a pretrained time-series foundation model developed by Google Research for time-series forecasting."
+    },
+    "google/CausalImpact": {
+      "stars": 1870,
+      "url": "https://github.com/google/CausalImpact",
+      "description": "An R package for causal inference in time series"
+    },
+    "google/meridian": {
+      "stars": 1644,
+      "url": "https://github.com/google/meridian",
+      "description": "Meridian is an MMM framework that enables advertisers to set up and run their own in-house models."
+    },
+    "google/or-tools": {
+      "stars": 14683,
+      "url": "https://github.com/google/or-tools",
+      "description": "Google's Operations Research tools:"
+    },
+    "grf-labs/grf": {
+      "stars": 1123,
+      "url": "https://github.com/grf-labs/grf",
+      "description": "Generalized Random Forests "
+    },
+    "grf-labs/policytree": {
+      "stars": 90,
+      "url": "https://github.com/grf-labs/policytree",
+      "description": "Policy learning via doubly robust empirical welfare maximization over trees"
+    },
+    "growthbook/growthbook": {
+      "stars": 8725,
+      "url": "https://github.com/growthbook/growthbook",
+      "description": "Open Source Feature Flags, Experimentation, and Product Analytics"
+    },
+    "havakv/pycox": {
+      "stars": 1002,
+      "url": "https://github.com/havakv/pycox",
+      "description": "Survival analysis with PyTorch"
+    },
+    "huggingface/setfit": {
+      "stars": 2885,
+      "url": "https://github.com/huggingface/setfit",
+      "description": "Efficient few-shot learning with Sentence Transformers"
+    },
+    "huggingface/transformers": {
+      "stars": 169964,
+      "url": "https://github.com/huggingface/transformers",
+      "description": "🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training. "
+    },
+    "ianchute/shapley-attribution": {
+      "stars": 42,
+      "url": "https://github.com/ianchute/shapley-attribution",
+      "description": "Shapley Attribution: A scikit-learn compatible library that uses Shapley values to measure each marketing channel's true marginal contribution to conversions"
+    },
+    "interpretml/DiCE": {
+      "stars": 1536,
+      "url": "https://github.com/interpretml/DiCE",
+      "description": "Generate Diverse Counterfactual Explanations for any machine learning model. "
+    },
+    "intive-DataScience/tbats": {
+      "stars": 184,
+      "url": "https://github.com/intive-DataScience/tbats",
+      "description": "BATS and TBATS forecasting methods"
+    },
+    "jameschapman19/cca_zoo": {
+      "stars": 231,
+      "url": "https://github.com/jameschapman19/cca_zoo",
+      "description": "Canonical Correlation Analysis Zoo: A collection of Regularized, Deep Learning based, Kernel, and Probabilistic methods in a scikit-learn style framework"
+    },
+    "jaredleekatzman/DeepSurv": {
+      "stars": 710,
+      "url": "https://github.com/jaredleekatzman/DeepSurv",
+      "description": "DeepSurv is a deep learning approach to survival analysis. "
+    },
+    "jerednel/markov-chain-attribution": {
+      "stars": 86,
+      "url": "https://github.com/jerednel/markov-chain-attribution",
+      "description": "A PoC for a fractional attribution model leveraging first order Markov Chains."
+    },
+    "jhelvy/cbcTools": {
+      "stars": 11,
+      "url": "https://github.com/jhelvy/cbcTools",
+      "description": "R package of comprehensive tools for designing and analyzing choice-based conjoint (cbc) experiments"
+    },
+    "jtextor/dagitty": {
+      "stars": 355,
+      "url": "https://github.com/jtextor/dagitty",
+      "description": "Graphical analysis of structural causal models / graphical causal models."
+    },
+    "keaven/gsDesign": {
+      "stars": 63,
+      "url": "https://github.com/keaven/gsDesign",
+      "description": "Group sequential design for clinical trials"
+    },
+    "kno10/python-kmedoids": {
+      "stars": 95,
+      "url": "https://github.com/kno10/python-kmedoids",
+      "description": "Fast K-Medoids clustering in Python with FasterPAM"
+    },
+    "lknelson/computational-grounded-theory": {
+      "stars": 65,
+      "url": "https://github.com/lknelson/computational-grounded-theory",
+      "description": "Code to reproduce analysis done in the article Computational Grounded Theory: A Methodological Framework"
+    },
+    "lmcinnes/umap": {
+      "stars": 8356,
+      "url": "https://github.com/lmcinnes/umap",
+      "description": "Uniform Manifold Approximation and Projection"
+    },
+    "lme4/lme4": {
+      "stars": 701,
+      "url": "https://github.com/lme4/lme4",
+      "description": "Mixed-effects models in R using S4 classes and methods with RcppEigen"
+    },
+    "loft-br/xgboost-survival-embeddings": {
+      "stars": 342,
+      "url": "https://github.com/loft-br/xgboost-survival-embeddings",
+      "description": "Improving XGBoost survival analysis with embeddings and debiased estimators"
+    },
+    "marcotcr/lime": {
+      "stars": 12179,
+      "url": "https://github.com/marcotcr/lime",
+      "description": "Lime: Explaining the predictions of any machine learning classifier"
+    },
+    "matplotlib/matplotlib": {
+      "stars": 23581,
+      "url": "https://github.com/matplotlib/matplotlib",
+      "description": "matplotlib: plotting with Python"
+    },
+    "max-alletsee/pricesensitivitymeter": {
+      "stars": 16,
+      "url": "https://github.com/max-alletsee/pricesensitivitymeter",
+      "description": "van Westendorp Price Sensitivity Meter (PSM) implementation in R"
+    },
+    "mayamathur/evalue_package": {
+      "stars": 16,
+      "url": "https://github.com/mayamathur/evalue_package",
+      "description": "Code for the R package \"EValue\" and GUI website."
+    },
+    "meta-pytorch/botorch": {
+      "stars": 3677,
+      "url": "https://github.com/meta-pytorch/botorch",
+      "description": "Bayesian optimization in PyTorch"
+    },
+    "microsoft/LightGBM": {
+      "stars": 19091,
+      "url": "https://github.com/lightgbm-org/LightGBM",
+      "description": "A fast, distributed, high performance gradient boosting (GBT, GBDT, GBRT, GBM or MART) framework based on decision tree algorithms, used for ranking, classification and many other machine learning tasks."
+    },
+    "microsoft/SparseSC": {
+      "stars": 92,
+      "url": "https://github.com/microsoft/SparseSC",
+      "description": "Fit Sparse Synthetic Control Models in Python"
+    },
+    "minepy/minepy": {
+      "stars": 235,
+      "url": "https://github.com/minepy/minepy",
+      "description": "minepy - Maximal Information-based Nonparametric Exploration"
+    },
+    "mne-tools/mne-python": {
+      "stars": 3638,
+      "url": "https://github.com/mne-tools/mne-python",
+      "description": "MNE: Magnetoencephalography (MEG) and Electroencephalography (EEG) in Python"
+    },
+    "moj-analytical-services/splink": {
+      "stars": 2642,
+      "url": "https://github.com/moj-analytical-services/splink",
+      "description": "Fast, accurate and scalable probabilistic data linkage with support for multiple SQL backends"
+    },
+    "muctadir/lama": {
+      "stars": 19,
+      "url": "https://github.com/muctadir/lama",
+      "description": "LaMa, short for Labelling Machine, is an web application developed for aiding in thematic analysis of qualitative data. "
+    },
+    "mwaskom/seaborn": {
+      "stars": 14151,
+      "url": "https://github.com/mwaskom/seaborn",
+      "description": "Statistical data visualization in Python"
+    },
+    "nd-ball/py-irt": {
+      "stars": 176,
+      "url": "https://github.com/nd-ball/py-irt",
+      "description": "Bayesian IRT models in Python"
+    },
+    "networkx/networkx": {
+      "stars": 17467,
+      "url": "https://github.com/networkx/networkx",
+      "description": "Network Analysis in Python"
+    },
+    "nicodv/kmodes": {
+      "stars": 1284,
+      "url": "https://github.com/nicodv/kmodes",
+      "description": "Python implementations of the k-modes and k-prototypes clustering algorithms, for clustering categorical data"
+    },
+    "numpy/numpy": {
+      "stars": 33682,
+      "url": "https://github.com/numpy/numpy",
+      "description": "The fundamental package for scientific computing with Python."
+    },
+    "ovidijusku/msprt": {
+      "stars": 5,
+      "url": "https://github.com/ovidijusku/msprt",
+      "description": null
+    },
+    "pandas-dev/pandas": {
+      "stars": 50810,
+      "url": "https://github.com/pandas-dev/pandas",
+      "description": "Flexible and powerful data analysis / manipulation library for Python, providing labeled data structures similar to R data.frame objects, statistical functions, and much more"
+    },
+    "pavlin-policar/openTSNE": {
+      "stars": 1627,
+      "url": "https://github.com/pavlin-policar/openTSNE",
+      "description": "Extensible, parallel implementations of t-SNE"
+    },
+    "piskvorky/gensim": {
+      "stars": 16523,
+      "url": "https://github.com/piskvorky/gensim",
+      "description": "Topic Modelling for Humans"
+    },
+    "process-intelligence-solutions/pm4py": {
+      "stars": 1102,
+      "url": "https://github.com/process-intelligence-solutions/pm4py",
+      "description": "Official public repository for PM4Py (Process Mining for Python) — an open-source library for exploring, analyzing, and optimizing business processes with Python."
+    },
+    "projectmesa/mesa": {
+      "stars": 4020,
+      "url": "https://github.com/mesa/mesa",
+      "description": "Mesa is an open-source Python library for agent-based modeling, ideal for simulating complex systems and exploring emergent behaviors."
+    },
+    "py-econometrics/pyfixest": {
+      "stars": 375,
+      "url": "https://github.com/py-econometrics/pyfixest",
+      "description": "Fast High-Dimensional Fixed Effects Regression in Python following fixest-syntax"
+    },
+    "py-why/EconML": {
+      "stars": 4884,
+      "url": "https://github.com/py-why/EconML",
+      "description": "ALICE (Automated Learning and Intelligence for Causation and Economics) is a Microsoft Research project aimed at applying Artificial Intelligence concepts to economic decision making. One of its  goals is to build a toolkit that combines state-of-the-art machine learning techniques with econometrics in order to bring automation to complex causal inference problems. To date, the ALICE Python SDK (econml) implements orthogonal machine learning algorithms such as the double machine learning work of Chernozhukov et al. This toolkit is designed to measure the causal effect of some treatment variable(s) t on an outcome variable y, controlling for a set of features x."
+    },
+    "py-why/causal-learn": {
+      "stars": 1747,
+      "url": "https://github.com/py-why/causal-learn",
+      "description": "Causal Discovery in Python. Learning causality from data."
+    },
+    "py-why/dowhy": {
+      "stars": 8444,
+      "url": "https://github.com/py-why/dowhy",
+      "description": "DoWhy is a Python library for causal inference that supports explicit modeling and testing of causal assumptions. DoWhy is based on a unified language for causal inference, combining causal graphical models and potential outcomes frameworks. "
+    },
+    "pyg-team/pytorch_geometric": {
+      "stars": 24190,
+      "url": "https://github.com/pyg-team/pytorch_geometric",
+      "description": "Graph Neural Network Library for PyTorch"
+    },
+    "pykalman/pykalman": {
+      "stars": 1346,
+      "url": "https://github.com/pykalman/pykalman",
+      "description": "Kalman Filter, Smoother, and EM Algorithm for Python"
+    },
+    "pymc-labs/pymc-marketing": {
+      "stars": 1330,
+      "url": "https://github.com/pymc-labs/pymc-marketing",
+      "description": "Bayesian marketing toolbox in PyMC. Media Mix (MMM), customer lifetime value (CLV), buy-till-you-die (BTYD) models and more."
+    },
+    "pysal/esda": {
+      "stars": 265,
+      "url": "https://github.com/pysal/esda",
+      "description": "statistics and classes for exploratory spatial data analysis"
+    },
+    "pysal/mgwr": {
+      "stars": 441,
+      "url": "https://github.com/pysal/mgwr",
+      "description": "Multiscale Geographically Weighted Regression (MGWR)"
+    },
+    "quanteda/quanteda": {
+      "stars": 900,
+      "url": "https://github.com/quanteda/quanteda",
+      "description": "An R package for the Quantitative Analysis of Textual Data"
+    },
+    "quanteda/quanteda.sentiment": {
+      "stars": 32,
+      "url": "https://github.com/quanteda/quanteda.sentiment",
+      "description": "quanteda extensions for sentiment analysis [experimental]"
+    },
+    "raphaelvallat/pingouin": {
+      "stars": 1954,
+      "url": "https://github.com/raphaelvallat/pingouin",
+      "description": "Statistical package in Python based on Pandas"
+    },
+    "rapidfuzz/RapidFuzz": {
+      "stars": 4251,
+      "url": "https://github.com/rapidfuzz/RapidFuzz",
+      "description": "Rapid fuzzy string matching in Python using various string metrics"
+    },
+    "rasbt/mlxtend": {
+      "stars": 5202,
+      "url": "https://github.com/rasbt/mlxtend",
+      "description": "A library of extension and helper modules for Python's data analysis and machine learning libraries."
+    },
+    "rdpackages/rdrobust": {
+      "stars": 100,
+      "url": "https://github.com/rdpackages/rdrobust",
+      "description": "Robust Local Polynomial Methods for RD Designs"
+    },
+    "rlabbe/filterpy": {
+      "stars": 3912,
+      "url": "https://github.com/rlabbe/filterpy",
+      "description": "Python Kalman filtering and optimal estimation library. Implements Kalman filter, particle filter, Extended Kalman filter, Unscented Kalman filter, g-h (alpha-beta), least squares, H Infinity, smoothers, and more. Has companion book 'Kalman and Bayesian Filters in Python'."
+    },
+    "rpgauthier/ComputationalThematicAnalysisToolkit": {
+      "stars": 19,
+      "url": "https://github.com/rpgauthier/ComputationalThematicAnalysisToolkit",
+      "description": null
+    },
+    "ryentes/careless": {
+      "stars": 32,
+      "url": "https://github.com/ryentes/careless",
+      "description": null
+    },
+    "salabim/salabim": {
+      "stars": 414,
+      "url": "https://github.com/salabim/salabim",
+      "description": "salabim - discrete event simulation"
+    },
+    "samplics-org/samplics": {
+      "stars": 72,
+      "url": "https://github.com/samplics-org/samplics",
+      "description": "Select, weight and analyze complex sample data — superseded by https://github.com/samplics-org/svy"
+    },
+    "scikit-fuzzy/scikit-fuzzy": {
+      "stars": 882,
+      "url": "https://github.com/scikit-fuzzy/scikit-fuzzy",
+      "description": "Fuzzy Logic SciKit (Toolkit for SciPy)"
+    },
+    "scikit-learn-contrib/MAPIE": {
+      "stars": 1721,
+      "url": "https://github.com/scikit-learn-contrib/MAPIE",
+      "description": "A scikit-learn-compatible library for estimating prediction intervals and controlling risks, based on conformal predictions."
+    },
+    "scikit-learn-contrib/hdbscan": {
+      "stars": 3166,
+      "url": "https://github.com/scikit-learn-contrib/hdbscan",
+      "description": "A high performance implementation of HDBSCAN clustering."
+    },
+    "scikit-learn-contrib/imbalanced-learn": {
+      "stars": 7147,
+      "url": "https://github.com/scikit-learn-contrib/imbalanced-learn",
+      "description": " A Python Package to Tackle the Curse of Imbalanced Datasets in Machine Learning"
+    },
+    "scikit-learn-contrib/py-earth": {
+      "stars": 469,
+      "url": "https://github.com/scikit-learn-contrib/py-earth",
+      "description": "A Python implementation of Jerome Friedman's Multivariate Adaptive Regression Splines"
+    },
+    "scikit-learn-contrib/scikit-learn-extra": {
+      "stars": 202,
+      "url": "https://github.com/scikit-learn-contrib/scikit-learn-extra",
+      "description": "scikit-learn contrib estimators"
+    },
+    "scikit-learn/scikit-learn": {
+      "stars": 68561,
+      "url": "https://github.com/scikit-learn/scikit-learn",
+      "description": "scikit-learn: machine learning in Python"
+    },
+    "scipy/scipy": {
+      "stars": 15313,
+      "url": "https://github.com/scipy/scipy",
+      "description": "SciPy library main repository"
+    },
+    "sebp/scikit-survival": {
+      "stars": 1336,
+      "url": "https://github.com/sebp/scikit-survival",
+      "description": "Survival analysis built on top of scikit-learn"
+    },
+    "shakedzy/dython": {
+      "stars": 513,
+      "url": "https://github.com/shakedzy/dython",
+      "description": "A set of data tools in Python"
+    },
+    "shap/shap": {
+      "stars": 25932,
+      "url": "https://github.com/shap/shap",
+      "description": "A game theoretic approach to explain the output of any machine learning model."
+    },
+    "sktime/sktime": {
+      "stars": 10136,
+      "url": "https://github.com/sktime/sktime",
+      "description": "A unified framework for machine learning with time series"
+    },
+    "songyouwei/ABSA-PyTorch": {
+      "stars": 2113,
+      "url": "https://github.com/songyouwei/ABSA-PyTorch",
+      "description": "Aspect Based Sentiment Analysis, PyTorch Implementations.  基于方面的情感分析，使用PyTorch实现。"
+    },
+    "spotify/confidence": {
+      "stars": 318,
+      "url": "https://github.com/spotify/confidence",
+      "description": "Python library for AB test analysis"
+    },
+    "st-tech/zr-obp": {
+      "stars": 724,
+      "url": "https://github.com/st-tech/zr-obp",
+      "description": "Open Bandit Pipeline: a python library for bandit algorithms and off-policy evaluation"
+    },
+    "statsmodels/statsmodels": {
+      "stars": 11819,
+      "url": "https://github.com/statsmodels/statsmodels",
+      "description": "Statsmodels: statistical modeling and econometrics in Python"
+    },
+    "stumpy-dev/stumpy": {
+      "stars": 4196,
+      "url": "https://github.com/stumpy-dev/stumpy",
+      "description": "STUMPY is a powerful and scalable Python library for modern time series analysis"
+    },
+    "synth-inference/synthdid": {
+      "stars": 320,
+      "url": "https://github.com/synth-inference/synthdid",
+      "description": "Synthetic difference in differences"
+    },
+    "tagteam/riskRegression": {
+      "stars": 59,
+      "url": "https://github.com/tagteam/riskRegression",
+      "description": "R package for risk regression and prediction with censored data"
+    },
+    "tlverse/tmle3": {
+      "stars": 43,
+      "url": "https://github.com/tlverse/tmle3",
+      "description": "🎯🎓 Generalized Targeted Learning Framework"
+    },
+    "tommyod/Efficient-Apriori": {
+      "stars": 349,
+      "url": "https://github.com/tommyod/Efficient-Apriori",
+      "description": "An efficient Python implementation of the Apriori algorithm."
+    },
+    "tslearn-team/tslearn": {
+      "stars": 3206,
+      "url": "https://github.com/tslearn-team/tslearn",
+      "description": "The machine learning toolkit for time series analysis in Python"
+    },
+    "uber/causalml": {
+      "stars": 6067,
+      "url": "https://github.com/uber/causalml",
+      "description": "Uplift modeling and causal inference with machine learning algorithms"
+    },
+    "unionai-oss/pandera": {
+      "stars": 4567,
+      "url": "https://github.com/unionai-oss/pandera",
+      "description": "A light-weight, flexible, and expressive statistical data testing library"
+    },
+    "unit8co/darts": {
+      "stars": 9625,
+      "url": "https://github.com/unit8co/darts",
+      "description": "A python library for user-friendly forecasting and anomaly detection on time series."
+    },
+    "verenich/ProcessSequencePrediction": {
+      "stars": 104,
+      "url": "https://github.com/verenich/ProcessSequencePrediction",
+      "description": null
+    },
+    "vnmabus/dcor": {
+      "stars": 172,
+      "url": "https://github.com/vnmabus/dcor",
+      "description": "Distance correlation and related E-statistics in Python"
+    },
+    "vtraag/leidenalg": {
+      "stars": 807,
+      "url": "https://github.com/vtraag/leidenalg",
+      "description": "Implementation of the Leiden algorithm for various quality functions to be used with igraph in Python."
+    },
+    "wannesm/dtaidistance": {
+      "stars": 1248,
+      "url": "https://github.com/wannesm/dtaidistance",
+      "description": "Time series distances: Dynamic Time Warping (fast  DTW implementation in C)"
+    },
+    "wviechtb/metafor": {
+      "stars": 326,
+      "url": "https://github.com/wviechtb/metafor",
+      "description": "A meta-analysis package for R"
+    },
+    "yahoo/hive-funnel-udf": {
+      "stars": 83,
+      "url": "https://github.com/yahoo/hive-funnel-udf",
+      "description": "Hive UDFs for funnel analysis"
+    },
+    "yrosseel/lavaan": {
+      "stars": 520,
+      "url": "https://github.com/yrosseel/lavaan",
+      "description": "an R package for structural equation modeling and more"
+    },
+    "yudi-mars/daisyRec": {
+      "stars": 550,
+      "url": "https://github.com/yudi-mars/daisyRec",
+      "description": "Official code for \"DaisyRec 2.0: Benchmarking Recommendation for Rigorous Evaluation\" (TPAMI2022) and \"Are We Evaluating Rigorously? Benchmarking Recommendation for Reproducible Evaluation and Fair Comparison\" (RecSys2020)"
+    },
+    "yzhao062/pyod": {
+      "stars": 10131,
+      "url": "https://github.com/yzhao062/pyod",
+      "description": "A Python library for anomaly detection across tabular, time series, graph, text, image, and audio data. 60+ detectors, benchmark-backed ADEngine orchestration, and an agentic workflow for AI agents."
+    },
+    "zhimeir/cfsurvival": {
+      "stars": 4,
+      "url": "https://github.com/zhimeir/cfsurvival",
+      "description": "An R package for conformalized survival analysis"
+    },
+    "zw-zhtlab/GTFlow": {
+      "stars": 62,
+      "url": "https://github.com/zw-zhtlab/GTFlow",
+      "description": "End-to-end tool for Grounded Theory research, featuring Segmentation, Open Coding, Gioia Method, Axial (CAR) Coding, Selective Coding, Negative Case Analysis, Theoretical Saturation, and Reporting functionalities. Provides intuitive UI and is compatible with multiple APIs and local models."
+    }
+  }
+}
