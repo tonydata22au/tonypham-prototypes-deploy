@@ -200,6 +200,19 @@ test('business start: the cards and the whole map fit on screen, no node is cut 
   expect(lastCard!.x + lastCard!.width).toBeLessThanOrEqual(mapBox!.x + 1); // side by side: the cards never sit under the map
 });
 
+test('business start: opening map nodes puts the trail under the map, never beside it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the phone start hides the map');
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'By business problem' }).click();
+  const before = await page.locator('.atlas-canvas').boundingBox();
+  await page.locator('[data-testid^="node-"]').first().click();
+  await page.locator('[data-testid^="node-"]').nth(1).click();
+  const trail = await page.locator('.atlas-trail').boundingBox();
+  const after = await page.locator('.atlas-canvas').boundingBox();
+  expect(after!.width).toBeGreaterThanOrEqual(before!.width - 1); // the map keeps its width
+  expect(trail!.y).toBeGreaterThanOrEqual(after!.y + after!.height - 1); // a bottom bar, not a column
+});
+
 test('catalog: no filter runs past the screen edge, so the dialog never scrolls sideways', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Catalog' }).click();

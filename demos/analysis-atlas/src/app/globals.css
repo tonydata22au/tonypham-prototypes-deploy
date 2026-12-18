@@ -103,11 +103,13 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
 /* Business start: the cards would squeeze the map into the leftover strip and cut it off. Narrow: stack, keep the map a usable height and let the page scroll. */
 .atlas-main.is-business-start { overflow-y: auto; }
 .atlas-main.is-business-start .atlas-canvas { flex: 1 0 auto; min-height: 420px; }
-/* Wide: cards left, map right, so each has the whole height. */
+/* Wide: cards left, map right, so each has the whole height. Grid, not a flex row: the trail that appears once a node is
+   opened must span both columns as a bottom bar; as a third flex item it became a column that squeezed the map to a sliver. */
 @media (min-width: 1024px) {
-  .atlas-main.is-business-start { flex-direction: row; overflow: hidden; }
-  .atlas-main.is-business-start .atlas-hero { flex: 0 0 min(760px, 55%); max-width: none; overflow-y: auto; }
-  .atlas-main.is-business-start .atlas-canvas { flex: 1; min-width: 0; min-height: 0; }
+  .atlas-main.is-business-start { display: grid; grid-template-columns: min(760px, 55%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+  .atlas-main.is-business-start .atlas-hero { max-width: none; min-height: 0; overflow-y: auto; }
+  .atlas-main.is-business-start .atlas-canvas { min-width: 0; min-height: 0; }
+  .atlas-main.is-business-start .atlas-trail { grid-column: 1 / -1; }
 }
 /* Phone: the cards are the start; a tiny map would only be noise. It returns when a problem is picked. */
 @media (max-width: 639px) { .atlas-main.is-business-start .atlas-canvas { display: none; } }

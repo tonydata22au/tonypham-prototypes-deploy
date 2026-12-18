@@ -13,6 +13,8 @@ function AtlasNodeImpl({ data }: NodeProps<AtlasFlowNode>) {
   const dim = node.state === 'dim';
   // Dimmed = the box and stripe fade to 25%, but the label stays readable (WCAG AA): opacity on the whole node would fade the text too.
   const fade = (c: string) => `color-mix(in srgb, ${c} 25%, transparent)`;
+  const w = active ? 2 : 1;
+  const edge = active ? qc : dim ? fade('var(--border)') : 'var(--border)';
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(node.id); }
     else if (e.key.startsWith('Arrow')) { e.preventDefault(); onMove(node.id, e.key); }
@@ -24,7 +26,8 @@ function AtlasNodeImpl({ data }: NodeProps<AtlasFlowNode>) {
       className="atlas-node"
       style={{
         width: '100%', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: node.badge ? 'column' : 'row', alignItems: node.badge ? 'flex-start' : 'center', justifyContent: node.badge ? 'center' : undefined, gap: node.badge ? 3 : 8, padding: '6px 12px',
-        border: `${active ? 2 : 1}px solid ${active ? qc : dim ? fade('var(--border)') : 'var(--border)'}`, borderLeft: root ? undefined : `5px solid ${dim ? fade(qc) : qc}`,
+        // One value per side (top right bottom left): mixing `border` with `borderLeft` made React drop the colour stripe when `active` changed.
+        borderStyle: 'solid', borderWidth: `${w}px ${w}px ${w}px ${root ? w : 5}px`, borderColor: `${edge} ${edge} ${edge} ${root ? edge : dim ? fade(qc) : qc}`,
         borderRadius: node.kind === 'method' ? 999 : 10, background: root ? 'var(--text)' : active ? 'var(--accent-soft)' : dim ? 'transparent' : 'var(--surface)',
         color: root ? 'var(--bg)' : dim ? 'var(--muted)' : 'var(--text)', fontWeight: root || node.kind === 'question' ? 600 : 450,
         // box-shadow, not outline: the outline belongs to .atlas-node:focus-visible.
