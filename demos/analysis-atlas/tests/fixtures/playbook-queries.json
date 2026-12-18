@@ -1,0 +1,18 @@
+[
+  { "text": "analyze a survey", "expect": "analyse-a-survey" },
+  { "text": "what do my customers say in the satisfaction questionnaire", "expect": "analyse-a-survey" },
+  { "text": "why are people cancelling their subscription", "expect": "reduce-churn" },
+  { "text": "how do I reduce churn", "expect": "reduce-churn" },
+  { "text": "why did sales drop?", "expect": "diagnose-a-sales-drop" },
+  { "text": "revenue fell last quarter, what happened", "expect": "diagnose-a-sales-drop" },
+  { "text": "how much should I charge for my product", "expect": "pricing-and-revenue" },
+  { "text": "can I raise prices without losing customers", "expect": "pricing-and-revenue" },
+  { "text": "did variant B beat A", "expect": "run-an-ab-test" },
+  { "text": "is my split test result significant", "expect": "run-an-ab-test" },
+  { "text": "forecast demand for next quarter", "expect": "forecast-demand" },
+  { "text": "how many units should I stock", "expect": "forecast-demand" },
+  { "text": "split my customers into groups", "expect": "segment-customers" },
+  { "text": "find customer segments", "expect": "segment-customers" },
+  { "text": "which marketing channel deserves credit", "expect": "credit-campaigns" },
+  { "text": "did my ad campaign work", "expect": "credit-campaigns" }
+]

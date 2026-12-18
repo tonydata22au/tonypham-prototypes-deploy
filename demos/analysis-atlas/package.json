@@ -1,0 +1,49 @@
+{
+  "name": "analysis-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "bash scripts/build.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "ref:stats": ".venv/bin/python -I scripts/py/reference.py",
+    "build:search-text": "tsx scripts/build-search-text.ts",
+    "check:content": "tsx scripts/check-content.ts",
+    "make:samples": "tsx scripts/make-samples.ts",
+    "check:formulas": "tsx scripts/check-formulas.ts",
+    "check:python": "tsx scripts/check-python.ts",
+    "check:links": "tsx scripts/check-links.ts",
+    "check:batch": "tsx scripts/check-batch.ts",
+    "snapshot:repos": "tsx scripts/snapshot-repos.ts"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "3.1.5",
+    "@xyflow/react": "13.1.0",
+    "katex": "0.19.1",
+    "lucide-react": "1.92.0",
+    "motion": "15.0.3",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/katex": "0.16.8",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.3.0",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,2469 @@
+{
+ "questions": [
+  {
+   "id": "q01",
+   "title": "Explore & spot anomalies",
+   "question": "What does my data look like, and what is broken?"
+  },
+  {
+   "id": "q02",
+   "title": "Compare groups & test hypotheses",
+   "question": "Is this difference real or just luck?"
+  },
+  {
+   "id": "q03",
+   "title": "Measure relationships",
+   "question": "What moves together?"
+  },
+  {
+   "id": "q04",
+   "title": "Predict values & categories",
+   "question": "What number or category happens next?"
+  },
+  {
+   "id": "q05",
+   "title": "Predict waiting times",
+   "question": "How long until churn, failure, or conversion?"
+  },
+  {
+   "id": "q06",
+   "title": "Prove cause & effect",
+   "question": "Did X actually cause Y without an A/B test?"
+  },
+  {
+   "id": "q07",
+   "title": "Forecast & track over time",
+   "question": "How is this evolving, and where is it headed?"
+  },
+  {
+   "id": "q08",
+   "title": "Uncover hidden groups & traits",
+   "question": "What natural segments exist without labels?"
+  },
+  {
+   "id": "q09",
+   "title": "Map journeys & credit",
+   "question": "In what order do events happen, and what drove the result?"
+  },
+  {
+   "id": "q10",
+   "title": "Networks, geography & signals",
+   "question": "How do connections, maps, or waves shape outcomes?"
+  },
+  {
+   "id": "q11",
+   "title": "Text & qualitative meaning",
+   "question": "What are people saying or meaning?"
+  },
+  {
+   "id": "q12",
+   "title": "Optimize & decide under uncertainty",
+   "question": "What is the best action to take?"
+  }
+ ],
+ "methods": [
+  {
+   "id": "mean",
+   "name": "Mean",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "median",
+   "name": "Median",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "mode",
+   "name": "Mode",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "standard-deviation",
+   "name": "Standard deviation",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "iqr",
+   "name": "Interquartile range (IQR)",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "mad",
+   "name": "Median absolute deviation (MAD)",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "kde",
+   "name": "Kernel density estimate (KDE)",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "q-q-plot",
+   "name": "Q-Q plot",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "shapiro-wilk-test",
+   "name": "Shapiro-Wilk test",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "anderson-darling-test",
+   "name": "Anderson-Darling test",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01a",
+   "source": "brief"
+  },
+  {
+   "id": "kolmogorov-smirnov-test",
+   "name": "Kolmogorov-Smirnov test",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "skewness",
+   "name": "Skewness",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "kurtosis",
+   "name": "Kurtosis",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "pareto-abc",
+   "name": "Pareto / ABC analysis",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "cohort-analysis",
+   "name": "Cohort analysis",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "rfm",
+   "name": "RFM analysis",
+   "question": "q01",
+   "group": "Distribution & summary",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "z-score",
+   "name": "Z-score",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "modified-z-score",
+   "name": "Modified Z-score",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "tukey-fences",
+   "name": "Tukey's IQR fences",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01b",
+   "source": "brief"
+  },
+  {
+   "id": "grubbs-test",
+   "name": "Grubbs' test",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01c",
+   "source": "brief"
+  },
+  {
+   "id": "mahalanobis-distance",
+   "name": "Mahalanobis distance",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01c",
+   "source": "brief"
+  },
+  {
+   "id": "local-outlier-factor",
+   "name": "Local Outlier Factor (LOF)",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01c",
+   "source": "brief"
+  },
+  {
+   "id": "isolation-forest",
+   "name": "Isolation Forest",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01c",
+   "source": "brief"
+  },
+  {
+   "id": "one-class-svm",
+   "name": "One-Class SVM",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01c",
+   "source": "brief"
+  },
+  {
+   "id": "autoencoder-anomaly",
+   "name": "Autoencoder reconstruction error",
+   "question": "q01",
+   "group": "Outliers",
+   "batch": "q01c",
+   "source": "brief"
+  },
+  {
+   "id": "data-drift-detection",
+   "name": "Dataset shift (data drift) detection",
+   "question": "q01",
+   "group": "New research",
+   "batch": "q01c",
+   "source": "research"
+  },
+  {
+   "id": "ecod",
+   "name": "ECOD (Empirical-CDF Outlier Detection)",
+   "question": "q01",
+   "group": "New research",
+   "batch": "q01c",
+   "source": "research"
+  },
+  {
+   "id": "matrix-profile",
+   "name": "Matrix Profile (motifs and discords)",
+   "question": "q01",
+   "group": "New research",
+   "batch": "q01c",
+   "source": "research"
+  },
+  {
+   "id": "one-sample-t-test",
+   "name": "One-sample t-test",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "two-sample-t-test",
+   "name": "Two-sample t-test",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "paired-t-test",
+   "name": "Paired t-test",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "welchs-t-test",
+   "name": "Welch's t-test",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "anova",
+   "name": "One-way ANOVA",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "ancova",
+   "name": "ANCOVA",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "manova",
+   "name": "MANOVA",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "f-test",
+   "name": "F-test for variances",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "levenes-test",
+   "name": "Levene's test",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "q02a",
+   "source": "brief"
+  },
+  {
+   "id": "tost",
+   "name": "Equivalence testing (TOST)",
+   "question": "q02",
+   "group": "New research",
+   "batch": "q02a",
+   "source": "research"
+  },
+  {
+   "id": "mann-whitney-u-test",
+   "name": "Mann-Whitney U test",
+   "question": "q02",
+   "group": "Non-parametric",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "wilcoxon-signed-rank",
+   "name": "Wilcoxon signed-rank test",
+   "question": "q02",
+   "group": "Non-parametric",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "kruskal-wallis",
+   "name": "Kruskal-Wallis test",
+   "question": "q02",
+   "group": "Non-parametric",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "friedman-test",
+   "name": "Friedman test",
+   "question": "q02",
+   "group": "Non-parametric",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "moods-median-test",
+   "name": "Mood's median test",
+   "question": "q02",
+   "group": "Non-parametric",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "sign-test",
+   "name": "Sign test",
+   "question": "q02",
+   "group": "Non-parametric",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "chi-square",
+   "name": "Chi-square test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "fisher-exact",
+   "name": "Fisher's exact test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "mcnemar",
+   "name": "McNemar's test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "cochrans-q-test",
+   "name": "Cochran's Q test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "g-test",
+   "name": "G-test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "mantel-haenszel",
+   "name": "Mantel-Haenszel test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "q02b",
+   "source": "brief"
+  },
+  {
+   "id": "tukey-hsd",
+   "name": "Tukey's HSD",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "bonferroni",
+   "name": "Bonferroni correction",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "benjamini-hochberg",
+   "name": "Benjamini-Hochberg (FDR)",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "sprt",
+   "name": "Sequential probability ratio test (SPRT)",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "group-sequential-design",
+   "name": "Group sequential design",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "cuped",
+   "name": "CUPED",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "bayesian-ab-test",
+   "name": "Bayesian A/B test",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "fisher-combined-p",
+   "name": "Fisher's combined p-value",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "stouffer-z",
+   "name": "Stouffer's Z",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "random-effects-meta-analysis",
+   "name": "Random-effects meta-analysis",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "q02c",
+   "source": "brief"
+  },
+  {
+   "id": "always-valid-p-values",
+   "name": "Always-valid p-values (mixture SPRT)",
+   "question": "q02",
+   "group": "New research",
+   "batch": "q02c",
+   "source": "research"
+  },
+  {
+   "id": "delta-method",
+   "name": "Delta method for ratio metrics",
+   "question": "q02",
+   "group": "New research",
+   "batch": "q02c",
+   "source": "research"
+  },
+  {
+   "id": "pearson",
+   "name": "Pearson's r",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "spearman",
+   "name": "Spearman's rank correlation",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "kendall",
+   "name": "Kendall's tau",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "point-biserial",
+   "name": "Point-biserial correlation",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "cramers-v",
+   "name": "Cramér's V",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "distance-correlation",
+   "name": "Distance correlation",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "mutual-information",
+   "name": "Mutual information",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "mic",
+   "name": "Maximal information coefficient (MIC)",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "apriori",
+   "name": "Apriori",
+   "question": "q03",
+   "group": "Co-occurrence",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "fp-growth",
+   "name": "FP-Growth",
+   "question": "q03",
+   "group": "Co-occurrence",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "association-rules",
+   "name": "Association rules (support, confidence, lift)",
+   "question": "q03",
+   "group": "Co-occurrence",
+   "batch": "q03a",
+   "source": "brief"
+  },
+  {
+   "id": "chatterjee-xi",
+   "name": "Chatterjee's xi correlation",
+   "question": "q03",
+   "group": "New research",
+   "batch": "q03a",
+   "source": "research"
+  },
+  {
+   "id": "phik",
+   "name": "Phi-K correlation",
+   "question": "q03",
+   "group": "New research",
+   "batch": "q03a",
+   "source": "research"
+  },
+  {
+   "id": "item2vec",
+   "name": "Item2Vec (item embeddings from baskets)",
+   "question": "q03",
+   "group": "New research",
+   "batch": "q03a",
+   "source": "research"
+  },
+  {
+   "id": "ols-regression",
+   "name": "OLS linear regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "polynomial-regression",
+   "name": "Polynomial regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "ridge",
+   "name": "Ridge regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "lasso",
+   "name": "Lasso regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "elastic-net",
+   "name": "Elastic Net",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "quantile-regression",
+   "name": "Quantile regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "robust-regression",
+   "name": "Robust regression (Huber, RANSAC)",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "svr",
+   "name": "Support vector regression (SVR)",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "kriging",
+   "name": "Kriging (Gaussian process regression)",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief",
+   "alsoUnder": [
+    "q10"
+   ]
+  },
+  {
+   "id": "gam",
+   "name": "Generalized additive model (GAM)",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "loess",
+   "name": "LOESS",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04a",
+   "source": "brief"
+  },
+  {
+   "id": "mars",
+   "name": "MARS",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "decision-tree",
+   "name": "Decision tree",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "random-forest",
+   "name": "Random forest",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "xgboost",
+   "name": "XGBoost",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "lightgbm",
+   "name": "LightGBM",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "catboost",
+   "name": "CatBoost",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "tabnet",
+   "name": "TabNet",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "poisson-regression",
+   "name": "Poisson regression",
+   "question": "q04",
+   "group": "Counts",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "negative-binomial-regression",
+   "name": "Negative binomial regression",
+   "question": "q04",
+   "group": "Counts",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "zero-inflated",
+   "name": "Zero-inflated models (ZIP, ZINB)",
+   "question": "q04",
+   "group": "Counts",
+   "batch": "q04b",
+   "source": "brief"
+  },
+  {
+   "id": "logistic-regression",
+   "name": "Logistic regression",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "probit",
+   "name": "Probit regression",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "linear-discriminant-analysis",
+   "name": "Linear discriminant analysis (LDA)",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "qda",
+   "name": "Quadratic discriminant analysis (QDA)",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "naive-bayes",
+   "name": "Naive Bayes",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "knn",
+   "name": "K-nearest neighbours (KNN)",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "svm",
+   "name": "Support vector machine (SVM)",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "probability-calibration",
+   "name": "Probability calibration (Platt, isotonic)",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "q04c",
+   "source": "brief"
+  },
+  {
+   "id": "autogluon-stacking",
+   "name": "AutoML stacking (AutoGluon-Tabular)",
+   "question": "q04",
+   "group": "New research",
+   "batch": "q04c",
+   "source": "research"
+  },
+  {
+   "id": "conformal-prediction",
+   "name": "Conformal prediction intervals",
+   "question": "q04",
+   "group": "New research",
+   "batch": "q04c",
+   "source": "research"
+  },
+  {
+   "id": "tabpfn",
+   "name": "TabPFN (tabular foundation model)",
+   "question": "q04",
+   "group": "New research",
+   "batch": "q04c",
+   "source": "research"
+  },
+  {
+   "id": "kaplan-meier-estimator",
+   "name": "Kaplan-Meier estimator",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "nelson-aalen",
+   "name": "Nelson-Aalen estimator",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "log-rank-test",
+   "name": "Log-rank test",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "cox-ph",
+   "name": "Cox proportional hazards",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "time-varying-cox",
+   "name": "Time-varying Cox model",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "aft-model",
+   "name": "Weibull / exponential AFT",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "fine-gray",
+   "name": "Fine-Gray competing risks",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "q05a",
+   "source": "brief"
+  },
+  {
+   "id": "deepsurv",
+   "name": "DeepSurv (neural Cox model)",
+   "question": "q05",
+   "group": "New research",
+   "batch": "q05a",
+   "source": "research"
+  },
+  {
+   "id": "xgboost-aft",
+   "name": "Gradient-boosted survival (XGBoost AFT)",
+   "question": "q05",
+   "group": "New research",
+   "batch": "q05a",
+   "source": "research"
+  },
+  {
+   "id": "conformal-survival",
+   "name": "Conformalized survival analysis",
+   "question": "q05",
+   "group": "New research",
+   "batch": "q05a",
+   "source": "research"
+  },
+  {
+   "id": "difference-in-differences",
+   "name": "Difference-in-Differences",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "interrupted-time-series",
+   "name": "Interrupted Time Series",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "event-study",
+   "name": "Event study",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "synthetic-control",
+   "name": "Synthetic control",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "bsts",
+   "name": "Bayesian structural time series (CausalImpact)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "regression-discontinuity",
+   "name": "Regression discontinuity (RDD)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "instrumental-variables",
+   "name": "Instrumental variables (IV / 2SLS)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06a",
+   "source": "brief"
+  },
+  {
+   "id": "synthetic-did",
+   "name": "Synthetic Difference-in-Differences (SDID)",
+   "question": "q06",
+   "group": "New research",
+   "batch": "q06a",
+   "source": "research"
+  },
+  {
+   "id": "staggered-did",
+   "name": "Staggered-rollout DiD (Callaway-Sant'Anna)",
+   "question": "q06",
+   "group": "New research",
+   "batch": "q06a",
+   "source": "research"
+  },
+  {
+   "id": "propensity-score-matching",
+   "name": "Propensity score matching (PSM)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "iptw",
+   "name": "Inverse probability weighting (IPTW)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "aipw",
+   "name": "Doubly robust estimation (AIPW)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "double-ml",
+   "name": "Double machine learning (DML)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "causal-forests",
+   "name": "Causal forests",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "uplift-meta-learners",
+   "name": "Uplift meta-learners (S, T, X, R)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "causal-dags",
+   "name": "Causal diagrams (DAGs)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "sem",
+   "name": "Structural equation modelling (SEM)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "causal-discovery",
+   "name": "Causal discovery (PC, LiNGAM)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "q06b",
+   "source": "brief"
+  },
+  {
+   "id": "e-value",
+   "name": "E-value sensitivity analysis",
+   "question": "q06",
+   "group": "New research",
+   "batch": "q06b",
+   "source": "research"
+  },
+  {
+   "id": "moving-average",
+   "name": "Moving average",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "holt-winters",
+   "name": "Holt-Winters",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "stl-decomposition",
+   "name": "STL decomposition",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "kalman-filter",
+   "name": "Kalman filter",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "arima",
+   "name": "ARIMA",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "sarima",
+   "name": "SARIMA",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "arimax",
+   "name": "ARIMAX",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "var-model",
+   "name": "Vector autoregression (VAR)",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "vecm",
+   "name": "Vector error correction (VECM)",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "prophet",
+   "name": "Prophet",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "tbats",
+   "name": "TBATS",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07a",
+   "source": "brief"
+  },
+  {
+   "id": "garch",
+   "name": "GARCH / ARCH",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "stationarity-tests",
+   "name": "Stationarity tests (ADF, KPSS)",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "johansen-cointegration",
+   "name": "Johansen cointegration test",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "granger-causality",
+   "name": "Granger causality",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "changepoint-detection",
+   "name": "Changepoint detection (PELT, CUSUM)",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "panel-effects",
+   "name": "Panel fixed / random effects",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "mixed-effects",
+   "name": "Linear mixed-effects model",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "q07b",
+   "source": "brief"
+  },
+  {
+   "id": "chronos",
+   "name": "Chronos (language-model style forecasting)",
+   "question": "q07",
+   "group": "New research",
+   "batch": "q07b",
+   "source": "research"
+  },
+  {
+   "id": "deepar",
+   "name": "DeepAR (global probabilistic forecasting)",
+   "question": "q07",
+   "group": "New research",
+   "batch": "q07b",
+   "source": "research"
+  },
+  {
+   "id": "hierarchical-reconciliation",
+   "name": "Hierarchical forecast reconciliation (MinT)",
+   "question": "q07",
+   "group": "New research",
+   "batch": "q07b",
+   "source": "research"
+  },
+  {
+   "id": "timesfm",
+   "name": "TimesFM (time-series foundation model)",
+   "question": "q07",
+   "group": "New research",
+   "batch": "q07b",
+   "source": "research"
+  },
+  {
+   "id": "k-means",
+   "name": "K-means",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "k-medoids",
+   "name": "K-medoids",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "k-prototypes",
+   "name": "K-prototypes",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "fuzzy-c-means",
+   "name": "Fuzzy C-means",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "gmm",
+   "name": "Gaussian mixture model (GMM)",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "hierarchical-clustering",
+   "name": "Hierarchical clustering",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "birch",
+   "name": "BIRCH",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "dbscan",
+   "name": "DBSCAN",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "hdbscan",
+   "name": "HDBSCAN",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "optics",
+   "name": "OPTICS",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "spectral-clustering",
+   "name": "Spectral clustering",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "q08a",
+   "source": "brief"
+  },
+  {
+   "id": "deep-embedded-clustering",
+   "name": "Deep Embedded Clustering (DEC)",
+   "question": "q08",
+   "group": "New research",
+   "batch": "q08a",
+   "source": "research"
+  },
+  {
+   "id": "pca",
+   "name": "Principal component analysis (PCA)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "kernel-pca",
+   "name": "Kernel PCA",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "svd",
+   "name": "Singular value decomposition (SVD)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "ica",
+   "name": "Independent component analysis (ICA)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "nmf",
+   "name": "Non-negative matrix factorisation (NMF)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "t-sne",
+   "name": "t-SNE",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "umap",
+   "name": "UMAP",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "mds",
+   "name": "Multidimensional scaling (MDS)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08b",
+   "source": "brief"
+  },
+  {
+   "id": "factor-analysis",
+   "name": "Factor analysis (EFA, CFA)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08c",
+   "source": "brief"
+  },
+  {
+   "id": "cca",
+   "name": "Canonical correlation analysis (CCA)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08c",
+   "source": "brief"
+  },
+  {
+   "id": "pls",
+   "name": "Partial least squares (PLS)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08c",
+   "source": "brief"
+  },
+  {
+   "id": "correspondence-analysis",
+   "name": "Correspondence analysis",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08c",
+   "source": "brief"
+  },
+  {
+   "id": "irt",
+   "name": "Item response theory (IRT)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08c",
+   "source": "brief"
+  },
+  {
+   "id": "latent-class-analysis",
+   "name": "Latent class analysis (LCA)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "q08c",
+   "source": "brief"
+  },
+  {
+   "id": "pacmap",
+   "name": "PaCMAP (structure-preserving 2-D map)",
+   "question": "q08",
+   "group": "New research",
+   "batch": "q08b",
+   "source": "research"
+  },
+  {
+   "id": "funnel-decomposition",
+   "name": "Multiplicative funnel decomposition",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "prefixspan",
+   "name": "PrefixSpan",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "markov-chain",
+   "name": "Markov chain transitions",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "process-mining",
+   "name": "Process mining",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "marketing-mix-model",
+   "name": "Marketing mix modelling (MMM)",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "shapley-attribution",
+   "name": "Shapley value attribution",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "shap",
+   "name": "SHAP",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "lime",
+   "name": "LIME",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "q09a",
+   "source": "brief"
+  },
+  {
+   "id": "ale-plots",
+   "name": "Accumulated Local Effects (ALE) plots",
+   "question": "q09",
+   "group": "New research",
+   "batch": "q09a",
+   "source": "research"
+  },
+  {
+   "id": "counterfactual-explanations",
+   "name": "Counterfactual explanations (DiCE)",
+   "question": "q09",
+   "group": "New research",
+   "batch": "q09a",
+   "source": "research"
+  },
+  {
+   "id": "predictive-process-monitoring",
+   "name": "Predictive process monitoring (LSTM next-step)",
+   "question": "q09",
+   "group": "New research",
+   "batch": "q09a",
+   "source": "research"
+  },
+  {
+   "id": "centrality",
+   "name": "Centrality (degree, betweenness, eigenvector)",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "pagerank",
+   "name": "PageRank",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "community-detection",
+   "name": "Community detection (Louvain, Leiden)",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "link-prediction",
+   "name": "Link prediction",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "dijkstra",
+   "name": "Dijkstra shortest path",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "max-flow-min-cut",
+   "name": "Max-flow / min-cut",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "gnn",
+   "name": "Graph neural networks (GNN)",
+   "question": "q10",
+   "group": "Graphs",
+   "batch": "q10a",
+   "source": "brief"
+  },
+  {
+   "id": "morans-i",
+   "name": "Moran's I",
+   "question": "q10",
+   "group": "Spatial",
+   "batch": "q10b",
+   "source": "brief"
+  },
+  {
+   "id": "getis-ord",
+   "name": "Getis-Ord Gi* hotspots",
+   "question": "q10",
+   "group": "Spatial",
+   "batch": "q10b",
+   "source": "brief"
+  },
+  {
+   "id": "gwr",
+   "name": "Geographically weighted regression (GWR)",
+   "question": "q10",
+   "group": "Spatial",
+   "batch": "q10b",
+   "source": "brief"
+  },
+  {
+   "id": "fft",
+   "name": "Fast Fourier Transform (FFT)",
+   "question": "q10",
+   "group": "Signals",
+   "batch": "q10b",
+   "source": "brief"
+  },
+  {
+   "id": "wavelets",
+   "name": "Wavelets",
+   "question": "q10",
+   "group": "Signals",
+   "batch": "q10b",
+   "source": "brief"
+  },
+  {
+   "id": "dtw",
+   "name": "Dynamic time warping (DTW)",
+   "question": "q10",
+   "group": "Signals",
+   "batch": "q10b",
+   "source": "brief"
+  },
+  {
+   "id": "mgwr",
+   "name": "Multiscale GWR (MGWR)",
+   "question": "q10",
+   "group": "New research",
+   "batch": "q10b",
+   "source": "research"
+  },
+  {
+   "id": "rocket",
+   "name": "ROCKET (random-kernel time-series classification)",
+   "question": "q10",
+   "group": "New research",
+   "batch": "q10b",
+   "source": "research"
+  },
+  {
+   "id": "node2vec",
+   "name": "node2vec (network embeddings)",
+   "question": "q10",
+   "group": "New research",
+   "batch": "q10a",
+   "source": "research"
+  },
+  {
+   "id": "tf-idf",
+   "name": "TF-IDF",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "lda-topic-model",
+   "name": "LDA topic model",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "bertopic",
+   "name": "BERTopic",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "ner",
+   "name": "Named entity recognition (NER)",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "aspect-based-sentiment",
+   "name": "Aspect-based sentiment",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "embedding-clustering",
+   "name": "Embedding clustering (RAG)",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "thematic-analysis",
+   "name": "Thematic analysis",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "grounded-theory",
+   "name": "Grounded theory",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "qca",
+   "name": "Qualitative comparative analysis (QCA)",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "delphi-method",
+   "name": "Delphi method",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "q11a",
+   "source": "brief"
+  },
+  {
+   "id": "setfit",
+   "name": "SetFit (few-shot text classification)",
+   "question": "q11",
+   "group": "New research",
+   "batch": "q11a",
+   "source": "research"
+  },
+  {
+   "id": "zero-shot-classification",
+   "name": "Zero-shot text classification (NLI)",
+   "question": "q11",
+   "group": "New research",
+   "batch": "q11a",
+   "source": "research"
+  },
+  {
+   "id": "llm-annotation",
+   "name": "LLM-assisted text annotation",
+   "question": "q11",
+   "group": "New research",
+   "batch": "q11a",
+   "source": "research"
+  },
+  {
+   "id": "linear-programming",
+   "name": "Linear programming (LP)",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "milp",
+   "name": "Mixed-integer programming (MILP)",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "convex-optimisation",
+   "name": "Convex optimisation",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "multi-armed-bandits",
+   "name": "Multi-armed bandits (Thompson sampling, UCB)",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "contextual-bandits",
+   "name": "Contextual bandits",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "reinforcement-learning",
+   "name": "Reinforcement learning",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "monte-carlo-simulation",
+   "name": "Monte Carlo simulation",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "discrete-event-simulation",
+   "name": "Discrete-event simulation",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "agent-based-modelling",
+   "name": "Agent-based modelling",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "queueing-erlang",
+   "name": "Queueing theory (Erlang)",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "evpi",
+   "name": "Expected value of perfect information (EVPI)",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "q12a",
+   "source": "brief"
+  },
+  {
+   "id": "bayesian-optimisation",
+   "name": "Bayesian optimisation (BoTorch)",
+   "question": "q12",
+   "group": "New research",
+   "batch": "q12a",
+   "source": "research"
+  },
+  {
+   "id": "off-policy-evaluation",
+   "name": "Off-policy evaluation",
+   "question": "q12",
+   "group": "New research",
+   "batch": "q12a",
+   "source": "research"
+  },
+  {
+   "id": "policy-learning",
+   "name": "Policy learning from observational data",
+   "question": "q12",
+   "group": "New research",
+   "batch": "q12a",
+   "source": "research"
+  },
+  {
+   "id": "fuzzy-matching",
+   "name": "Fuzzy string matching / record linkage",
+   "question": "q01",
+   "group": "Data cleaning",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "cross-tab",
+   "name": "Cross-tabulation and top-2-box score",
+   "question": "q01",
+   "group": "Survey readout",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "survey-data-checks",
+   "name": "Survey data validation (range, routing and consistency rules)",
+   "question": "q01",
+   "group": "Data cleaning",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "survey-weighting",
+   "name": "Survey weighting: raking and post-stratification",
+   "question": "q01",
+   "group": "Survey readout",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "net-promoter-score",
+   "name": "Net Promoter Score (NPS)",
+   "question": "q01",
+   "group": "Survey readout",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "careless-responses",
+   "name": "Careless-response detection (straight-lining, speeders)",
+   "question": "q01",
+   "group": "Data cleaning",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "multiple-imputation",
+   "name": "Multiple imputation of missing data (MICE)",
+   "question": "q01",
+   "group": "Data cleaning",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "winsorising",
+   "name": "Winsorising and trimmed mean",
+   "question": "q01",
+   "group": "Data cleaning",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "power-transforms",
+   "name": "Power transforms (Box-Cox, Yeo-Johnson, log)",
+   "question": "q01",
+   "group": "Data cleaning",
+   "batch": "rb1",
+   "source": "brief"
+  },
+  {
+   "id": "two-proportion-z-test",
+   "name": "Two-proportion z-test",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "sample-size-calculation",
+   "name": "Power and sample-size calculation",
+   "question": "q02",
+   "group": "Experiment planning",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "sample-ratio-check",
+   "name": "Sample-ratio-mismatch (SRM) check",
+   "question": "q02",
+   "group": "Experiment planning",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "bootstrap-ci",
+   "name": "Bootstrap confidence interval",
+   "question": "q02",
+   "group": "Resampling",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "permutation-test",
+   "name": "Permutation test",
+   "question": "q02",
+   "group": "Resampling",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "effect-size",
+   "name": "Effect size (Cohen's d, Hedges' g)",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "wilson-interval",
+   "name": "Confidence interval for a proportion (Wilson)",
+   "question": "q02",
+   "group": "Categorical",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "holm-correction",
+   "name": "Holm step-down correction",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "dunnetts-test",
+   "name": "Dunnett's test (many variants vs one control)",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "games-howell",
+   "name": "Games-Howell post-hoc test",
+   "question": "q02",
+   "group": "Multiple testing & meta-analysis",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "repeated-measures-anova",
+   "name": "Repeated-measures and mixed ANOVA",
+   "question": "q02",
+   "group": "Parametric",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "survey-design-estimation",
+   "name": "Design-based (complex-sample) survey estimation",
+   "question": "q02",
+   "group": "Survey estimation",
+   "batch": "rb2",
+   "source": "brief"
+  },
+  {
+   "id": "fisher-z-interval",
+   "name": "Fisher-z confidence interval for a correlation",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "key-driver-analysis",
+   "name": "Key driver analysis (relative importance)",
+   "question": "q03",
+   "group": "Drivers",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "vif-regression-checks",
+   "name": "Variance inflation factor and regression diagnostics",
+   "question": "q03",
+   "group": "Drivers",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "partial-correlation",
+   "name": "Partial correlation",
+   "question": "q03",
+   "group": "Correlation",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "ordinal-logistic-regression",
+   "name": "Ordinal (ordered) logistic regression",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "tobit-regression",
+   "name": "Ceiling-effect check with Tobit (censored) regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "multinomial-logistic-regression",
+   "name": "Multinomial logistic regression",
+   "question": "q04",
+   "group": "Classification",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "class-imbalance",
+   "name": "Class-imbalance handling (re-sampling, SMOTE, class weights)",
+   "question": "q04",
+   "group": "Model checking",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "classifier-evaluation",
+   "name": "Classifier evaluation (confusion matrix, ROC AUC, precision-recall)",
+   "question": "q04",
+   "group": "Model checking",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "cross-validation",
+   "name": "Hold-out and k-fold cross-validation",
+   "question": "q04",
+   "group": "Model checking",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "tweedie-glm",
+   "name": "Gamma / Tweedie GLM",
+   "question": "q04",
+   "group": "Counts",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "price-elasticity",
+   "name": "Price elasticity via log-log regression",
+   "question": "q04",
+   "group": "Continuous",
+   "batch": "rb3",
+   "source": "brief"
+  },
+  {
+   "id": "bg-nbd-clv",
+   "name": "BG/NBD + Gamma-Gamma customer lifetime value",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "shifted-beta-geometric",
+   "name": "Shifted beta-geometric (sBG) retention model",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "random-survival-forest",
+   "name": "Random survival forest",
+   "question": "q05",
+   "group": "Survival",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "geo-lift",
+   "name": "Geo-lift experiment",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "mediation-analysis",
+   "name": "Mediation analysis",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "refutation-tests",
+   "name": "Refutation and placebo tests",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "tmle",
+   "name": "Targeted maximum likelihood estimation (TMLE)",
+   "question": "q06",
+   "group": "Causal inference",
+   "batch": "rb4",
+   "source": "brief"
+  },
+  {
+   "id": "forecast-backtesting",
+   "name": "Forecast backtesting (rolling-origin evaluation)",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "seasonal-naive",
+   "name": "Naive and seasonal-naive baselines",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "ets",
+   "name": "ETS (error-trend-seasonal smoothing)",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "croston",
+   "name": "Croston and intermittent-demand methods",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "theta-method",
+   "name": "Theta method",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "bass-diffusion",
+   "name": "Bass diffusion model",
+   "question": "q07",
+   "group": "Time series",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "cronbachs-alpha",
+   "name": "Cronbach's alpha (scale reliability)",
+   "question": "q08",
+   "group": "Dimensions & psychometrics",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "feature-scaling",
+   "name": "Feature scaling and encoding",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "cluster-quality-checks",
+   "name": "Cluster-count and quality checks (silhouette, elbow)",
+   "question": "q08",
+   "group": "Clustering",
+   "batch": "rb5",
+   "source": "brief"
+  },
+  {
+   "id": "permutation-importance",
+   "name": "Permutation importance and partial dependence plots",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "price-volume-mix",
+   "name": "Price-volume-mix (PVM) decomposition",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "markov-attribution",
+   "name": "Markov-chain attribution (removal effect)",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "heuristic-attribution",
+   "name": "Heuristic attribution (first-, last- and linear-touch)",
+   "question": "q09",
+   "group": "Journeys & attribution",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "keyword-coding",
+   "name": "Rule-based keyword (dictionary) coding of open text",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "inter-rater-agreement",
+   "name": "Inter-rater agreement (Cohen's kappa, Krippendorff's alpha)",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "lexicon-sentiment",
+   "name": "Lexicon-based sentiment scoring",
+   "question": "q11",
+   "group": "Text & qualitative",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "van-westendorp",
+   "name": "Van Westendorp price sensitivity meter",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "choice-based-conjoint",
+   "name": "Choice-based conjoint analysis",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "maxdiff",
+   "name": "MaxDiff (best-worst scaling)",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "rb6",
+   "source": "brief"
+  },
+  {
+   "id": "newsvendor",
+   "name": "Newsvendor and safety-stock models",
+   "question": "q12",
+   "group": "Optimisation & decisions",
+   "batch": "rb6",
+   "source": "brief"
+  }
+ ]
+}
