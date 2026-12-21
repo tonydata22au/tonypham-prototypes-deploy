@@ -1,0 +1,22 @@
+import type { MethodTags } from '../types';
+
+export const tags: Record<string, MethodTags> = {
+  'linear-programming': { objective: 'Pick the plan with the most profit or lowest cost that still respects every limit.', outcome: ['number'], inputs: ['number'], shape: 'table', minRows: 2, tier: 'classical', checks: [] },
+  milp: { objective: 'Choose which projects, sites or shifts to take for the best value within a budget.', outcome: ['number'], inputs: ['yes-no', 'number'], shape: 'table', minRows: 4, tier: 'classical', checks: [] },
+  'convex-optimisation': { objective: 'Choose the mix that minimises risk or cost when returns curve smoothly, with a guarantee it is best.', outcome: ['number'], inputs: ['number'], shape: 'table', minRows: 2, tier: 'classical', checks: [] },
+  'multi-armed-bandits': { objective: 'Decide which option to show next while learning, so fewer visitors see the weaker versions.', outcome: ['yes-no'], inputs: ['category'], shape: 'many-groups', minRows: 200, tier: 'advanced', checks: ['few-missing'] },
+  'contextual-bandits': { objective: 'Pick the best option for each visitor by learning how results differ with their situation.', outcome: ['yes-no'], inputs: ['category', 'number'], shape: 'table', minRows: 500, tier: 'advanced', checks: ['few-missing'] },
+  'reinforcement-learning': { objective: 'Learn a strategy for a chain of decisions where today\'s action changes what you earn later.', outcome: ['number'], inputs: ['category', 'number'], shape: 'journeys', minRows: 500, tier: 'advanced', checks: [] },
+  'monte-carlo-simulation': { objective: 'Show the range of possible results and the chance of missing a target when inputs are uncertain.', outcome: ['number'], inputs: ['number'], shape: 'table', minRows: 30, tier: 'classical', checks: ['interval-scale', 'no-extreme-outliers'] },
+  'discrete-event-simulation': { objective: 'Test a change to a process, such as extra staff, before you pay for it.', outcome: ['number'], inputs: ['date', 'number'], shape: 'series', minRows: 200, tier: 'classical', checks: ['few-missing'] },
+  'agent-based-modelling': { objective: 'Test how a new rule or campaign spreads when people influence each other.', outcome: ['yes-no'], inputs: ['network', 'category', 'number'], shape: 'network', minRows: 100, tier: 'advanced', checks: [] },
+  'queueing-erlang': { objective: 'Work out how many staff you need so callers are answered within your target time.', outcome: ['number'], inputs: ['count', 'number'], shape: 'series', minRows: 24, tier: 'classical', checks: ['no-duplicates'] },
+  evpi: { objective: 'Decide whether paying for more research is worth it by capping what perfect knowledge could add.', outcome: ['number'], inputs: ['number', 'category'], shape: 'table', minRows: 2, tier: 'classical', checks: ['interval-scale'] },
+  'bayesian-optimisation': { objective: 'Find the best settings for a model or process in the fewest costly tries.', outcome: ['number'], inputs: ['number', 'category'], shape: 'table', minRows: 6, tier: 'advanced', checks: ['few-missing'] },
+  'off-policy-evaluation': { objective: 'Judge a new decision rule on past decision records before exposing any customers to it.', outcome: ['yes-no'], inputs: ['category', 'number'], shape: 'table', minRows: 500, tier: 'advanced', checks: ['few-missing'] },
+  'policy-learning': { objective: 'Learn from past records who should get which action, such as an offer, without a new experiment.', outcome: ['number'], inputs: ['yes-no', 'category', 'number'], shape: 'two-groups', minRows: 100, tier: 'advanced', checks: ['min-rows-per-group', 'few-missing'] },
+  'van-westendorp': { objective: 'Find the range of prices customers accept, from four price questions in a survey.', outcome: ['number'], inputs: ['number'], shape: 'table', minRows: 100, tier: 'classical', checks: [] },
+  'choice-based-conjoint': { objective: 'Learn how customers trade price against features, from the offers they choose.', outcome: ['yes-no'], inputs: ['category', 'number'], shape: 'table', minRows: 300, tier: 'classical', checks: [] },
+  maxdiff: { objective: 'Rank many features or claims by importance, from each person\'s best and worst picks.', outcome: ['category'], inputs: ['category'], shape: 'table', minRows: 200, tier: 'classical', checks: [] },
+  newsvendor: { objective: 'Turn a demand forecast and its uncertainty into an order quantity that balances too little against too much.', outcome: ['number'], inputs: ['number'], shape: 'one-column', minRows: 30, tier: 'baseline', checks: [] },
+};

@@ -1,0 +1,642 @@
+[
+  {
+    "name": "ECOD (Empirical-CDF Outlier Detection)",
+    "coreQuestion": 1,
+    "plainEnglish": "Flags rows whose values sit far out in the tails of each column, with no settings to tune.",
+    "whyBusinessCares": "Gives a fast, explainable first pass for odd transactions or records on big tables without a data scientist picking parameters.",
+    "paper": {
+      "title": "ECOD: Unsupervised Outlier Detection Using Empirical Cumulative Distribution Functions",
+      "authors": "Zheng Li et al.",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2201.00382"
+    },
+    "topRepo": {
+      "fullName": "yzhao062/pyod",
+      "stars": 10125,
+      "url": "https://github.com/yzhao062/pyod"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Matrix Profile (motifs and discords)",
+    "coreQuestion": 1,
+    "plainEnglish": "Slides a window along a time series and finds the stretches that repeat most and the stretch that looks like nothing else.",
+    "whyBusinessCares": "Spots unusual days in sensor, sales or traffic data, and recurring patterns, without labels or a forecast model.",
+    "paper": {
+      "title": "Matrix Profile I: All Pairs Similarity Joins for Time Series: A Unifying View That Includes Motifs, Discords and Shapelets",
+      "authors": "Chin-Chia Michael Yeh et al.",
+      "year": 2016,
+      "url": "https://doi.org/10.1109/ICDM.2016.0179"
+    },
+    "topRepo": {
+      "fullName": "stumpy-dev/stumpy",
+      "stars": 4190,
+      "url": "https://github.com/stumpy-dev/stumpy"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Dataset shift (data drift) detection",
+    "coreQuestion": 1,
+    "plainEnglish": "Checks whether this week's data still looks like the data your model or report was built on.",
+    "whyBusinessCares": "Warns you before a model or dashboard quietly goes wrong because customers, prices or tracking changed.",
+    "paper": {
+      "title": "Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift",
+      "authors": "Stephan Rabanser et al.",
+      "year": 2018,
+      "url": "https://arxiv.org/abs/1810.11953"
+    },
+    "topRepo": {
+      "fullName": "evidentlyai/evidently",
+      "stars": 8148,
+      "url": "https://github.com/evidentlyai/evidently"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Always-valid p-values (mixture SPRT)",
+    "coreQuestion": 2,
+    "plainEnglish": "Lets you look at an A/B test result every day and stop when it is clear, without inflating false wins.",
+    "whyBusinessCares": "Teams peek at experiments constantly; this makes peeking safe so decisions come faster and with fewer false launches.",
+    "paper": {
+      "title": "Always Valid Inference: Bringing Sequential Analysis to A/B Testing",
+      "authors": "Ramesh Johari et al.",
+      "year": 2015,
+      "url": "https://arxiv.org/abs/1512.04922"
+    },
+    "topRepo": {
+      "fullName": "ovidijusku/msprt",
+      "stars": 5,
+      "url": "https://github.com/ovidijusku/msprt"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Delta method for ratio metrics",
+    "coreQuestion": 2,
+    "plainEnglish": "Gives the correct error bars for metrics that are one average divided by another, like clicks per session.",
+    "whyBusinessCares": "Many product KPIs are ratios, and naive tests on them claim wins that are not real.",
+    "paper": {
+      "title": "Applying the Delta method in metric analytics: A practical guide with novel ideas",
+      "authors": "Alex Deng et al.",
+      "year": 2018,
+      "url": "https://arxiv.org/abs/1803.06336"
+    },
+    "topRepo": null,
+    "confidence": "medium"
+  },
+  {
+    "name": "Equivalence testing (TOST)",
+    "coreQuestion": 2,
+    "plainEnglish": "Tests whether two groups are close enough to call the same, instead of only whether they differ.",
+    "whyBusinessCares": "Proves a cheaper supplier, new checkout or migrated system did no harm, which a normal test cannot show.",
+    "paper": {
+      "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses",
+      "authors": "Daniël Lakens",
+      "year": 2017,
+      "url": "https://doi.org/10.1177/1948550617697177"
+    },
+    "topRepo": {
+      "fullName": "Lakens/TOSTER",
+      "stars": 46,
+      "url": "https://github.com/Lakens/TOSTER"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Chatterjee's xi correlation",
+    "coreQuestion": 3,
+    "plainEnglish": "A single score from 0 to 1 that says how much Y depends on X, even when the link is curved or up-and-down.",
+    "whyBusinessCares": "Catches strong relationships that Pearson and Spearman miss, such as price effects that rise then fall.",
+    "paper": {
+      "title": "A new coefficient of correlation",
+      "authors": "Sourav Chatterjee",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1909.10140"
+    },
+    "topRepo": {
+      "fullName": "czbiohub-sf/xicor",
+      "stars": 149,
+      "url": "https://github.com/czbiohub-sf/xicor"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Phi-K correlation",
+    "coreQuestion": 3,
+    "plainEnglish": "One consistent correlation score for any mix of categories, rankings and numbers in the same table.",
+    "whyBusinessCares": "Lets you scan a whole customer or product table for linked columns without choosing a different test per pair.",
+    "paper": {
+      "title": "A new correlation coefficient between categorical, ordinal and interval variables with Pearson characteristics",
+      "authors": "M. Baak et al.",
+      "year": 2018,
+      "url": "https://arxiv.org/abs/1811.11440"
+    },
+    "topRepo": {
+      "fullName": "KaveIO/PhiK",
+      "stars": 176,
+      "url": "https://github.com/KaveIO/PhiK"
+    },
+    "confidence": "medium"
+  },
+  {
+    "name": "Item2Vec (item embeddings from baskets)",
+    "coreQuestion": 3,
+    "plainEnglish": "Learns which products tend to appear together and places similar products near each other on a map.",
+    "whyBusinessCares": "Powers 'often bought with' and substitute suggestions for large catalogues where association rules get too sparse.",
+    "paper": {
+      "title": "Item2Vec: Neural Item Embedding for Collaborative Filtering",
+      "authors": "Oren Barkan et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1603.04259"
+    },
+    "topRepo": {
+      "fullName": "yudi-mars/daisyRec",
+      "stars": 550,
+      "url": "https://github.com/yudi-mars/daisyRec"
+    },
+    "confidence": "medium"
+  },
+  {
+    "name": "TabPFN (tabular foundation model)",
+    "coreQuestion": 4,
+    "plainEnglish": "A pre-trained model that predicts from a small spreadsheet in seconds with no tuning.",
+    "whyBusinessCares": "Gives strong predictions on small business datasets where tuning XGBoost is slow and easy to get wrong.",
+    "paper": {
+      "title": "Accurate predictions on small data with a tabular foundation model",
+      "authors": "Noah Hollmann et al.",
+      "year": 2025,
+      "url": "https://doi.org/10.1038/s41586-024-08328-6"
+    },
+    "topRepo": {
+      "fullName": "PriorLabs/TabPFN",
+      "stars": 8629,
+      "url": "https://github.com/PriorLabs/TabPFN"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Conformal prediction intervals",
+    "coreQuestion": 4,
+    "plainEnglish": "Wraps any prediction model so each forecast comes with a range that contains the true value, say, 90% of the time.",
+    "whyBusinessCares": "Turns a single guess into a guaranteed range you can plan stock, staff or budgets around.",
+    "paper": {
+      "title": "Distribution-Free Predictive Inference For Regression",
+      "authors": "Jing Lei et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1604.04173"
+    },
+    "topRepo": {
+      "fullName": "scikit-learn-contrib/MAPIE",
+      "stars": 1721,
+      "url": "https://github.com/scikit-learn-contrib/MAPIE"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "AutoML stacking (AutoGluon-Tabular)",
+    "coreQuestion": 4,
+    "plainEnglish": "Trains many model types on your table and blends them automatically into one strong predictor.",
+    "whyBusinessCares": "Gets near-expert accuracy from a few lines of code, so a small team can ship a baseline fast.",
+    "paper": {
+      "title": "AutoGluon-Tabular: Robust and Accurate AutoML for Structured Data",
+      "authors": "Nick Erickson et al.",
+      "year": 2020,
+      "url": "https://arxiv.org/abs/2003.06505"
+    },
+    "topRepo": {
+      "fullName": "autogluon/autogluon",
+      "stars": 10864,
+      "url": "https://github.com/autogluon/autogluon"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "DeepSurv (neural Cox model)",
+    "coreQuestion": 5,
+    "plainEnglish": "A neural network version of the Cox model that learns complex patterns in who churns or fails sooner.",
+    "whyBusinessCares": "Ranks customers or machines by risk more sharply when effects interact, so retention or maintenance effort goes where it matters.",
+    "paper": {
+      "title": "DeepSurv: Personalized Treatment Recommender System Using A Cox Proportional Hazards Deep Neural Network",
+      "authors": "Jared Katzman et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1606.00931"
+    },
+    "topRepo": {
+      "fullName": "havakv/pycox",
+      "stars": 1002,
+      "url": "https://github.com/havakv/pycox"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Gradient-boosted survival (XGBoost AFT)",
+    "coreQuestion": 5,
+    "plainEnglish": "Uses boosted decision trees to predict how long until an event, while handling people who have not had the event yet.",
+    "whyBusinessCares": "Brings the accuracy teams already trust from XGBoost to time-to-churn and time-to-failure questions.",
+    "paper": {
+      "title": "Survival regression with accelerated failure time model in XGBoost",
+      "authors": "Avinash Barnwal et al.",
+      "year": 2020,
+      "url": "https://arxiv.org/abs/2006.04920"
+    },
+    "topRepo": {
+      "fullName": "dmlc/xgboost",
+      "stars": 29082,
+      "url": "https://github.com/dmlc/xgboost"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Conformalized survival analysis",
+    "coreQuestion": 5,
+    "plainEnglish": "Gives each customer or machine a 'will last at least this long' bound that holds with a chosen confidence.",
+    "whyBusinessCares": "Lets you promise service windows or plan renewals with a stated reliability instead of a point guess.",
+    "paper": {
+      "title": "Conformalized Survival Analysis",
+      "authors": "Emmanuel J. Candès et al.",
+      "year": 2021,
+      "url": "https://arxiv.org/abs/2103.09763"
+    },
+    "topRepo": {
+      "fullName": "zhimeir/cfsurvival",
+      "stars": 4,
+      "url": "https://github.com/zhimeir/cfsurvival"
+    },
+    "confidence": "medium"
+  },
+  {
+    "name": "Synthetic Difference-in-Differences (SDID)",
+    "coreQuestion": 6,
+    "plainEnglish": "Builds a weighted look-alike control group and compares before-and-after trends to measure a change's effect.",
+    "whyBusinessCares": "Gives a more trustworthy impact estimate for a store, region or policy rollout when no A/B test was run.",
+    "paper": {
+      "title": "Synthetic Difference in Differences",
+      "authors": "Dmitry Arkhangelsky et al.",
+      "year": 2018,
+      "url": "https://arxiv.org/abs/1812.09970"
+    },
+    "topRepo": {
+      "fullName": "synth-inference/synthdid",
+      "stars": 320,
+      "url": "https://github.com/synth-inference/synthdid"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Staggered-rollout DiD (Callaway-Sant'Anna)",
+    "coreQuestion": 6,
+    "plainEnglish": "Measures the effect of a change that reached different groups at different times, without the bias of the classic method.",
+    "whyBusinessCares": "Most real launches roll out in waves, and the standard two-way regression can show the wrong sign in that case.",
+    "paper": {
+      "title": "Difference-in-Differences with Multiple Time Periods",
+      "authors": "Brantly Callaway et al.",
+      "year": 2018,
+      "url": "https://arxiv.org/abs/1803.09015"
+    },
+    "topRepo": {
+      "fullName": "bcallaway11/did",
+      "stars": 431,
+      "url": "https://github.com/bcallaway11/did"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "E-value sensitivity analysis",
+    "coreQuestion": 6,
+    "plainEnglish": "Tells you how strong a hidden factor would need to be to explain away the effect you found.",
+    "whyBusinessCares": "Gives leaders one number for how fragile an observational finding is before they bet budget on it.",
+    "paper": {
+      "title": "Sensitivity Analysis in Observational Research: Introducing the E-Value",
+      "authors": "Tyler J. VanderWeele et al.",
+      "year": 2017,
+      "url": "https://doi.org/10.7326/M16-2607"
+    },
+    "topRepo": {
+      "fullName": "mayamathur/evalue_package",
+      "stars": 16,
+      "url": "https://github.com/mayamathur/evalue_package"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "TimesFM (time-series foundation model)",
+    "coreQuestion": 7,
+    "plainEnglish": "A pre-trained forecasting model that predicts a new series out of the box, with no training on your data.",
+    "whyBusinessCares": "Gives a solid forecast for thousands of products or metrics in minutes, before anyone builds a custom model.",
+    "paper": {
+      "title": "A decoder-only foundation model for time-series forecasting",
+      "authors": "Abhimanyu Das et al.",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2310.10688"
+    },
+    "topRepo": {
+      "fullName": "google-research/timesfm",
+      "stars": 36397,
+      "url": "https://github.com/google-research/timesfm"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Chronos (language-model style forecasting)",
+    "coreQuestion": 7,
+    "plainEnglish": "Treats past values like words and uses a pre-trained language model to forecast a range of likely futures.",
+    "whyBusinessCares": "Gives zero-setup forecasts with uncertainty bands, useful for demand planning when history is short.",
+    "paper": {
+      "title": "Chronos: Learning the Language of Time Series",
+      "authors": "Abdul Fatir Ansari et al.",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2403.07815"
+    },
+    "topRepo": {
+      "fullName": "amazon-science/chronos-forecasting",
+      "stars": 6554,
+      "url": "https://github.com/amazon-science/chronos-forecasting"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "DeepAR (global probabilistic forecasting)",
+    "coreQuestion": 7,
+    "plainEnglish": "Learns one model across many related series, such as all products, and forecasts a range for each.",
+    "whyBusinessCares": "Forecasts new or slow-selling items by borrowing patterns from similar items, which per-series models cannot do.",
+    "paper": {
+      "title": "DeepAR: Probabilistic Forecasting with Autoregressive Recurrent Networks",
+      "authors": "David Salinas et al.",
+      "year": 2017,
+      "url": "https://arxiv.org/abs/1704.04110"
+    },
+    "topRepo": {
+      "fullName": "awslabs/gluonts",
+      "stars": 5273,
+      "url": "https://github.com/awslabs/gluonts"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Hierarchical forecast reconciliation (MinT)",
+    "coreQuestion": 7,
+    "plainEnglish": "Adjusts forecasts at store, region and total level so they add up and get more accurate together.",
+    "whyBusinessCares": "Finance, supply and sales teams get one set of numbers that agree, instead of arguing over mismatched totals.",
+    "paper": {
+      "title": "Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization",
+      "authors": "Shanika L. Wickramasuriya et al.",
+      "year": 2019,
+      "url": "https://doi.org/10.1080/01621459.2018.1448825"
+    },
+    "topRepo": {
+      "fullName": "Nixtla/hierarchicalforecast",
+      "stars": 775,
+      "url": "https://github.com/Nixtla/hierarchicalforecast"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "PaCMAP (structure-preserving 2-D map)",
+    "coreQuestion": 8,
+    "plainEnglish": "Squashes many columns into a 2-D picture that keeps both tight clusters and the big-picture layout.",
+    "whyBusinessCares": "Gives a more honest segment map than t-SNE or UMAP, so teams do not read false gaps between customer groups.",
+    "paper": {
+      "title": "Understanding How Dimension Reduction Tools Work: An Empirical Approach to Deciphering t-SNE, UMAP, TriMAP, and PaCMAP for Data Visualization",
+      "authors": "Yingfan Wang et al.",
+      "year": 2020,
+      "url": "https://arxiv.org/abs/2012.04456"
+    },
+    "topRepo": {
+      "fullName": "YingfanWang/PaCMAP",
+      "stars": 1037,
+      "url": "https://github.com/YingfanWang/PaCMAP"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Deep Embedded Clustering (DEC)",
+    "coreQuestion": 8,
+    "plainEnglish": "A neural network learns a compact summary of each record and groups them at the same time.",
+    "whyBusinessCares": "Finds segments in messy, high-dimensional data like images, logs or text, where k-means on raw columns fails.",
+    "paper": {
+      "title": "Unsupervised Deep Embedding for Clustering Analysis",
+      "authors": "Junyuan Xie et al.",
+      "year": 2015,
+      "url": "https://arxiv.org/abs/1511.06335"
+    },
+    "topRepo": {
+      "fullName": "XifengGuo/DEC-keras",
+      "stars": 501,
+      "url": "https://github.com/XifengGuo/DEC-keras"
+    },
+    "confidence": "medium"
+  },
+  {
+    "name": "Accumulated Local Effects (ALE) plots",
+    "coreQuestion": 9,
+    "plainEnglish": "Shows how the prediction changes as one input goes up, without being fooled by inputs that move together.",
+    "whyBusinessCares": "Explains what drives a model's output in a chart managers can read, and stays reliable when features are correlated.",
+    "paper": {
+      "title": "Visualizing the Effects of Predictor Variables in Black Box Supervised Learning Models",
+      "authors": "Daniel W. Apley et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1612.08468"
+    },
+    "topRepo": {
+      "fullName": "SeldonIO/alibi",
+      "stars": 2652,
+      "url": "https://github.com/SeldonIO/alibi"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Counterfactual explanations (DiCE)",
+    "coreQuestion": 9,
+    "plainEnglish": "Shows the smallest changes to a case that would flip the model's decision, such as what would get a loan approved.",
+    "whyBusinessCares": "Turns a model score into concrete actions for a customer or agent, and helps meet 'right to explanation' rules.",
+    "paper": {
+      "title": "Explaining Machine Learning Classifiers through Diverse Counterfactual Explanations",
+      "authors": "Ramaravind Kommiya Mothilal et al.",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1905.07697"
+    },
+    "topRepo": {
+      "fullName": "interpretml/DiCE",
+      "stars": 1535,
+      "url": "https://github.com/interpretml/DiCE"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Predictive process monitoring (LSTM next-step)",
+    "coreQuestion": 9,
+    "plainEnglish": "Reads the steps a case has taken so far and predicts the next step and how long until it finishes.",
+    "whyBusinessCares": "Flags orders, claims or tickets likely to stall while there is still time to step in.",
+    "paper": {
+      "title": "Predictive Business Process Monitoring with LSTM Neural Networks",
+      "authors": "Niek Tax et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1612.02130"
+    },
+    "topRepo": {
+      "fullName": "verenich/ProcessSequencePrediction",
+      "stars": 104,
+      "url": "https://github.com/verenich/ProcessSequencePrediction"
+    },
+    "confidence": "medium"
+  },
+  {
+    "name": "node2vec (network embeddings)",
+    "coreQuestion": 10,
+    "plainEnglish": "Turns each person or item in a network into a list of numbers based on who it is connected to.",
+    "whyBusinessCares": "Feeds network position into churn, fraud or recommendation models that only accept tables.",
+    "paper": {
+      "title": "node2vec: Scalable Feature Learning for Networks",
+      "authors": "Aditya Grover et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1607.00653"
+    },
+    "topRepo": {
+      "fullName": "aditya-grover/node2vec",
+      "stars": 2741,
+      "url": "https://github.com/aditya-grover/node2vec"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Multiscale Geographically Weighted Regression (MGWR)",
+    "coreQuestion": 10,
+    "plainEnglish": "Lets each driver's effect vary by place, and lets some drivers act locally while others act region-wide.",
+    "whyBusinessCares": "Shows where price, income or competition matter most, so site and marketing plans fit each area.",
+    "paper": {
+      "title": "Multiscale Geographically Weighted Regression (MGWR)",
+      "authors": "A. Stewart Fotheringham et al.",
+      "year": 2017,
+      "url": "https://doi.org/10.1080/24694452.2017.1352480"
+    },
+    "topRepo": {
+      "fullName": "pysal/mgwr",
+      "stars": 441,
+      "url": "https://github.com/pysal/mgwr"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "ROCKET (random-kernel time-series classification)",
+    "coreQuestion": 10,
+    "plainEnglish": "Scans a signal with thousands of random pattern detectors and uses what they find to label it.",
+    "whyBusinessCares": "Classifies sensor, ECG or machine signals accurately in minutes instead of days of deep-learning training.",
+    "paper": {
+      "title": "ROCKET: Exceptionally fast and accurate time series classification using random convolutional kernels",
+      "authors": "Angus Dempster et al.",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1910.13051"
+    },
+    "topRepo": {
+      "fullName": "sktime/sktime",
+      "stars": 10129,
+      "url": "https://github.com/sktime/sktime"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Zero-shot text classification (NLI)",
+    "coreQuestion": 11,
+    "plainEnglish": "Sorts text into categories you name on the spot, with no labelled examples.",
+    "whyBusinessCares": "Lets you tag support tickets or reviews by new themes the same day, without a labelling project.",
+    "paper": {
+      "title": "Benchmarking Zero-shot Text Classification: Datasets, Evaluation and Entailment Approach",
+      "authors": "Wenpeng Yin et al.",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1909.00161"
+    },
+    "topRepo": {
+      "fullName": "huggingface/transformers",
+      "stars": 169857,
+      "url": "https://github.com/huggingface/transformers"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "SetFit (few-shot text classification)",
+    "coreQuestion": 11,
+    "plainEnglish": "Trains an accurate text classifier from about 8 to 16 labelled examples per category.",
+    "whyBusinessCares": "Gets custom tagging for your own categories with an afternoon of labelling and a small, cheap model.",
+    "paper": {
+      "title": "Efficient Few-Shot Learning Without Prompts",
+      "authors": "Lewis Tunstall et al.",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2209.11055"
+    },
+    "topRepo": {
+      "fullName": "huggingface/setfit",
+      "stars": 2884,
+      "url": "https://github.com/huggingface/setfit"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "LLM-assisted text annotation",
+    "coreQuestion": 11,
+    "plainEnglish": "Uses a large language model to label text, such as stance, topic or sentiment, then checks a sample by hand.",
+    "whyBusinessCares": "Codes thousands of open-ended answers or reviews for a fraction of the cost and time of human coders.",
+    "paper": {
+      "title": "ChatGPT Outperforms Crowd-Workers for Text-Annotation Tasks",
+      "authors": "Fabrizio Gilardi et al.",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2303.15056"
+    },
+    "topRepo": null,
+    "confidence": "medium"
+  },
+  {
+    "name": "Bayesian optimisation (BoTorch)",
+    "coreQuestion": 12,
+    "plainEnglish": "Picks the next setting to try by learning from past trials, so you find a good recipe in few, costly tries.",
+    "whyBusinessCares": "Tunes prices, ad bids, process settings or models when each test is slow or expensive.",
+    "paper": {
+      "title": "BoTorch: A Framework for Efficient Monte-Carlo Bayesian Optimization",
+      "authors": "Maximilian Balandat et al.",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1910.06403"
+    },
+    "topRepo": {
+      "fullName": "meta-pytorch/botorch",
+      "stars": 3675,
+      "url": "https://github.com/meta-pytorch/botorch"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Off-policy evaluation",
+    "coreQuestion": 12,
+    "plainEnglish": "Estimates how a new recommendation or targeting rule would have performed, using logs from the old rule.",
+    "whyBusinessCares": "Screens new policies offline so only the promising ones reach a live test, which saves traffic and revenue.",
+    "paper": {
+      "title": "Open Bandit Dataset and Pipeline: Towards Realistic and Reproducible Off-Policy Evaluation",
+      "authors": "Yuta Saito et al.",
+      "year": 2020,
+      "url": "https://arxiv.org/abs/2008.07146"
+    },
+    "topRepo": {
+      "fullName": "st-tech/zr-obp",
+      "stars": 724,
+      "url": "https://github.com/st-tech/zr-obp"
+    },
+    "confidence": "high"
+  },
+  {
+    "name": "Policy learning from observational data",
+    "coreQuestion": 12,
+    "plainEnglish": "Learns a simple rule for who should get an offer or treatment so the total benefit is highest.",
+    "whyBusinessCares": "Turns 'who responds best' estimates into an easy targeting rule with a known worst-case gap from the best rule.",
+    "paper": {
+      "title": "Policy Learning with Observational Data",
+      "authors": "Susan Athey et al.",
+      "year": 2017,
+      "url": "https://arxiv.org/abs/1702.02896"
+    },
+    "topRepo": {
+      "fullName": "grf-labs/policytree",
+      "stars": 90,
+      "url": "https://github.com/grf-labs/policytree"
+    },
+    "confidence": "high"
+  }
+]

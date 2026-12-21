@@ -1,0 +1,22 @@
+[
+  { "id": "checkout-button", "text": "I changed my app's checkout button and want to know if sales actually went up without an A/B test", "expect": { "stopAt": "q06-comparison-group", "methods": ["difference-in-differences", "interrupted-time-series"] } },
+  { "id": "two-ads", "text": "I ran two different ads and want to know which one is better at getting people to sign up", "expect": "bayesian-ab-test" },
+  { "id": "price-and-demand", "text": "Do higher prices go with lower demand? It is not a straight line, but it keeps going one way", "expect": "spearman" },
+  { "id": "big-orders-skew", "text": "A few huge orders pull my average up, so what is the typical order size", "expect": "median" },
+  { "id": "best-customers", "text": "Which customers bought recently, buy often and spend the most", "expect": "rfm" },
+  { "id": "yes-no-counts", "text": "Is the gap between two sets of yes and no answers just chance, from a table of counts", "expect": "chi-square" },
+  { "id": "many-metrics", "text": "I checked twenty metrics and a few look significant, how do I avoid false alarms", "expect": "benjamini-hochberg" },
+  { "id": "bought-together", "text": "Which products are often bought together in the same basket", "expect": "association-rules" },
+  { "id": "house-price", "text": "Predict the price of a house from its size and number of rooms", "expect": "ols-regression" },
+  { "id": "customer-leaves", "text": "Will this customer leave, yes or no, based on their usage", "expect": "logistic-regression" },
+  { "id": "time-to-cancel", "text": "How long do customers stay before they cancel their subscription", "expect": "kaplan-meier-estimator" },
+  { "id": "reminder-email", "text": "A random reminder email nudged some people to join but did not decide it, and hidden factors muddy the effect", "expect": "instrumental-variables" },
+  { "id": "smooth-traffic", "text": "Smooth out my noisy daily visits to see the trend", "expect": "moving-average" },
+  { "id": "traffic-shift", "text": "Tell me when the pattern of my website traffic suddenly changed", "expect": "changepoint-detection" },
+  { "id": "customer-groups", "text": "Group my customers into segments when I do not know what the groups look like", "expect": "k-means" },
+  { "id": "signup-dropoff", "text": "Where do people drop off between the steps of my signup funnel", "expect": "funnel-decomposition" },
+  { "id": "shortest-route", "text": "Find the shortest route between two warehouses", "expect": "dijkstra" },
+  { "id": "review-words", "text": "Which words matter most in my customer reviews", "expect": "tf-idf" },
+  { "id": "cashiers", "text": "How many cashiers do I need so waiting in the queue stays short", "expect": "queueing-erlang" },
+  { "id": "headlines", "text": "Which of five headlines should I show, learning as visitors arrive", "expect": "multi-armed-bandits" }
+]
