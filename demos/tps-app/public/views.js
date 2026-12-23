@@ -16,12 +16,12 @@ export const MENU = [
 ];
 export const SCREENS = [
   { n: 1, menu: 'Dự báo P&L', icon: '🎯', ico: '📈', color: '#d97706', step: 'Đặt mục tiêu 2027', sub: 'Doanh thu & lợi nhuận đích', group: 'plan', check: ['Mục tiêu doanh thu & lợi nhuận', 'Đặt đích cho cả năm 2027'], tabs: ['Đặt đích', 'Phân bổ 12 tháng', 'Theo dõi thực đạt', 'Bảng P&L 12 tháng', 'Các bản kế hoạch'] },
-  { n: 2, menu: 'Dòng tiền', icon: '💧', ico: '💵', color: '#0284c7', step: 'Dự báo dòng tiền 2027', sub: 'các sếp cần làm ngay cho 2027', group: 'cash', check: ['Dự báo dòng tiền', 'Biết trước lúc thiếu / thừa tiền'], tabs: ['💧 Dự báo 12 tháng', '📅 Theo quý', '📈 Thực đạt', '🌊 Báo cáo quản trị', '⚖️ So sánh KH – TĐ'] },
+  { n: 2, menu: 'Dòng tiền', icon: '💧', ico: '💵', color: '#0284c7', step: 'Dự báo dòng tiền 2027', sub: 'các sếp cần làm ngay cho 2027', group: 'cash', check: ['Dự báo dòng tiền', 'Biết trước lúc thiếu / thừa tiền'], tabs: ['💧 Dự báo 12 tháng', '📅 Theo quý', '📈 Thực đạt', '💵 Dự báo dòng tiền', '🌊 Báo cáo quản trị', '⚖️ So sánh KH ↔ TĐ'] },
   { n: 3, menu: 'Định mức', icon: '⚖️', ico: '🎯', color: '#0d9488', step: 'Hòa vốn & định mức 2027', sub: 'việc các sếp cần làm ngay cho 2027', group: 'control', check: ['Hòa vốn & định mức', 'Bán bao nhiêu thì bắt đầu lãi'], tabs: ['⚖️ Hòa vốn & trần chi', '📊 Kiểm soát định mức'] },
   { n: 4, menu: 'Chiến lược & KPI nhân sự', icon: '📋', ico: '🗺️', about: 'Ba tầng nối liền: <b>Bản đồ chiến lược</b> (khía cạnh BSC → mục tiêu → mũi tên nhân-quả) → mỗi mục tiêu gắn <b>KPI từ Thư viện</b> → KPI <b>giao xuống từng nhân viên theo tháng</b>. Nhập Thực đạt hàng tháng là % đạt tự cuộn ngược lên bản đồ; KPI tài chính chỉ LINK từ tab 📌 KPI Tài chính, không nhập lại.', color: '#6d28d9', step: 'Giao KPI 2027', sub: 'giao mục tiêu cho từng phòng ban', group: 'plan', check: ['Giao KPI phòng ban', 'Chốt chỉ tiêu từng bộ phận'], tabs: ['🌳 Cây phân rã mục tiêu', '📋 Phiếu giao KPI', '📈 Theo dõi đạt', '🗺️ Bản đồ chiến lược', '📚 Thư viện KPI', '👥 Nhân sự & Phòng ban', '🧑‍💼 Giao KPI', '📈 Theo dõi'] },
   { n: 5, menu: 'Giả định & Kịch bản', icon: '🔮', ico: '🎚️', color: '#0d9488', step: 'Dựng kịch bản 2027', sub: 'chủ động ứng phó mọi tình huống', group: 'plan', check: ['Dựng kịch bản', 'Thử phương án tốt / xấu trước'], tabs: ['🔮 Kịch bản', '📈 Dự báo', '⚖️ So sánh', '🎚️ Thiết lập giả định', '🎬 Kịch bản tài chính'] },
   { n: 6, menu: 'Kế hoạch vận hành', icon: '📅', ico: '📐', color: '#0d9488', step: 'Kế hoạch vận hành 2027', sub: 'mỗi phòng một kế hoạch 12 tháng', group: 'plan', check: ['Kế hoạch vận hành', 'Lịch triển khai từng tháng'], tabs: ['🏢 Theo phòng ban', '📅 Lịch 12 tháng', '🎯 Mục tiêu năm', '📐 Kế hoạch phòng ban', '📒 Thư viện chỉ số', '📊 Dashboard vận hành'] },
-  { n: 7, menu: 'Tình hình tài chính', icon: '🏦', ico: '🧾', color: '#0d9488', step: 'Dự báo tài chính 2027', sub: 'nhìn trước độ vững tài chính năm mới', group: 'cash', check: ['Dự báo tài chính tổng thể', 'Lãi lỗ · dòng tiền · cân đối'], tabs: ['🏦 Cân đối', '📊 Tài sản · Nguồn vốn', '📈 So sánh năm', '📐 Chỉ số & cảnh báo', '📅 Cân đối 12 tháng'] },
+  { n: 7, menu: 'Tình hình tài chính', icon: '🏦', ico: '🧾', color: '#0d9488', step: 'Dự báo tài chính 2027', sub: 'nhìn trước độ vững tài chính năm mới', group: 'cash', check: ['Dự báo tài chính tổng thể', 'Lãi lỗ · dòng tiền · cân đối'], tabs: ['🏦 Cân đối', '📊 Tài sản · Nguồn vốn', '📈 So sánh năm', '📐 Chỉ số & cảnh báo', '📅 Dự báo tổng thể'] },
 ];
 
 const HEADS = {
@@ -143,18 +143,18 @@ const V = {
   },
 };
 
-const tabBar = (href, s, tab) => (!s.tabs?.length || s.noTabs ? '' : `<nav class="tabs" aria-label="Các phần của ${s.menu}" style="--c:${s.color}">${s.tabs.map((t, i) => `<a href="#/${href}/${i}" data-k="tab${i}" ${i === tab ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`);
+const tabBar = (href, s, tab, st) => (!s.tabs?.length || s.noTabs ? '' : `<nav class="tabs" aria-label="Các phần của ${s.menu}" style="--c:${s.color}">${s.tabs.map((t, i) => `<a href="#/${href}/${i}" data-k="tab${i}" ${i === tab ? 'aria-current="page"' : ''}>${t}${EXTRA[`${href}/${i}`]?.count ? ` <small class="n">${EXTRA[`${href}/${i}`].count(st)}</small>` : ''}</a>`).join('')}</nav>`);
 
 const group = (n) => MENU.find((g) => g[1].includes(n))[0].replace(/^\S+ /, '');
 /** n is 1..7 for the seven tasks, or a module key such as 'dash'. */
 export function screen(n, m, state, tab, w) {
   const st = { ...state, a: actuals(state.real) };
   const extra = typeof n === 'number' ? EXTRA[`${n}/${tab}`] : MODULES[n], s = typeof n === 'number' ? SCREENS[n - 1] : MODULES[n];
-  if (extra) return `<header class="head"><div class="head-text"><p class="eyebrow" style="color:#4f46e5">${group(n)}</p><h1>${extra.h1 ?? `${s.ico ?? s.icon} ${s.title ?? s.menu}`}</h1><p>${extra.about ?? s.about ?? extra.sub}</p></div></header>${tabBar(n, s, tab)}<div class="body mod">${st.x.set.off[n] ? turnedOff(n, st.locked) : extra.view(m, st, tab, w)}</div>`;
+  if (extra) return `<header class="head"><div class="head-text"><p class="eyebrow" style="color:#4f46e5">${extra.eyebrow ?? group(n)}</p><h1>${extra.h1 ?? `${s.ico ?? s.icon} ${s.title ?? s.menu}`}</h1><p>${extra.about ?? s.about ?? extra.sub}</p></div></header>${extra.noTabs ? '' : tabBar(n, s, tab, st)}<div class="body mod">${st.x.set.off[n] ? turnedOff(n, st.locked) : extra.view(m, st, tab, w)}</div>`;
   const [eyebrow, h, sub, color] = HEADS[n];
   const dots = SCREENS.map((d) => `<a href="#/${d.n}" data-k="dot${d.n}" aria-label="Việc ${d.n}: ${d.step}" ${d.n === n ? 'aria-current="page"' : ''}></a>`).join('');
   return `<header class="head" style="--c:${s.color}"><div class="head-text"><p class="eyebrow" style="color:${color}">${eyebrow}</p><h1>${h}</h1><p>${sub}</p></div>
-    <div class="step"><i>${n}</i><div><b>${s.step}</b><small>Việc ${n} / 7 · ${s.sub}</small><nav class="dots" aria-label="7 việc">${dots}</nav></div></div></header>${tabBar(n, s, tab)}<div class="body video">${V[n](m, st, tab, w)}</div>`;
+    <div class="step"><i>${n}</i><div><b>${s.step}</b><small>Việc ${n} / 7 · ${s.sub}</small><nav class="dots" aria-label="7 việc">${dots}</nav></div></div></header>${tabBar(n, s, tab, st)}<div class="body video">${V[n](m, st, tab, w)}</div>`;
 }
 
 export const overview = () => `<div class="intro"><p class="stamp">⏳ CUỐI NĂM RỒI</p><h1><span><em>7</em> VIỆC</span><mark>CẦN LÀM NGAY</mark></h1><p>để khởi đầu năm mới vững vàng</p><div class="year"><b>CHUẨN BỊ CHO NĂM</b><strong>2027</strong></div>

@@ -9,16 +9,19 @@ export const on = (list, idx) => sum(idx.map((i) => list[i] ?? 0));
 export const range = (idx) => (!idx.length ? 'chưa có tháng nào' : idx.length > 1 && idx.at(-1) - idx[0] === idx.length - 1 ? `T${idx[0] + 1}–T${idx.at(-1) + 1}` : idx.map((i) => MONTHS[i]).join(' · '));
 /** Full đồng, from tỷ. */
 export const dong = (x) => `${fmt(Math.round(x * 1e6) * 1e3, 0)} đ`;
+/** One unit for the overview, dashboards, KPIs, break-even and reports (ui.du). Typing is always in full đồng. */
+export const cash = (st, x, tail = true) => (st.ui.du === 'ty' ? `${fmt(x, Math.abs(x) >= 100 ? 1 : 2)}${tail ? ' tỷ' : ''}` : st.ui.du === 'trieu' ? `${fmt(x * 1000, 1)}${tail ? ' tr' : ''}` : tail ? dong(x) : dong(x).slice(0, -2));
+export const unitBar = (st) => `<div class="unit-bar"><span>Đơn vị hiển thị:</span>${seg('du', [['dong', 'Đồng'], ['trieu', 'Triệu'], ['ty', 'Tỷ']], st.ui.du)}<small>${st.ui.du === 'dong' ? 'Đang xem theo <b>đồng</b> — số đầy đủ ở mọi khối, chỉ trục biểu đồ rút gọn (tr/tỷ) cho vừa chỗ' : `Đang xem theo ${st.ui.du === 'ty' ? 'tỷ' : 'triệu'} đồng, số đã làm tròn`} · màn NHẬP số luôn là đồng đầy đủ</small></div>`;
 /** Actual against plan, 1 = on target; null when it cannot be compared. For costs, less is better. */
 export const reach = (act, plan, up = true) => (act === null || plan === null ? null : plan > 0 && act > 0 ? (up ? act / plan : plan / act) : null);
 /** Percent pill: green from 100%, amber from 85%, red below. */
 export const rate = (r) => (r === null ? '<span class="pill">—</span>' : r > 9.99 ? '<span class="pill ok">&gt;999%</span>' : `<span class="pill ${r >= 1 ? 'ok' : r >= 0.85 ? 'warn' : 'bad'}">${pct(r >= 0.995 && r < 1 ? Math.floor(r * 1000) / 1000 : r, r >= 0.995 && r < 1 ? 1 : 0)}</span>`);
 
 // ---------- Approved budget: each approved plan counts from its own month until a later one takes over ----------
-export const planOf = (st, id) => (id === 'goc' ? { id: 'goc', name: 'Kế hoạch gốc 2027', ...start() } : st.plans.find((p) => p.id === id));
+export const planOf = (st, id) => (id === 'goc' ? { id: 'goc', name: 'Kế hoạch mẫu 2027', ...start(), ...(st.x?.pl?.goc && { feed: { prj: st.x.pl.goc } }) } : st.plans.find((p) => p.id === id));
 /** Approve a plan from a month (null = withdraw it). One plan per start month; returns null when January would be left without a budget. */
 export function approve(list, id, from, at = '') {
-  const next = [...list.filter((a) => a.id !== id && a.from !== from), ...(from === null ? [] : [{ id, from, at }])].sort((a, b) => a.from - b.from);
+  const next = [...list.filter((a) => a.id !== id), ...(from === null ? [] : [{ id, from, at }])].sort((a, b) => a.from - b.from);
   return next[0]?.from === 0 ? next : null;
 }
 /** [{ plan, from, to }] in month order, months counted from 0. */
@@ -66,7 +69,7 @@ export function compare(w, st, { key, list, plan, act, has, show, axis = show, r
   const cell = (k, p, full = p) => { if (!p.length) { const g = plan(k, full); return g === null ? '—' : `<small>KH ${show(k, g)}</small>`; } const a = act(k, p), g = plan(k, p); return `<b>${a === null ? '—' : show(k, a)}</b> ${rate(reach(a, g, info[k][2] ?? true))}<small>KH ${g === null ? '—' : show(k, g)}</small>`; };
   const half = w > 760 ? w / 2 - 24 : w - 24;
   return `<section class="card cmp-box"><div class="cmp-head"><h3>⇄ So sánh liên kỳ</h3><div><span>CHỈ SỐ</span>${drop(`ui.${key}`, list.map((x) => [x[0], x[1]]), id, 'Chỉ số so sánh')}<span>ĐỘ MỊN</span>${seg('gran', [['m', 'Tháng'], ['q', 'Quý']], byQ ? 'q' : 'm')}</div></div>
-    <div class="edges">${edge(`${name} · kế hoạch`, plan(id, ALL) === null ? '—' : show(id, plan(id, ALL)), 'Năm 2027', '#16294d')}${edge(`${name} · thực đạt`, every.length && act(id, every) !== null ? show(id, act(id, every)) : '—', `${done.length}/${periods.length} ${word} có thực đạt`, '#64748b')}${edge('Tỷ lệ đạt chung', whole === null ? '—' : pct(whole, whole >= 0.995 && whole < 1 ? 1 : 0), up ? 'Thực đạt / Kế hoạch, cùng tháng' : 'Kế hoạch / Thực đạt, càng thấp càng tốt', whole !== null && whole >= 1 ? '#0f9f75' : '#d9962f')}${edge(`Số ${word} đạt mục tiêu`, `${done.filter((r) => r >= 1).length}/${periods.length}`, up ? 'TĐ ≥ KH' : 'TĐ ≤ KH', '#d9962f')}</div>
-    <div class="cmp-chart"><h4>${name} theo ${word}: Kế hoạch và Thực đạt</h4>${legend([['#98cfca', 'Kế hoạch'], ['#132a4e', 'Thực đạt'], ['#15846b', 'Tỷ lệ đạt % (nhãn trên nhóm)']])}${combo(half, { labels: names, h: 262, label: `${name} theo ${word}`, axis: (v) => axis(id, v), tag: R.map((r) => (r === null || (!byQ && half < 560) ? '' : [pct(r, 0), r >= 1 ? '#0f9f75' : r >= 0.85 ? '#c98a1d' : '#dc2626'])), bars: [['Kế hoạch', '#98cfca', P], ['Thực đạt', '#132a4e', A]] })}</div>
+    <div class="edges">${edge(`${name} · kế hoạch`, plan(id, ALL) === null ? '—' : show(id, plan(id, ALL)), 'Năm 2027', '#16294d')}${edge(`${name} · thực đạt`, every.length && act(id, every) !== null ? show(id, act(id, every)) : '—', `${done.length}/${periods.length} ${word} có thực đạt`, '#64748b')}${edge('Tỷ lệ đạt chung', whole === null ? '—' : pct(whole, whole >= 0.995 && whole < 1 ? 1 : 0), up ? 'Thực đạt / Kế hoạch, cùng tháng' : 'Kế hoạch / Thực đạt, càng thấp càng tốt', whole !== null && whole >= 1 ? '#0f9f75' : '#d9962f')}${edge(`Số ${word} đạt mục tiêu`, `${done.filter((r) => r >= 1).length}/${periods.length}`, up ? 'TT ≥ KH' : 'TT ≤ KH', done.length && done.every((r) => r >= 1) ? '#0f9f75' : '#d9962f')}</div>
+    <div class="cmp-chart"><h4>${name} theo ${word} — Kế hoạch vs Thực đạt</h4>${legend([['#98cfca', 'Kế hoạch'], ['#132a4e', 'Thực đạt'], ['#15846b', 'Tỷ lệ đạt% (nhãn trên nhóm)']])}${combo(half, { labels: names, h: 262, label: `${name} theo ${word}`, axis: (v) => axis(id, v), tag: R.map((r) => (r === null || (!byQ && half < 560) ? '' : [pct(r, 0), r >= 1 ? '#0f9f75' : r >= 0.85 ? '#c98a1d' : '#dc2626'])), bars: [['Kế hoạch', '#98cfca', P], ['Thực đạt', '#132a4e', A]] })}</div>
     <h4>⇄ Ma trận Thực đạt / Kế hoạch theo ${word} (Năm 2027)</h4>${grid(['Chỉ số', ...names, 'Cả kỳ'], rows.map((k) => ({ cls: k === id ? 'now' : '', cells: [info[k][1], ...seen.map((p, i) => cell(k, p, periods[i])), cell(k, every, ALL)] })), 'cmp-table')}<p class="fine">${note || 'Kỳ chưa đủ số thì chỉ so trên các tháng đã có thực đạt.'}</p></section>`;
 }

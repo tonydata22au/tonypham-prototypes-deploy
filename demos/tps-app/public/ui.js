@@ -37,7 +37,8 @@ export const search = (key, now, hint) => `<input type="search" data-k="ui.${key
 /** options: [value, text]; key is a full data-k address. */
 export const drop = (key, options, now, label, off = false, cls = '') => `<select class="${cls}" data-k="${key}" aria-label="${safe(label)}" ${off ? 'disabled' : ''}>${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(now) ? 'selected' : ''}>${safe(t)}</option>`).join('')}</select>`;
 export const check = (key, on, label, off = false) => `<input type="checkbox" data-k="${key}" ${on ? 'checked' : ''} aria-label="${esc(label)}" ${off ? 'disabled' : ''}>`;
-export const upload = (name, text, off = false) => `<label class="btn file ${off ? 'off' : ''}">${text}<input type="file" accept=".xlsx,.csv" data-k="in.${name}" ${off ? 'disabled' : ''}></label>`;
+/** Opens the import window of app.js: choose or drop a file, get the sample, or try the sample. */
+export const upload = (name, text, off = false) => btn(`dlg.xin.${name}`, text, 'in', off);
 /** One page of rows; the page number is ui[key + 'p']. */
 export function paged(rows, ui, key) {
   const per = Number(ui.per) || 50, pages = Math.max(1, Math.ceil(rows.length / per)), p = Math.min(Number(ui[`${key}p`]) || 0, pages - 1), go = (to, t, name, off) => `<button type="button" class="btn" data-k="ui.${key}p.${to}" aria-label="${name}" ${off ? 'disabled' : ''}>${t}</button>`;

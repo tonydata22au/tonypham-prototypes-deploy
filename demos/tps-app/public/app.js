@@ -1,13 +1,16 @@
-import { compute, start, FEEDS, feedRev, revForProfit, parseNum, parseMoney, actuals, sampleActuals, emptyActuals, editCell, LINES, LIMITS } from './model.js';
+import { setLines, readCats, setTax, compute, start, FEEDS, FEED_LINES, feedRev, revForProfit, parseNum, parseMoney, actuals, sampleActuals, sampleCash, emptyActuals, editCell, LINES, LIMITS, everyLine } from './model.js';
 import { fmt } from './charts.js';
 import { SCREENS, MENU, screen, overview, checklist } from './views.js';
 import { sampleKpis, readKpis } from './kpi.js';
 import { LABEL_COLOR, approve, budget, isBudget } from './common.js';
-import { seg } from './ui.js';
-import { MODULES, EXTRA, ACTIONS, DIALOGS, OPEN, IMPORTS, EXPORTS, firstUi, readExtra, rangeOf, mayBeEmpty } from './modules.js';
+import { seg, esc, btn } from './ui.js';
+import { typedCell, samplePlans } from './pnl.js';
+import { MODULES, EXTRA, BADGE, ACTIONS, DIALOGS, OPEN, IMPORTS, EXPORTS, firstUi, readExtra, rangeOf, mayBeEmpty } from './modules.js';
 import { unread } from './insight.js';
+import { fitActual } from './position.js';
 import { current, paper, tablesOf, upTo, clean, goodLogo } from './reports.js';
 import { xlsx, csv, html, readSheet } from './export.js';
+import { pdf, shots } from './pdf.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'tps-app-2027', BASE = compute(start());
@@ -15,28 +18,24 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const MON = Array.from({ length: 12 }, (_, i) => i);
 const inside = (x, [lo, hi]) => typeof x === 'number' && x >= lo && x <= hi;
 /** Sample cash balances: the starting forecast plus the profit difference so far. */
-function sampleCash() {
-  const a = actuals(sampleActuals()); let gap = 0;
-  return MON.map((i) => (a.has[i] ? Number((BASE.cash[i] + (gap += a.t.net[i] - BASE.t.net[i])).toFixed(1)) : null));
-}
-const fresh = () => ({ ...start(), act: { cash: sampleCash(), kpi: Array(6).fill(null) }, real: sampleActuals(), closed: 8, plans: [], approved: [{ id: 'goc', from: 0, at: '' }], trail: [], kpis: sampleKpis(), goal: { dso: 45, dpo: 40, over: 20, recv: 0.8, dio: 60, turn: 6, inv: 1 }, done: Array(7).fill(true), locked: false, x: readExtra() }); // x: the planning modules' own numbers
+const fresh = () => (setLines(), { ...start(), act: { cash: sampleCash(), kpi: Array(6).fill(null) }, real: sampleActuals(), closed: 8, plans: samplePlans(), approved: [{ id: 'goc', from: 0, at: '' }, { id: 'p2', from: 0, at: '' }], trail: [], kpis: sampleKpis(), goal: { dso: 45, dpo: 40, over: 20, recv: 35, dio: 60, turn: 6, inv: 30 }, done: Array(7).fill(true), locked: false, x: readExtra() }); // x: the planning modules' own numbers
 const ui = firstUi(); // view choices, not saved
 try { ui.rep = sessionStorage.getItem(KEY) ?? ui.rep; } catch { /* storage blocked */ } // the report being edited survives a refresh
 
 // Everything read from storage is checked, because a damaged value would break every screen.
 const year = (a, ok = Number.isFinite) => Array.isArray(a) && a.length === 12 && a.every(ok);
-const lineIds = (rev) => LINES.filter((l) => rev === undefined || (l.group === 'rev') === rev).map((l) => l.id);
+const pick = (list) => (rev) => list().filter((l) => rev === undefined || (l.group === 'rev') === rev).map((l) => l.id), lineIds = pick(() => LINES), allIds = pick(everyLine);
 function readPlan(o) {
   if (!inside(o?.rev, LIMITS.rev) || !Array.isArray(o.caps) || o.caps.length !== 6 || !o.caps.every((c) => inside(c, LIMITS.cap))) return null;
-  const rw = o.rw && lineIds(true).every((id) => year(o.rw[id], (v) => Number.isFinite(v) && v >= 0)) ? o.rw : null;
+  const good = (id) => year(o.rw[id], (v) => Number.isFinite(v) && v >= 0), revs = allIds(true), rw = o.rw && revs.some((id) => good(id)) && revs.every((id) => good(id) || o.rw[id] === undefined) ? Object.fromEntries(revs.map((id) => [id, o.rw[id] ?? Array(12).fill(0)])) : null; // a line merged when the plan was saved may be missing
   const feed = Object.fromEntries(Object.entries(FEEDS).filter(([k, parts]) => parts.every((p) => year(o.feed?.[k]?.[p]))).map(([k, parts]) => [k, Object.fromEntries(parts.map((p) => [p, o.feed[k][p]]))]));
-  return { rev: o.rev, caps: o.caps, rw, feed, cx: Object.fromEntries(lineIds(false).filter((id) => year(o.cx?.[id])).map((id) => [id, o.cx[id]])) };
+  return { rev: o.rev, caps: o.caps, rw, feed, cx: Object.fromEntries(allIds(false).filter((id) => year(o.cx?.[id])).map((id) => [id, o.cx[id]])) };
 }
 function load(text) { // text: a backup file; without it, this browser's own save
   const s = fresh();
   try {
     const o = JSON.parse(text ?? localStorage.getItem(KEY)) || {};
-    Object.assign(s, readPlan(o));
+    setLines(readCats(o.x?.pl?.cat)); Object.assign(s, readPlan(o));
     if (Array.isArray(o.done) && o.done.length === 7) s.done = o.done.map(Boolean);
     s.locked = o.locked === true;
     s.x = readExtra(o.x);
@@ -48,11 +47,12 @@ function load(text) { // text: a backup file; without it, this browser's own sav
       for (const id of lineIds(true)) s.real[id] = MON.map((i) => (num(o.act.rev, i) === null ? null : (m.rows[id][i] / m.t.rev[i]) * o.act.rev[i]));
     }
     if (o.real) {
-      s.real = Object.fromEntries(LINES.map((l) => [l.id, MON.map((i) => (Number.isFinite(o.real[l.id]?.[i]) ? o.real[l.id][i] : null))]));
+      s.real = Object.fromEntries([...LINES, ...FEED_LINES.filter((l) => o.real[l.id])].map((l) => [l.id, MON.map((i) => (Number.isFinite(o.real[l.id]?.[i]) ? o.real[l.id][i] : null))]));
       s.act.cash = MON.map((i) => (Number.isFinite(o.act?.cash?.[i]) ? o.act.cash[i] : null));
       const { has } = actuals(s.real);
       s.closed = MON.findIndex((i) => i >= o.closed || !has[i]); if (s.closed < 0) s.closed = 12;
     }
+    if (o.real && !o.x?.bs?.real) s.x.bs.real = fitActual({ ...s, a: actuals(s.real) }); // a save from before the actual balance sheet: sample lines that balance with its own results
     if (Array.isArray(o.plans)) s.plans = o.plans.map((p) => ({ ...readPlan(p), id: String(p?.id), name: String(p?.name).slice(0, 60), at: String(p?.at).slice(0, 30), type: ['sua', 'du', 'uoc'].includes(p?.type) ? p.type : 'sua', note: String(p?.note ?? '').slice(0, 160), due: MON.includes(p?.due) ? p.due : null, src: String(p?.src ?? 'Dự báo P&L').slice(0, 30) })).filter((p) => p.rev && /^p\d+$/.test(p.id));
     const real = (id) => id === 'goc' || s.plans.some((p) => p.id === id), short = (v, n) => String(v ?? '').slice(0, n);
     if (typeof o.approved === 'string' && real(o.approved)) s.approved = [{ id: o.approved, from: 0, at: '' }]; // a save from before approvals had a start month
@@ -60,15 +60,18 @@ function load(text) { // text: a backup file; without it, this browser's own sav
     if (s.approved[0]?.from !== 0) s.approved = fresh().approved;
     if (Array.isArray(o.trail)) s.trail = o.trail.filter((t) => t && typeof t.text === 'string').slice(-60).map((t) => ({ at: short(t.at, 30), text: short(t.text, 200) }));
     if (o.kpis) s.kpis = readKpis(o.kpis);
+    if (o.x?.wc?.v !== 2 && o.goal?.recv === 0.8 && o.goal?.inv === 1) o.goal = { ...o.goal, recv: s.goal.recv, inv: s.goal.inv }; // untouched goals from the time the sample debts were tiny
     for (const k of Object.keys(s.goal)) if (o.goal?.[k] === null || (Number.isFinite(o.goal?.[k]) && o.goal[k] >= 0)) s.goal[k] = o.goal[k];
+    for (const id of lineIds()) s.real[id] ??= Array(12).fill(null);
   } catch (e) { if (!(e instanceof SyntaxError || e instanceof DOMException)) console.error(e); /* storage blocked or damaged: start from the original plan */ }
   return s;
 }
 const planOf = ({ rev, caps, rw, cx, feed }) => ({ rev, caps: [...caps], rw, cx, feed });
 let state = load();
+setTax(state.x.pl.tax / 100);
 let shown = planOf(state); // what is on screen; glides toward state
 let frame = 0, saved = true;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; } catch { saved = false; } };
+const save = () => { setTax(state.x.pl.tax / 100); try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; } catch { saved = false; } };
 
 /** Update el to match html while keeping its elements, so clicks, focus and half-typed numbers survive each animation frame. */
 function patch(el, html) { const next = el.cloneNode(false); next.innerHTML = html; morph(el, next); }
@@ -106,10 +109,10 @@ function drawFrame(n, tab, m) {
   const page = MODULES[n] ?? EXTRA[`${n}/${tab}`];
   patch($('topbar'), `<button type="button" id="menu" data-k="menu" aria-label="Mở menu" aria-controls="side" aria-expanded="${document.body.classList.contains('menu-open')}">☰</button><a class="logo" href="#/" data-k="logo"><i>📊</i><b>TPS</b> App</a><span class="tag">· Hoạch định tài chính & kinh doanh</span>
     <span class="field">Năm: <b>2027</b></span>${page?.labels ? `<label class="field">Nhãn: <select data-k="ui.label"><option value="all" ${ui.label === 'all' ? 'selected' : ''}>Tất cả Nhãn</option>${Object.keys(LABEL_COLOR).map((l) => `<option ${ui.label === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : VIEWING[n] && !page ? `<span class="field">${VIEWING[n]}</span>` : ''}${page?.views ? seg('view', [['both', 'KH & TĐ'], ['plan', 'Kế hoạch'], ['diff', 'Chênh lệch']], ui.view) : ''}${isBudget(m, budget(state)) ? '<span class="field okay">📋 Kế hoạch đã duyệt</span>' : '<a class="field unapproved" href="#/1/4" data-k="toapprove">📋 Chưa phê duyệt kế hoạch</a>'}<span class="status ${state.locked ? '' : 'on'}">${state.locked ? '🔒 Đang khóa' : '● Đã kích hoạt'}</span><a class="gear" href="#/cai-dat" data-k="gear"><span aria-hidden="true">⚙️</span> Cài đặt</a><button type="button" data-k="lock" aria-pressed="${state.locked}">${state.locked ? '🔓 Mở khóa' : '🔒 Khóa'}</button>`);
-  const item = (href, k, icon, name, on, num = '') => `<a href="${href}" data-k="${k}" ${on ? 'aria-current="page"' : ''}><span>${icon}</span>${name}${num && `<i ${k === 'navcanh-bao' ? 'class="count" title="Cảnh báo chưa xem"' : ''}>${num}</i>`}</a>`;
+  const item = (href, k, icon, name, on, num = '') => `<a href="${href}" data-k="${k}" ${on ? 'aria-current="page"' : ''}><span>${icon}</span>${name}${num && `<i class="count" title="${k === 'navcanh-bao' ? 'Cảnh báo chưa xem' : 'Việc cần chú ý'}">${num}</i>`}</a>`;
   patch($('side'), item('#/', 'nav0', '🏁', '7 việc cần làm', n === 0) + item('#/checklist', 'nav8', '✅', 'Checklist 2027', n === 8)
     + MENU.map(([name, items]) => `<h2><span>${name.split(' ')[0]}</span>${name.slice(name.indexOf(' ') + 1)}</h2>${items.filter((k) => !state.x.set.off[k]).map((k) => {
-      const s = MODULES[k] ?? SCREENS[k - 1]; return item(`#/${k}`, `nav${k}`, s.ico ?? s.icon, s.menu, n === k, k === 'canh-bao' ? alertCount() : '');
+      const s = MODULES[k] ?? SCREENS[k - 1]; return item(k === 7 ? '#/7/4' : `#/${k}`, `nav${k}`, s.ico ?? s.icon, s.menu, n === k, k === 'canh-bao' ? alertCount() : BADGE[k]?.(state) || '');
     }).join('')}`).join(''));
 }
 
@@ -202,21 +205,27 @@ function commit(el) {
   if (kind === 'ui') { ui[a] = el.value; return draw(); }
   if (kind === 'f') { ui.dlg[a] = el.value; ui.dlg.err = ''; return draw(); }
   if (state.locked) return draw();
+  if (kind === 'cell') return act('do', a, { at: b, text: el.value }); // a typed cell that an action checks and stores
   if (kind === 't') { put(a, el.value.trim().slice(0, el.maxLength > 0 ? el.maxLength : 120)); return draw(); }
   if (kind === 'text') {
     const box = a === 'rep' ? current(state.x, ui.rep) : state.x[a], v = el.value.trim().slice(0, el.maxLength);
     box[b] = v || (b === 'name' || b === 'company' ? box[b] : ''); if (a === 'rep') box.ed = stamp(); save(); return draw();
   }
   if (kind === 'pname') { const p = state.plans.find((q) => q.id === a); p.name = el.value.trim().slice(0, 60) || p.name; save(); return draw(); }
-  if (kind === 'pnote') { state.plans.find((q) => q.id === a).note = el.value.trim().slice(0, 160); save(); return draw(); }
+  if (kind === 'pnote') { (a === 'goc' ? state.x.pl : state.plans.find((q) => q.id === a)).note = el.value.trim().slice(0, 160); save(); return draw(); }
   if (kind === 'sname') { const s = state.x.scn.find((q) => q.id === a); s.name = el.value.trim().slice(0, 60) || s.name; save(); return draw(); }
   if (kind === 'x' && el.value.trim() === '' && mayBeEmpty(a.split('-'))) { put(a, null); return draw(); }
+  if (kind === 'xd') { // a planning number typed in đồng and kept in triệu (b = 'tr') or tỷ
+    const path = a.split('-'), empty = el.value.trim() === '', v = empty ? 0 : parseMoney(el.value), n = v === null ? null : Number((v * (b === 'tr' ? 1000 : 1)).toFixed(9)), [lo, hi] = rangeOf(path);
+    if (empty && mayBeEmpty(path)) put(a, null); else if (n === null) say('Hãy nhập đủ số đồng, hoặc gõ tắt: 350 tr, 3,5 tỷ.'); else if (n < lo || n > hi) say('Số tiền này nằm ngoài mức cho phép.'); else put(a, n);
+    return draw();
+  }
   const shut = (kind === 'act' && a === 'rev' && Number(b) < state.closed) || (kind === 'real' && Number(b) < state.closed);
-  if (shut) { say('Tháng này đã đóng sổ. Mở lại ở tab Đóng sổ để sửa.'); return draw(); }
+  if (shut) { say('Tháng này đã đóng sổ. Mở lại ở thẻ Đóng sổ tháng để sửa.'); return draw(); }
   if ((kind === 'act' || kind === 'real') && el.value.trim() === '') { if (k.startsWith('act.rev')) setMonthRevenue(b, null); else (kind === 'act' ? state.act : state.real)[a][b] = null; save(); return draw(); }
   if (kind === 'pl' || kind === 'real') {
-    const v = parseMoney(el.value), row = kind === 'real' ? state.real[a] : compute(state).rows[a];
-    if (v === null) { say('Hãy nhập đủ số đồng, hoặc gõ tắt: 350 tr, 3,5 tỷ.'); return draw(); }
+    const v = typedCell(state, kind, a, Number(b), el.value), row = kind === 'real' ? state.real[a] : compute(state).rows[a];
+    if (v === null) { say('Hãy nhập đủ số đồng, hoặc gõ tắt: 350 tr, 3,5 tỷ. Dòng chi phí nhận cả % doanh thu, ví dụ 7%.'); return draw(); }
     if (v < 0 || v > 1000) { say('Hãy nhập số từ 0 đến 1.000 tỷ.'); return draw(); }
     if (row[b] !== null && Math.abs(row[b] - v) < 6e-10) return draw(); // same amount, only shown rounded
     if (kind === 'real') { state.real[a][b] = v; save(); return draw(); }
@@ -285,10 +294,25 @@ async function readLogo(el) {
   } catch { say('Không đọc được ảnh này. Hãy dùng ảnh PNG, JPG hoặc WebP.'); }
   el.value = ''; draw();
 }
+/** The preview of a module's own sample file, so the import can be tried without a file. Null when the sample has no usable row. */
+function trySample(name) {
+  for (const b of name === 'pnl' || name === 'real' ? ['try'] : ['blank', '']) try {
+    const t = EXPORTS[name](state.x, ui, b, context()), { head, rows } = t.tables[0], d = { kind: 'import', name, file: `${t.file}.xlsx`, ...IMPORTS[name].read([head, ...rows], state.x, context()) };
+    if (d.rows?.length || d.strange?.length) return d;
+  } catch (e) { if (!e.friendly) console.error(e); }
+  return null;
+}
+OPEN.xin = (x, name) => ({ name });
+DIALOGS.xin = ({ name }) => {
+  const t = EXPORTS[name] && EXPORTS[name](state.x, ui, 'blank', context()).tables[0], heads = (t?.head ?? []).map((h) => esc(h.t ?? h));
+  return { h: '⬇ Nhập Excel', body: `${t ? `<p class="in-to">➡️ <b>Sẽ nhập vào:</b> <b>${esc(t.name)}</b></p>` : ''}
+    <label class="dropzone" data-dropfile="${name}"><i>📥</i><b>Chọn tệp Excel, hoặc kéo tệp vào đây</b><small>Nhận .xlsx và .csv. Chưa ghi gì cho đến khi bạn xem trước và bấm áp dụng.</small><span class="btn main">Chọn tệp…</span><input type="file" accept=".xlsx,.csv" data-k="in.${name}" aria-label="Chọn tệp Excel"></label>
+    ${t ? `<div class="in-help"><p><b>Chưa có tệp?</b><small>Tải tệp mẫu, điền số rồi nhập lại. Cột trong mẫu: ${heads.slice(0, 6).join(', ')}${heads.length > 6 ? `… (${heads.length} cột)` : ''}.</small></p>${btn(`xls.${name}.blank`, '📄 Tải file mẫu', 'blue')}<p><b>Muốn xem trước cách hoạt động?</b><small>Mở cửa sổ xem trước với dữ liệu mẫu có sẵn.</small></p>${btn(`xtry.${name}`, '👁 Xem thử với dữ liệu mẫu')}</div>` : ''}`, foot: btn('dlg.close', 'Hủy') };
+};
 /** Read a filled-in Excel or CSV file and show what will change; nothing is saved until the person confirms. */
-async function readTable(name, el) {
+async function readTable(name, el) { // el: a file box, or files dropped on the window
   const file = el.files[0]; if (!file) return;
-  try { ui.dlg = { kind: 'import', name, file: file.name, ...IMPORTS[name].read(await readSheet(file), state.x, context()) }; } catch (e) { say(e.friendly ?? 'Không đọc được tệp này. Hãy dùng File mẫu (.xlsx hoặc .csv).'); }
+  try { ui.dlg = { kind: 'import', name, file: file.name, ...IMPORTS[name].read(await readSheet(file), state.x, context()) }; } catch (e) { const t = e.friendly ?? 'Không đọc được tệp này. Hãy dùng file mẫu (.xlsx hoặc .csv).'; if (ui.dlg) ui.dlg.err = t; else say(t); }
   el.value = ''; draw();
 }
 // Retyping the same number fires no change event, so the mark is also cleared on leaving the box.
@@ -308,6 +332,13 @@ document.addEventListener('click', (e) => {
   document.execCommand('styleWithCSS', false, true); document.execCommand(cut < 0 ? cmd : cmd.slice(0, cut), false, cut < 0 ? null : cmd.slice(cut + 1)); keepText(el);
 });
 document.addEventListener('paste', (e) => { if (!e.target.closest?.('[data-rich]')) return; e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+// A row copied from Excel fills the cells to the right of the one it is pasted in, and the lines below it.
+document.addEventListener('paste', (e) => {
+  const k = e.target.dataset?.k ?? '', text = e.clipboardData?.getData('text/plain') ?? '';
+  if (!/^(pl|real|cell\.cfset)\./.test(k) || !/[\t\n]/.test(text.replace(/[\r\n]+$/, ''))) return;
+  e.preventDefault(); e.target.dataset.dirty = ''; e.target.blur();
+  act('do', k.startsWith('cell') ? 'cfpaste' : 'plpaste', { at: k, text });
+});
 // A drop-down menu closes after a choice, a click elsewhere or Esc; it stays open while a button asks for a second click.
 const shutMenus = (but) => document.querySelectorAll('details.menu[open]').forEach((d) => { if (d !== but) d.open = false; });
 document.addEventListener('click', (e) => { const inside = e.target.closest('details.menu'); shutMenus(inside); if (e.target.closest('details.menu button') && !ui.del) shutMenus(); });
@@ -321,8 +352,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.
 document.addEventListener('click', (e) => {
   if (e.target.id === 'scrim') return menu(false);
   if (e.target.matches('.skip')) { e.preventDefault(); return $('main').focus(); }
-  const jump = e.target.closest('a[data-k^="ui."]')?.dataset.k.split('.'); // a link that also picks what the next page shows
-  if (jump) ui[jump[1]] = jump[2];
+  const link = e.target.closest('a[data-k^="ui."]'), jump = link?.dataset.k.split('.'); // a link that also picks what the next page shows
+  if (jump) { ui[jump[1]] = jump[2]; if (link.hash === location.hash) draw(); } // same page: no hashchange, so draw here
+  const tip = e.target.closest('span.tip[title]'); if (tip) return say(tip.title); // a finger cannot hover
   const k = e.target.closest('button')?.dataset.k;
   const was = ui.del;
   if (k !== ui.armed) ui.del = ''; // a second click counts only right after the first one on the same button
@@ -348,6 +380,7 @@ function act(kind, a, b) {
   if (kind === 'ui') { ui[a] = b; return draw(); }
   if (kind === 'jump') return jump(a);
   if (kind === 'dlg') { ui.dlg = a === 'close' ? null : { kind: a, ...OPEN[a]?.(state.x, b, ui) }; ui.del = ''; return draw(); }
+  if (kind === 'xtry') { const d = trySample(a); if (d) ui.dlg = d; else ui.dlg.err = 'Phần này chưa có tệp mẫu để xem thử. Hãy chọn tệp của bạn.'; return draw(); }
   if (kind === 'xls') { const t = EXPORTS[a](state.x, ui, b, context()); give(xlsx(t.tables), `${t.file}.xlsx`); return say(`Đã tải tệp ${t.file}.xlsx.`); }
   if (kind === 'mon') { if (a === 'all') ui.months.fill(true); else { ui.months[a] = !ui.months[a]; if (!ui.months.some(Boolean)) { ui.months[a] = true; say('Cần chọn ít nhất một tháng.'); } } return draw(); }
   if (kind === 'sim') { ui.sim = { p: 0, v: 0, f: 0 }; return draw(); }
@@ -359,11 +392,12 @@ function act(kind, a, b) {
     if (!ui.dlg && document.activeElement === document.body) $('main').focus({ preventScroll: true }); return; }
   if (kind === 'data') {
     if (a === 'reset' && !sure('reset')) return;
+    setTax(0.2); // the samples are worked out at the standard rate; save() then sets the loaded one
     state = a === 'reset' ? fresh() : load(ui.file.text); shown = planOf(state); ui.file = null; ui.rep = ''; save(); draw();
     return say(a === 'reset' ? 'Đã về số mẫu ban đầu.' : 'Đã khôi phục từ bản sao lưu.');
   }
   if (kind === 'plan') {
-    const p = b === 'goc' ? { name: 'Kế hoạch gốc 2027', ...start() } : state.plans.find((q) => q.id === b);
+    const p = b === 'goc' ? { name: 'Kế hoạch mẫu 2027', ...start() } : state.plans.find((q) => q.id === b);
     if (a === 'clean') { change({ rw: null, cx: {} }); return say(`Đã bỏ các ô sửa tay. Doanh thu đích vẫn là ${fmt(state.rev)} tỷ.`); }
     if (a === 'unok') { const left = approve(state.approved, b, null); if (!left) return say('Gỡ bản này thì đầu năm không còn ngân sách. Hãy duyệt bản khác từ T1 trước.'); state.approved = left; state.trail.push({ at: stamp(), text: `Gỡ duyệt “${p.name}”` }); save(); draw(); return say(`Đã gỡ duyệt “${p.name}”.`); }
     if (a === 'del' && state.approved.some((q) => q.id === b)) return say('Bản đang được duyệt. Hãy gỡ duyệt trước khi xóa.');
@@ -371,8 +405,8 @@ function act(kind, a, b) {
     return;
   }
   if (kind === 'real') {
-    if (a === 'clear') { if (!sure('real')) return; state.real = emptyActuals(); state.act.cash = Array(12).fill(null); } else { if (Object.values(state.real).flat().some((v) => v !== null) && !sure('sample')) return; state.real = sampleActuals(); state.act.cash = sampleCash(); }
-    state.closed = 0; save(); draw(); return say(a === 'clear' ? 'Đã xóa thực đạt và số dư tiền thực đạt. Các tháng đã mở lại.' : 'Đã nạp số mẫu T1–T9. Các tháng đã mở lại.');
+    if (!sure('real')) return; state.real = emptyActuals(); state.act.cash = Array(12).fill(null);
+    state.closed = 0; save(); draw(); return say('Đã xóa thực đạt và số dư tiền thực đạt. Các tháng đã mở lại.');
   }
   if (kind === 'close') { state.closed += a === 'next' ? 1 : -1; save(); draw(); return say(a === 'next' ? `Đã đóng sổ T${state.closed}.` : `Đã mở lại T${state.closed + 1}.`); }
 }
@@ -391,13 +425,21 @@ function give(blob, name) { const a = document.createElement('a'); a.href = URL.
 async function download(kind, id) {
   if (kind === 'json') { give(new Blob([JSON.stringify(state)], { type: 'application/json' }), 'tps-app-sao-luu.json'); return say('Đã tải bản sao lưu.'); }
   const r = current(state.x, id), st = { ...state, a: actuals(state.real), ui }, m = compute(state), file = r.name.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'bao-cao';
-  if (kind === 'pdf') { $('sheet').innerHTML = paper(r, m, st, { print: true }); const was = document.title; document.title = file; print(); document.title = was; return; }
+  const locked = (kind === 'pdf' || kind === 'html') && ui.dlg?.lock, pass = locked ? $('pass')?.value ?? '' : '';
+  if (locked && pass.length < 8) { ui.dlg.err = 'Mật khẩu cần ít nhất 8 ký tự.'; draw(); return $('pass')?.focus(); }
+  if (locked && kind === 'pdf' && /[^ -~]/.test(pass)) { ui.dlg.err = 'Mật khẩu PDF cần viết không dấu: một số máy không mở được mật khẩu có dấu.'; draw(); return $('pass')?.focus(); }
+  if (locked && pass !== $('pass2')?.value) { ui.dlg.err = 'Hai mật khẩu chưa giống nhau.'; draw(); return $('pass2')?.focus(); }
+  const styles = async () => (await Promise.all(['styles.css', 'money.css', 'reports.css'].map(async (f) => (await fetch(f)).text()))).join('\n').replace(/@font-face\s*{[^}]*}/g, '');
+  if (kind === 'pdf' && !locked) { ui.dlg = null; draw(); $('sheet').innerHTML = paper(r, m, st, { print: true }); const was = document.title; document.title = file; print(); document.title = was; return; }
+  if (kind === 'pdf') {
+    say('Đang tạo file…');
+    try { give(await pdf(await shots(paper(r, m, st, { print: true }), await styles()), pass), 'bao-cao-co-mat-khau.pdf'); ui.dlg = null; draw(); return say('Đã tải file PDF có mật khẩu.'); }
+    catch { return say('Trình duyệt này chưa tạo được PDF có mật khẩu. Hãy thử Chrome, hoặc dùng nút HTML.'); }
+  }
   if (kind === 'html') {
-    const pass = ui.dlg?.lock ? $('pass')?.value ?? '' : '';
-    if (ui.dlg?.lock && pass.length < 8) { ui.dlg.err = 'Mật khẩu cần ít nhất 8 ký tự.'; draw(); return $('pass')?.focus(); }
     say('Đang tạo file…');
     try {
-      const css = (await Promise.all(['styles.css', 'money.css', 'reports.css'].map(async (f) => (await fetch(f)).text()))).join('\n').replace(/@font-face\s*{[^}]*}/g, ''), more = upTo(r, m, st);
+      const css = await styles(), more = upTo(r, m, st);
       const body = `<div class="rtools"><button type="button" id="in">🖨 In / Lưu PDF</button></div>${paper(r, m, st, { links: true }).replace(/<\/div>$/, `${more.html}</div>`)}`;
       give(await html(r.name, body, css, pass, more.script), pass ? 'bao-cao-co-mat-khau.html' : `${file}.html`);
       ui.dlg = null; draw(); return say(pass ? 'Đã tải file HTML có mật khẩu.' : 'Đã tải file HTML.');
@@ -412,6 +454,8 @@ addEventListener('afterprint', () => $('sheet').replaceChildren()); // so Ctrl+P
 let dragged = '';
 const landing = (e) => { const want = `${dragged.split(':')[0]}:`; for (let el = e.target.closest?.('[data-drop]'); el; el = el.parentElement?.closest('[data-drop]')) { const t = el.dataset.drop.split(' ').find((x) => x.startsWith(want)); if (t) return t.slice(want.length); } };
 document.addEventListener('dragstart', (e) => { dragged = e.target.closest?.('[data-drag]')?.dataset.drag ?? ''; });
+const zone = (e) => e.dataTransfer?.types.includes('Files') && e.target.closest?.('[data-dropfile]');
+for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, (e) => { const z = zone(e); if (!z) return; e.preventDefault(); z.classList.toggle('over', t === 'dragover'); if (t === 'drop') readTable(z.dataset.dropfile, { files: e.dataTransfer.files }); });
 document.addEventListener('dragover', (e) => { if (dragged && landing(e)) e.preventDefault(); });
 document.addEventListener('drop', (e) => { const to = dragged && landing(e); if (to) { e.preventDefault(); const [a, id] = dragged.split(':'); act('do', a, `${id}>${to}`); } dragged = ''; });
 document.addEventListener('dragend', () => (dragged = ''));

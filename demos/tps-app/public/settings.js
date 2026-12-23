@@ -8,7 +8,7 @@ const TASKS = ['Mục tiêu doanh thu & lợi nhuận', 'Dự báo dòng tiền'
 const PAGES = [
   ['nhieu-nam', '📆', 'Kế hoạch nhiều năm', 'Tính tiếp doanh thu và lợi nhuận 3, 5, 7 hoặc 10 năm.', 'Chọn số năm, rồi sửa % tăng trưởng từng năm.'],
   ['cung-ung', '🧭', 'Kế hoạch Bán & Cung ứng', 'Kế hoạch mua hàng, tồn kho và thanh toán nhà cung cấp.', 'Sửa số lượng cần bán. Đơn đặt hàng và tồn kho tính lại ngay.'],
-  ['du-an', '🗂️', 'Dự án', 'Tiến độ, chi phí và rủi ro của bốn dự án mẫu.', 'Mở một dự án, bấm vào công việc để đổi trạng thái.'],
+  ['du-an', '🗂️', 'Dự án', 'Tiến độ, chi phí và rủi ro của năm dự án mẫu.', 'Mở một dự án, bấm vào công việc để đổi trạng thái.'],
   ['thuc-dat', '✅', 'Thực đạt & Đóng sổ', 'Nhập số thật từng tháng và khóa tháng đã xong.', 'Nhập đủ các ô của một tháng, rồi bấm Đóng sổ.'],
   ['tong-quan', '🧭', 'Tổng quan', 'Các con số chính và điều cần xem trước.', 'Bấm một dòng để mở màn chi tiết.'],
   ['dashboard', '📊', 'Dashboard P&L', 'So kế hoạch với thực đạt theo tháng, quý hoặc năm.', 'Chọn các tháng ở thanh trên, rồi xem khoản nào lệch nhiều.'],

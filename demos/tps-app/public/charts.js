@@ -132,7 +132,7 @@ export function spark(values, color, label) {
 }
 
 /** Bars and lines over shared labels. bars/lines: [name, colour, values, dash?]; null values are gaps. */
-export function combo(w, { labels, bars = [], lines = [], h = 260, limit, tag, label, unit = 'tỷ', d = 0, area, axis, fit = [], right, soft, low }) {
+export function combo(w, { labels, bars = [], lines = [], h = 260, limit, tag, label, unit = 'tỷ', d = 0, area, axis, fit = [], right, soft, low, room = 0.74 }) {
   const all = [...bars, ...lines].flatMap((s) => s[2]).filter((v) => v !== null).concat(fit, limit ? [limit[0]] : [], bars.length || area ? [0] : []);
   let hi = Math.max(...all), lo = Math.min(...all);
   if (hi - lo < 1e-9) { hi += 1; lo -= lo ? 1 : 0; }
@@ -142,18 +142,18 @@ export function combo(w, { labels, bars = [], lines = [], h = 260, limit, tag, l
   const Y = (v) => t + (h - t - b) * (1 - (v - min) / (max - min)), X = (i) => l + slot * (i + 0.5);
   let o = '';
   for (let v = min; v <= max + step / 9; v += step) o += `<path d="M${l} ${Y(v)}H${w - r}" class="grid"/>` + text(l - 8, Y(v) + 4, axis ? axis(v) : fmt(v, digits), 'ax end') + (right ? text(w - r + 7, Y(v) + 4, `${fmt((200 * (v - min)) / (max - min), 0)}%`, 'ax', `style="fill:${right[1]}"`) : '');
-  const bw = bars.length ? Math.min(30, (slot * 0.74) / bars.length) : 0;
+  const bw = bars.length ? Math.min(30, (slot * room) / bars.length) : 0;
   bars.forEach(([name, color, vals], s) => vals.forEach((v, i) => {
     if (v !== null) o += `<rect class="bar" style="--i:${i}" x="${X(i) + (s - bars.length / 2) * bw + 0.5}" y="${Math.min(Y(v), Y(0))}" width="${bw - 1}" height="${Math.abs(Y(0) - Y(v))}" rx="2.5" fill="${color}" ${soft ? `fill-opacity=".28" stroke="${color}"` : ''}><title>${safe(name)} ${safe(labels[i])}: ${axis ? axis(v) : `${fmt(v, Math.max(d, 1))} ${unit}`}</title></rect>`;
   }));
   if (min < 0) o += `<path d="M${l} ${Y(0)}H${w - r}" stroke="#94a3b8"/>`;
   if (limit) o += `<path d="M${l} ${Y(limit[0])}H${w - r}" stroke="${limit[2] || '#d97706'}" stroke-width="1.6" stroke-dasharray="6 4"/>` ;
-  for (const [at, [name, color, vals, dash]] of lines.entries()) {
+  for (const [at, [name, color, vals, dash, bare]] of lines.entries()) {
     const runs = [[]];
     vals.forEach((v, i) => (v === null ? runs.push([]) : runs.at(-1).push([X(i), Y(v), i, v])));
     for (const run of runs.filter((x) => x.length)) {
       if (area && at === 0) o += `<path d="${line(run)}L${run.at(-1)[0]} ${Y(Math.max(min, 0))}L${run[0][0]} ${Y(Math.max(min, 0))}Z" fill="${color}" opacity=".09"/>`;
-      o += `<path d="${line(run)}" fill="none" stroke="${color}" stroke-width="2.3" stroke-linejoin="round" ${dash ? 'stroke-dasharray="6 4"' : ''}/>` + run.map(([x, y, i, v]) => `<circle cx="${x}" cy="${y}" r="3" fill="${low && v < 0 ? low : color}"><title>${safe(name)} ${safe(labels[i])}: ${axis ? axis(v) : `${fmt(v, Math.max(d, 1))} ${unit}`}</title></circle>`).join('');
+      o += `<path d="${line(run)}" fill="none" stroke="${color}" stroke-width="${dash && bare !== undefined ? 1.6 : 2.3}" stroke-linejoin="round" ${dash ? 'stroke-dasharray="6 4"' : ''}/>` + run.map(([x, y, i, v]) => `<circle cx="${x}" cy="${y}" r="${bare === 0 ? 2 : 3}" fill="${low && v < 0 ? low : color}" ${bare ? 'opacity="0"' : ''}><title>${safe(name)} ${safe(labels[i])}: ${axis ? axis(v) : `${fmt(v, Math.max(d, 1))} ${unit}`}</title></circle>`).join('');
     }
   }
   if (limit) { // the label goes to the end where the lines are further away
@@ -169,11 +169,11 @@ export function combo(w, { labels, bars = [], lines = [], h = 260, limit, tag, l
 }
 
 /** Ring chart with its list. parts: [name, value, colour]; shares are of the positive values. */
-export function donut(parts, label) {
+export function donut(parts, label, center = '') {
   const shown = parts.filter((p) => p[1] > 0), all = shown.reduce((s, p) => s + p[1], 0), len = 2 * Math.PI * 44;
   let at = 0;
   const ring = shown.map(([name, v, color]) => { const part = (v / all) * len, s = `<circle cx="60" cy="60" r="44" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${part} ${len - part}" stroke-dashoffset="${-at}" transform="rotate(-90 60 60)"><title>${safe(name)}: ${fmt((v / all) * 100)}%</title></circle>`; at += part; return s; }).join('');
-  return `<div class="donut">${svg(120, 120, label, ring)}<ul>${shown.map(([name, v, color]) => `<li><i style="background:${color}"></i><span>${safe(name)}</span><b>${fmt((v / all) * 100, 0)}%</b></li>`).join('')}</ul></div>`;
+  return `<div class="donut">${svg(120, 120, label, ring + (center && `<text x="60" y="64" text-anchor="middle" class="ring-sum">${center}</text>`))}<ul>${shown.map(([name, v, color]) => `<li><i style="background:${color}"></i><span>${safe(name)}</span><b>${fmt((v / all) * 100, 0)}%</b></li>`).join('')}</ul></div>`;
 }
 
 /** Steps from a first total to a last one. steps: [name, value, note]; the last one is the result. */
