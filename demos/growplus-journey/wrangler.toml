@@ -1,0 +1,12 @@
+# Local Cloudflare Pages setup for the mock Connected Product Cloud.
+# Run: npm run build && npm run cloud   (serves dist/ and functions/ on http://localhost:8788)
+name = "growplus-journey"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+# Batch events are kept in KV. Under `wrangler pages dev` the data persists in .wrangler/state
+# between requests and restarts. The id below is a local placeholder: before hosting, create a
+# namespace with `npx wrangler kv namespace create TWIN` and put its id here (see README).
+[[kv_namespaces]]
+binding = "TWIN"
+id = "growplus-twin-local"
