@@ -1,5 +1,6 @@
 // Reusable original geometry and a small family of shared materials.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { t } from '../i18n';
 import { BATCH_ID, BEST_BEFORE, IDS } from '../data/fixture';
 import { formatDay } from '../data/format';
@@ -14,37 +15,26 @@ export const PALETTE = {
 };
 
 type MatOpts = { metal?: number; rough?: number; opacity?: number; emissive?: string; side?: THREE.Side };
-const cache = new Map<string, THREE.Material>();
+const cache = new Map<string, THREE.MeshStandardMaterial>();
 
-// Three flat tones give the clean, illustrated look of the reference without outline passes.
-const toonRamp = (() => {
-  const t = new THREE.DataTexture(new Uint8Array([110, 185, 255]), 3, 1, THREE.RedFormat);
-  t.minFilter = t.magFilter = THREE.NearestFilter;
-  t.needsUpdate = true;
-  return t;
-})();
-
-/** Shared, cached materials. Metals keep a physical highlight; everything else is flat-shaded. */
+/** Shared, cached materials: matte and softly shaded, with a highlight on metal and glass. */
 export function mat(color: string, o: MatOpts = {}): THREE.MeshStandardMaterial {
   const key = JSON.stringify([color, o]);
   let m = cache.get(key);
   if (!m) {
-    const common = {
+    m = new THREE.MeshStandardMaterial({
       color,
       transparent: o.opacity !== undefined,
       opacity: o.opacity ?? 1,
       depthWrite: o.opacity === undefined,
       emissive: o.emissive ?? '#000000',
       side: o.side ?? THREE.FrontSide,
-    };
-    m =
-      (o.metal ?? 0) >= 0.4 || o.opacity !== undefined
-        ? new THREE.MeshStandardMaterial({ ...common, metalness: o.metal ?? 0, roughness: o.rough ?? 0.85 })
-        : new THREE.MeshToonMaterial({ ...common, gradientMap: toonRamp });
+      metalness: o.metal ?? 0,
+      roughness: o.rough ?? 0.85,
+    });
     cache.set(key, m);
   }
-  // Callers only read common properties (colour, emissive), shared by both material types.
-  return m as THREE.MeshStandardMaterial;
+  return m;
 }
 
 export const M = {
@@ -56,6 +46,8 @@ export const M = {
   ink: () => mat(PALETTE.slate, { rough: 0.6 }),
   red: () => mat(PALETTE.red, { rough: 0.6 }),
   green: () => mat(PALETTE.green, { rough: 0.6 }),
+  /** Painted sheet metal and truck cabs: the brand green, a little lighter so its shaded side stays green. */
+  roof: () => mat('#0B7A50', { rough: 0.45 }),
   yellow: () => mat(PALETTE.yellow, { rough: 0.6 }),
   blue: () => mat(PALETTE.blue, { rough: 0.5 }),
   blueGlow: () => mat('#4F9CE8', { emissive: '#1D6FC4', rough: 0.4 }),
@@ -86,6 +78,13 @@ export function box(w: number, h: number, d: number, m: THREE.Material | THREE.M
   return mesh;
 }
 
+/** Box with soft edges and its bottom face at y. */
+export function rbox(w: number, h: number, d: number, r: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m);
+  mesh.position.set(x, y + h / 2, z);
+  return mesh;
+}
+
 /** Vertical cylinder with its bottom at y. */
 export function cyl(r: number, h: number, m: THREE.Material, x = 0, y = 0, z = 0, seg = 24, rTop = r): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, r, h, seg), m);
@@ -111,7 +110,7 @@ export function pipe(points: Array<[number, number, number]>, r: number, m: THRE
 
 // ---------- Textures ----------
 
-function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
+export function paint(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -121,6 +120,38 @@ function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => voi
   t.anisotropy = 4;
   return t;
 }
+
+/** The product drop, `size` high and centred on a point, filled with the current colour. */
+export function drop(g: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  const s = size / 18.5;
+  g.save();
+  g.translate(x - 12 * s, y - 11.75 * s);
+  g.scale(s, s);
+  g.fill(new Path2D('M12 2.5c3.6 4.6 6.5 8.4 6.5 12A6.5 6.5 0 0 1 5.5 14.5c0-3.6 2.9-7.4 6.5-12z'));
+  g.restore();
+}
+
+/** What is painted on a truck's side: the drop, the product's name and a green wave. */
+export const liveryTexture = () =>
+  paint(1024, 512, (g) => {
+    g.fillStyle = '#F8FAFC';
+    g.fillRect(0, 0, 1024, 512);
+    const wave = (color: string, lift: number) => {
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, 512);
+      g.lineTo(0, 470 - lift);
+      g.bezierCurveTo(380, 480 - lift, 700, 420 - lift, 1024, 200 - lift);
+      g.lineTo(1024, 512);
+      g.fill();
+    };
+    wave('#8FCBAA', 34);
+    wave(PALETTE.green, 0);
+    drop(g, 150, 190, 170);
+    g.font = '800 118px "Be Vietnam Pro", system-ui, sans-serif';
+    g.textBaseline = 'middle';
+    g.fillText('GrowPLUS+', 250, 200);
+  });
 
 function mulberry32(seed: number) {
   return () => {
@@ -165,7 +196,7 @@ let cartonFront: THREE.CanvasTexture | null = null;
 
 /** Original carton artwork with a restrained text wordmark. The same texture is used everywhere. */
 export function cartonFrontTexture(): THREE.CanvasTexture {
-  cartonFront ??= canvas(256, 404, (g) => {
+  cartonFront ??= paint(256, 404, (g) => {
     g.fillStyle = PALETTE.white;
     g.fillRect(0, 0, 256, 404);
     g.fillStyle = PALETTE.red;
@@ -257,7 +288,7 @@ export function cartonInstances(count: number) {
 }
 
 export function shelfLabelTexture(): THREE.CanvasTexture {
-  return canvas(512, 96, (g) => {
+  return paint(512, 96, (g) => {
     g.fillStyle = '#F8FAFC';
     g.fillRect(0, 0, 512, 96);
     g.fillStyle = PALETTE.red;
@@ -275,7 +306,7 @@ export function shelfLabelTexture(): THREE.CanvasTexture {
 }
 
 export function phoneTextures() {
-  const before = canvas(160, 320, (g) => {
+  const before = paint(160, 320, (g) => {
     g.fillStyle = '#111827';
     g.fillRect(0, 0, 160, 320);
     g.strokeStyle = '#F8FAFC';
@@ -296,7 +327,7 @@ export function phoneTextures() {
     g.textAlign = 'center';
     g.fillText(t('Point at QR'), 80, 250);
   });
-  const after = canvas(160, 320, (g) => {
+  const after = paint(160, 320, (g) => {
     g.fillStyle = '#F8FAFC';
     g.fillRect(0, 0, 160, 320);
     g.fillStyle = PALETTE.red;
@@ -335,21 +366,23 @@ export function phoneTextures() {
 export function makeCow(): THREE.Group {
   const white = mat('#F4F1EA', { rough: 0.9 });
   const patch = mat('#2E2A27', { rough: 0.9 });
-  const g = group(
-    box(0.9, 0.7, 1.7, white, 0, 0.75, 0),
-    box(0.92, 0.45, 0.5, patch, 0, 0.95, -0.25),
-    box(0.5, 0.5, 0.55, white, 0, 1.15, 1.05),
-    box(0.3, 0.22, 0.2, mat('#E8B7A8'), 0, 1.12, 1.38),
-  );
-  const head = g.children[2];
+  // The muzzle and ears belong to the head, so they move when it nods.
+  const head = rbox(0.5, 0.52, 0.58, 0.2, white, 0, 1.14, 1.05);
   head.name = 'head';
+  head.add(rbox(0.34, 0.24, 0.24, 0.1, mat('#E8B7A8'), 0, -0.28, 0.3), box(0.17, 0.11, 0.09, patch, -0.3, 0.06, -0.08), box(0.17, 0.11, 0.09, patch, 0.3, 0.06, -0.08));
+  const g = group(
+    rbox(0.9, 0.74, 1.7, 0.3, white, 0, 0.72, 0),
+    rbox(0.93, 0.46, 0.56, 0.2, patch, 0, 0.96, -0.25),
+    head,
+    box(0.07, 0.55, 0.07, patch, 0, 0.75, -0.87), // tail
+  );
   for (const [x, z] of [
-    [-0.3, -0.6],
-    [0.3, -0.6],
-    [-0.3, 0.6],
-    [0.3, 0.6],
+    [-0.28, -0.6],
+    [0.28, -0.6],
+    [-0.28, 0.6],
+    [0.28, 0.6],
   ])
-    g.add(box(0.16, 0.75, 0.16, white, x, 0, z));
+    g.add(cyl(0.09, 0.82, white, x, 0, z, 10));
   return shadow(g);
 }
 
@@ -379,6 +412,8 @@ export interface VehicleParts {
   curtains: THREE.Object3D[];
   /** Van sliding side doors (both sides): they slide back along the body when opened. */
   sideDoors: THREE.Object3D[];
+  /** Panels of a box body: they turn to glass while the vehicle is chosen, so its load shows. */
+  shell: THREE.Mesh[];
   /** Height of the load floor, the load space's centre along z, its length, and the rear opening. */
   floorY: number;
   bodyZ: number;
@@ -386,29 +421,68 @@ export interface VehicleParts {
   rearZ: number;
 }
 
-/** A wheel with a light spoke bar, so its turning shows. */
+/** A tyre with a light rim and a hub; the bars across the rim show it turning. */
 function wheel(r: number, w: number, x: number, z: number): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 18), M.rubber());
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 28), M.rubber());
   m.rotation.z = Math.PI / 2;
   m.position.set(x, r, z);
-  m.add(new THREE.Mesh(new THREE.BoxGeometry(r * 1.2, w + 0.04, r * 0.22), M.steel()));
+  m.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62, r * 0.62, w + 0.03, 24), mat('#D5DBE3', { rough: 0.4 })));
+  m.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.2, w + 0.08, 12), M.darkSteel()));
+  for (const turn of [0, Math.PI / 2]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(r * 1.1, w + 0.045, r * 0.1), M.darkSteel());
+    bar.rotation.y = turn;
+    m.add(bar);
+  }
   return m;
 }
 
-export function makeVehicle(kind: 'tanker' | 'van' | 'truck' | 'flatbed', opts: { curtains?: boolean } = {}): THREE.Group {
+/** A solid with one outline seen from the side (z forward, y up), centred across its width, with soft edges. */
+function profile(points: Array<[z: number, y: number]>, width: number, m: THREE.Material, soft = 0.06): THREE.Mesh {
+  const shape = new THREE.Shape(points.map(([z, y]) => new THREE.Vector2(z, y)));
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: width - 2 * soft, bevelEnabled: true, bevelSize: soft, bevelThickness: soft, bevelOffset: -soft, bevelSegments: 3 });
+  geo.translate(0, 0, soft - width / 2);
+  geo.rotateY(-Math.PI / 2);
+  return new THREE.Mesh(geo, m);
+}
+
+/** A cab whose nose is at z = front: sloped windscreen, side windows, lights, grille, mirrors and bumper. A truck's roof rises to meet its box. */
+function makeCab(front: number, len: number, van: boolean, m: THREE.Material): THREE.Group {
+  const back = front - len;
+  const dark = mat('#26364A', { rough: 0.15, metal: 0.1 });
+  const g = new THREE.Group();
+  const [sill, brow, slant] = van ? [1.5, 2.3, 0.62] : [1.55, 2.5, 0.3];
+  // The windscreen runs from the sill at the nose up to the brow, set back by `slant`.
+  const nose: Array<[number, number]> = van ? [[front - 0.05, 1.2], [front - 0.42, sill]] : [[front, sill]];
+  const base = van ? front - 0.42 : front;
+  const top: Array<[number, number]> = van ? [[base - slant - 0.2, brow + 0.12], [back, brow + 0.22]] : [[base - slant - 0.12, brow + 0.1], [back + 0.35, 3.1], [back, 3.15]];
+  g.add(profile([[back, 0.5], [front - 0.06, 0.5], [front, 0.75], ...nose, [base - slant, brow], ...top], 2.06, m));
+  const tilt = Math.atan2(slant, brow - sill);
+  const glass = rbox(1.8, Math.hypot(slant, brow - sill) - 0.12, 0.05, 0.02, dark);
+  glass.position.set(0, (sill + brow) / 2, base - slant / 2 + 0.015);
+  glass.rotation.x = -tilt;
+  g.add(glass);
+  for (const s of [-1, 1]) {
+    const x = s * 1.03;
+    g.add(profile([[back + 0.3, sill], [base - 0.2, sill], [base - slant - 0.16, brow - 0.08], [back + 0.3, brow - 0.08]], 0.03, dark, 0.01).translateX(x));
+    g.add(box(0.02, 1.1, 0.02, mat('#0A5C3D'), x, 0.75, back + 0.22), box(0.05, 0.05, 0.2, M.darkSteel(), x, 1.38, back + 0.4)); // door edge and handle
+    g.add(rbox(0.36, 0.17, 0.06, 0.03, mat('#FFF7DF', { emissive: '#7A6A3A', rough: 0.2 }), s * 0.74, 0.86, front - 0.01), box(0.1, 0.17, 0.06, mat('#F59E0B'), s * 0.98, 0.86, front - 0.03));
+    g.add(box(0.2, 0.04, 0.04, M.ink(), s * 1.13, sill + 0.55, base - 0.12), rbox(0.09, 0.44, 0.2, 0.03, M.ink(), s * 1.24, sill + 0.12, base - 0.12)); // mirror
+  }
+  g.add(rbox(1.2, van ? 0.2 : 0.36, 0.05, 0.02, M.ink(), 0, van ? 0.84 : 1.0, front), rbox(2.08, 0.26, 0.3, 0.06, mat('#3A4657'), 0, 0.42, front - 0.1));
+  return g;
+}
+
+export function makeVehicle(kind: 'tanker' | 'van' | 'truck' | 'flatbed', opts: { curtains?: boolean; livery?: THREE.Texture } = {}): THREE.Group {
   const g = new THREE.Group();
   g.rotation.order = 'YXZ'; // heading first, then the pitch of braking and pulling away
   const len = kind === 'van' ? 4.2 : 6.4;
   const cabLen = kind === 'van' ? 1.5 : 1.8;
-  const cabMat = kind === 'tanker' ? M.white() : kind === 'van' ? mat('#F8FAFC') : mat('#E2E8F0');
-  g.add(box(2.0, 0.35, len, M.rubber(), 0, 0.45, 0));
-  // Cab
-  g.add(box(2.0, 1.55, cabLen, cabMat, 0, 0.8, len / 2 - cabLen / 2));
-  g.add(box(1.86, 0.55, 0.05, mat('#1E293B', { rough: 0.3, metal: 0.3 }), 0, 1.65, len / 2 + 0.01));
-  g.add(box(2.02, 0.18, cabLen, M.green(), 0, 1.25, len / 2 - cabLen / 2));
+  g.add(box(1.1, 0.3, len - 0.3, M.rubber(), 0, 0.45, 0));
+  g.add(makeCab(len / 2, cabLen, kind === 'van', kind === 'van' ? M.white() : M.roof()));
+  const paintJob = opts.livery && new THREE.MeshStandardMaterial({ map: opts.livery, roughness: 0.6 });
   const bodyLen = len - cabLen - 0.15;
   const bz = -cabLen / 2 - 0.08;
-  const parts: VehicleParts = { wheels: [], wheelR: 0.42, doors: [], curtains: [], sideDoors: [], floorY: 0.85, bodyZ: bz, bodyLen, rearZ: bz - bodyLen / 2 };
+  const parts: VehicleParts = { wheels: [], wheelR: 0.42, doors: [], curtains: [], sideDoors: [], shell: [], floorY: 0.85, bodyZ: bz, bodyLen, rearZ: bz - bodyLen / 2 };
   if (kind === 'tanker') {
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, len - cabLen - 0.3, 28), M.steel());
     tank.rotation.x = Math.PI / 2;
@@ -424,8 +498,10 @@ export function makeVehicle(kind: 'tanker' | 'van' | 'truck' | 'flatbed', opts: 
     // A box body built as a shell, so its rear doors and side curtains can open onto a real load space.
     const h = kind === 'van' ? 1.9 : 2.3;
     const y0 = 0.85;
-    const stripe = kind === 'van' ? M.blue() : M.green();
-    g.add(box(2.0, 0.05, bodyLen, M.darkSteel(), 0, 0.8, bz), box(2.1, 0.06, bodyLen, M.white(), 0, y0 + h - 0.06, bz), box(2.1, h, 0.06, M.white(), 0, y0, bz + bodyLen / 2 - 0.03));
+    const stripe = M.roof();
+    g.add(box(2.0, 0.05, bodyLen, M.darkSteel(), 0, 0.8, bz));
+    const shellFrom = g.children.length;
+    g.add(box(2.1, 0.06, bodyLen, M.white(), 0, y0 + h - 0.06, bz), box(2.1, h, 0.06, M.white(), 0, y0, bz + bodyLen / 2 - 0.03));
     for (const sx of [-1, 1]) {
       // Each side hangs from the front edge; a curtain side bunches toward the front when it opens.
       const side = new THREE.Group();
@@ -436,6 +512,13 @@ export function makeVehicle(kind: 'tanker' | 'van' | 'truck' | 'flatbed', opts: 
         side.add(box(0.05, h, rest, M.white(), 0, 0, -1.1 - rest / 2), box(0.05, h, 0.1, M.white(), 0, 0, -0.05), box(0.05, 0.15, 1.0, M.white(), 0, h - 0.15, -0.6), box(0.05, 0.1, 1.0, M.white(), 0, 0, -0.6));
         side.add(box(0.03, 0.2, rest, stripe, sx * 0.035, 0.45, -1.1 - rest / 2));
       } else side.add(box(0.05, h, bodyLen, opts.curtains ? mat('#E8EEF2', { rough: 0.9 }) : M.white(), 0, 0, -bodyLen / 2), box(0.03, 0.2, bodyLen, stripe, sx * 0.035, 0.45, -bodyLen / 2));
+      if (paintJob) {
+        const [from, size] = kind === 'van' ? [1.1, bodyLen - 1.1] : [0, bodyLen];
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(size, h - 0.1), paintJob);
+        panel.rotation.y = (sx * Math.PI) / 2;
+        panel.position.set(sx * 0.056, h / 2, -from - size / 2);
+        side.add(panel);
+      }
       g.add(side);
       if (opts.curtains) parts.curtains.push(side);
       const hinge = new THREE.Group();
@@ -455,16 +538,32 @@ export function makeVehicle(kind: 'tanker' | 'van' | 'truck' | 'flatbed', opts: 
         parts.sideDoors.push(door);
       }
     }
+    for (const o of g.children.slice(shellFrom)) o.traverse((m) => (m as THREE.Mesh).isMesh && parts.shell.push(m as THREE.Mesh));
     parts.floorY = 0.85;
   }
-  for (const z of [len / 2 - 0.8, -len / 2 + 0.9])
-    for (const x of [-1.0, 1.0]) {
+  const axles = kind === 'van' ? [len / 2 - 0.8, -len / 2 + 0.9] : [len / 2 - 0.85, -len / 2 + 1.75, -len / 2 + 0.8];
+  for (const z of axles)
+    for (const x of [-0.9, 0.9]) {
       const w = wheel(0.42, 0.3, x, z);
-      g.add(w);
+      g.add(w, rbox(0.34, 0.1, 1.02, 0.04, M.ink(), x, 0.84 - 0.12, z)); // tyre and mudguard
       parts.wheels.push(w);
     }
+  // Side guards between the axles, tail lights and the rear bumper.
+  if (kind !== 'van') for (const x of [-0.98, 0.98]) g.add(rbox(0.05, 0.3, axles[0] - axles[1] - 1.2, 0.02, mat('#AEB8C5'), x, 0.42, (axles[0] + axles[1]) / 2));
+  for (const x of [-0.85, 0.85]) g.add(box(0.26, 0.12, 0.04, M.red(), x, 0.62, parts.rearZ + 0.03));
+  g.add(box(1.9, 0.12, 0.08, mat('#3A4657'), 0, 0.45, parts.rearZ + 0.05));
   g.userData.parts = parts;
+  g.userData.box = new THREE.Box3().setFromObject(g); // its size, while it still stands at the origin
   return shadow(g);
+}
+
+/** Turn a truck's or van's box body to glass, or back. */
+export function seeThrough(v: THREE.Object3D, on: boolean) {
+  for (const m of (v.userData.parts as VehicleParts | undefined)?.shell ?? []) {
+    m.userData.solid ??= m.material;
+    m.material = on ? M.glass() : m.userData.solid;
+    m.castShadow = !on;
+  }
 }
 
 /** Turn the wheels for `dist` metres driven; open the rear doors and side curtains (0 closed, 1 open). */
@@ -476,10 +575,20 @@ export function setVehicle(v: THREE.Object3D, s: { dist?: number; doors?: number
   if (s.sideDoors !== undefined) for (const d of p.sideDoors) d.position.z = (d.userData.closedZ as number) - 1.0 * s.sideDoors;
 }
 
-/** A tree for the landscape, built from two shared geometries so it can be instanced. */
+/** A tree for the landscape: an egg-shaped crown on a thin trunk. Two shared geometries, so it can be instanced. */
 export const TREE = {
-  trunk: new THREE.CylinderGeometry(0.18, 0.24, 1.4, 8),
-  crown: new THREE.IcosahedronGeometry(1.25, 0),
+  trunk: new THREE.CylinderGeometry(0.09, 0.13, 1.8, 8),
+  crown: (() => {
+    const g = new THREE.SphereGeometry(1.05, 24, 18);
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i) / 1.05;
+      const k = 1 - 0.18 * y; // narrower toward the top
+      p.setXYZ(i, p.getX(i) * k, y * 1.6, p.getZ(i) * k);
+    }
+    g.computeVertexNormals();
+    return g;
+  })(),
 };
 
 export type Pose = 'stand' | 'clipboard' | 'crate' | 'scanner' | 'hold';
@@ -491,7 +600,7 @@ export type Pose = 'stand' | 'clipboard' | 'crate' | 'scanner' | 'hold';
 export function makePerson(
   top: string,
   bottom: string,
-  opts: { cap?: string; hat?: 'cap' | 'hair' | 'hairnet'; skin?: string; pose?: Pose; armsForward?: boolean } = {},
+  opts: { cap?: string; hat?: 'cap' | 'hair' | 'hairnet' | 'helmet'; skin?: string; pose?: Pose; armsForward?: boolean } = {},
 ): THREE.Group {
   const shirt = mat(top);
   const pants = mat(bottom);
@@ -504,9 +613,9 @@ export function makePerson(
   const hips = [-0.085, 0.085].map((x) => {
     const hip = new THREE.Group();
     hip.position.set(x, 0.9, 0);
-    const leg = capsule(0.07, 0.74, pants);
+    const leg = capsule(0.078, 0.72, pants);
     leg.position.y = -0.42;
-    hip.add(leg, box(0.12, 0.09, 0.25, boot, 0, -0.9, 0.04));
+    hip.add(leg, rbox(0.13, 0.11, 0.27, 0.04, boot, 0, -0.9, 0.04));
     g.add(hip);
     return hip;
   });
@@ -514,15 +623,24 @@ export function makePerson(
   torso.scale.set(1, 1, 0.68);
   torso.position.y = 1.16;
   g.add(torso, cyl(0.045, 0.09, skin, 0, 1.45, 0, 8));
+  // Yard and warehouse staff wear a helmet and reflective bands.
+  if (opts.hat === 'helmet')
+    for (const y of [1.08, 1.24]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.163, 0.045, 24, 1, true), mat('#F4F7E8', { emissive: '#3A3D30' }));
+      band.scale.z = 0.7;
+      band.position.y = y;
+      g.add(band);
+    }
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 14), skin);
   head.scale.set(0.9, 1.1, 1);
   head.position.y = 1.62;
   head.name = 'head';
   g.add(head);
   const hat = opts.hat ?? (opts.cap ? 'cap' : 'hair');
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(hat === 'hairnet' ? 0.112 : 0.106, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(hat === 'hairnet' ? '#BFE0F7' : (opts.cap ?? '#2A211C')));
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(hat === 'helmet' ? 0.128 : hat === 'hairnet' ? 0.112 : 0.106, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(hat === 'hairnet' ? '#BFE0F7' : (opts.cap ?? '#2A211C')));
   crown.position.set(0, 1.65, -0.005);
   g.add(crown);
+  if (hat === 'helmet') g.add(cyl(0.15, 0.018, mat(opts.cap ?? '#FFCE02'), 0, 1.645, 0.015, 24));
   if (hat === 'cap') g.add(box(0.15, 0.02, 0.12, mat(opts.cap ?? '#2A211C'), 0, 1.66, 0.1));
   // Arms: a shoulder pivot with an upper arm, then an elbow pivot with the forearm and hand.
   const arm = (side: 1 | -1, shoulder: number, elbow: number) => {
@@ -530,12 +648,12 @@ export function makePerson(
     s.position.set(side * 0.2, 1.38, 0);
     s.rotation.x = shoulder;
     s.rotation.z = side * 0.08;
-    const upper = capsule(0.045, 0.24, shirt);
+    const upper = capsule(0.052, 0.24, shirt);
     upper.position.y = -0.15;
     const e = new THREE.Group();
     e.position.y = -0.3;
     e.rotation.x = elbow;
-    const fore = capsule(0.04, 0.22, shirt);
+    const fore = capsule(0.046, 0.22, shirt);
     fore.position.y = -0.13;
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), skin);
     hand.position.y = -0.28;
@@ -657,16 +775,15 @@ export const makeShopper = () => makePerson('#2F8FBF', '#3B5B85', { armsForward:
 
 export function makeDog(): THREE.Group {
   const fur = mat('#B7793F');
-  const g = group(box(0.3, 0.3, 0.7, fur, 0, 0.3, 0), box(0.26, 0.26, 0.3, fur, 0, 0.52, 0.42), box(0.06, 0.06, 0.3, fur, 0, 0.55, -0.45));
-  for (const [x, z] of [[-0.1, -0.25], [0.1, -0.25], [-0.1, 0.25], [0.1, 0.25]]) g.add(box(0.07, 0.3, 0.07, fur, x, 0, z));
+  const g = group(rbox(0.32, 0.3, 0.7, 0.13, fur, 0, 0.3, 0), rbox(0.28, 0.28, 0.32, 0.12, fur, 0, 0.5, 0.42), box(0.06, 0.06, 0.3, fur, 0, 0.55, -0.45));
+  for (const [x, z] of [[-0.1, -0.25], [0.1, -0.25], [-0.1, 0.25], [0.1, 0.25]]) g.add(cyl(0.045, 0.34, fur, x, 0, z, 8));
   return shadow(g);
 }
 
 export function makeChicken(): THREE.Group {
-  return shadow(group(box(0.22, 0.2, 0.3, mat('#FFFFFF'), 0, 0.12, 0), box(0.12, 0.14, 0.12, mat('#FFFFFF'), 0, 0.3, 0.14), box(0.04, 0.06, 0.06, mat('#E31837'), 0, 0.44, 0.14), box(0.04, 0.12, 0.04, mat('#F2A900'), 0, 0, 0)));
+  return shadow(group(rbox(0.22, 0.22, 0.32, 0.1, mat('#FFFFFF'), 0, 0.11, 0), rbox(0.13, 0.15, 0.13, 0.06, mat('#FFFFFF'), 0, 0.29, 0.14), box(0.04, 0.06, 0.06, mat('#E31837'), 0, 0.43, 0.14), box(0.04, 0.12, 0.04, mat('#F2A900'), 0, 0, 0)));
 }
 
-/** A yellow forklift facing +z, forks raised slightly. */
 /**
  * Forklift geometry: a pallet on the forks has its centre `load` metres ahead of the forklift's centre, and at
  * lift 0 the top of the forks is `rest` metres above the forklift's base.
@@ -674,15 +791,37 @@ export function makeChicken(): THREE.Group {
 export const FORK = { load: 1.4, rest: 0.07 };
 
 export function makeForklift(): THREE.Group {
-  const yellow = mat('#F5B700');
-  const dark = mat('#334155');
-  const g = group(box(1.0, 0.7, 1.5, yellow, 0, 0.3, 0), box(0.9, 0.08, 0.9, dark, 0, 1.75, -0.1));
-  for (const x of [-0.4, 0.4]) g.add(box(0.06, 1.75, 0.06, dark, x, 0, -0.55), box(0.06, 1.75, 0.06, dark, x, 0, 0.35));
-  g.add(box(0.9, 0.35, 0.3, mat('#475569'), 0, 0.3, -0.85)); // counterweight
+  const yellow = mat('#F7B500', { rough: 0.5 });
+  const dark = mat('#28323F', { rough: 0.6 });
+  const steel = mat('#5B6777', { rough: 0.5 });
+  const green = M.roof();
+  const g = new THREE.Group();
+  // Chassis, engine hood under the seat, and the rounded counterweight behind.
+  g.add(rbox(0.96, 0.34, 1.35, 0.08, dark, 0, 0.18, 0.05), rbox(0.92, 0.42, 0.72, 0.1, green, 0, 0.45, -0.32), rbox(1.02, 0.66, 0.42, 0.14, yellow, 0, 0.28, -0.76));
+  g.add(rbox(0.5, 0.1, 0.46, 0.04, M.ink(), 0, 0.86, -0.25), rbox(0.5, 0.5, 0.1, 0.04, M.ink(), 0, 0.92, -0.5)); // seat
+  g.add(rbox(0.86, 0.5, 0.14, 0.05, yellow, 0, 0.45, 0.58)); // dashboard
+  const column = cyl(0.025, 0.42, dark, 0, 0, 0, 8);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 8, 20), M.ink());
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.44;
+  const steer = group(column, rim);
+  steer.position.set(0, 0.86, 0.5);
+  steer.rotation.x = -0.5;
+  g.add(steer);
+  // Overhead guard: four posts and a slatted roof.
+  for (const x of [-0.42, 0.42]) {
+    const post = box(0.06, 1.3, 0.06, dark, 0, 0, 0);
+    post.position.set(x, 1.42, 0.52);
+    post.rotation.x = -0.12;
+    g.add(post, box(0.06, 1.2, 0.06, dark, x, 0.86, -0.6), box(0.07, 0.06, 1.12, dark, x, 2.02, -0.08));
+  }
+  for (let z = -0.6; z <= 0.45; z += 0.17) g.add(box(0.84, 0.05, 0.06, dark, 0, 2.03, z));
+  g.add(cyl(0.06, 0.1, mat('#F97316', { emissive: '#7A2E05' }), 0.3, 2.08, -0.5, 12)); // warning light
   // The mast tilts back under load; the carriage (backrest and forks) rides up it.
-  const mast = group(box(0.08, 2.1, 0.08, dark, -0.3, 0, 0), box(0.08, 2.1, 0.08, dark, 0.3, 0, 0), box(0.68, 0.06, 0.08, dark, 0, 2.04, 0));
+  const mast = group(box(0.1, 2.1, 0.1, dark, -0.3, 0, 0), box(0.1, 2.1, 0.1, dark, 0.3, 0, 0), box(0.05, 1.9, 0.05, steel, -0.12, 0.05, 0), box(0.05, 1.9, 0.05, steel, 0.12, 0.05, 0), box(0.7, 0.07, 0.1, dark, 0, 2.04, 0), box(0.7, 0.07, 0.1, dark, 0, 1.0, -0.03));
   mast.position.z = 0.8;
-  const carriage = group(box(0.7, 0.55, 0.05, dark, 0, 0, 0.04), box(0.12, 0.05, 1.1, mat('#475569'), -0.2, 0, 0.6), box(0.12, 0.05, 1.1, mat('#475569'), 0.2, 0, 0.6));
+  const carriage = group(box(0.76, 0.06, 0.05, steel, 0, 0, 0.05), box(0.76, 0.06, 0.05, steel, 0, 0.5, 0.05), box(0.12, 0.05, 1.1, steel, -0.2, 0, 0.6), box(0.12, 0.05, 1.1, steel, 0.2, 0, 0.6));
+  for (const x of [-0.34, -0.11, 0.11, 0.34]) carriage.add(box(0.05, 0.5, 0.05, steel, x, 0.02, 0.05));
   carriage.position.y = 0.02;
   mast.add(carriage);
   g.add(mast);
@@ -693,11 +832,13 @@ export function makeForklift(): THREE.Group {
       g.add(w);
       wheels.push(w);
     }
-  const driver = makePerson('#F28C28', '#334155', { cap: '#F5B700' });
+  const driver = makePerson('#F28C28', '#334155', { cap: '#FFCE02', hat: 'helmet', pose: 'hold' });
+  for (const hip of [driver.userData.rig.hipR, driver.userData.rig.hipL]) hip.rotation.x = -1.15; // seated
   driver.scale.setScalar(0.85);
-  driver.position.set(0, 0.55, -0.15);
+  driver.position.set(0, 0.2, -0.28);
   g.add(driver);
   g.userData.forklift = { mast, carriage, wheels };
+  g.userData.box = new THREE.Box3().setFromObject(g);
   return shadow(g);
 }
 
@@ -760,7 +901,7 @@ export function makeMotorbike(color: string, rider?: string): THREE.Group {
 /** A roadside signboard whose face turns toward the fixed camera. */
 export function makeSign(text: string, bg = '#086D46'): THREE.Group {
   const draw = () =>
-    canvas(512, 128, (g) => {
+    paint(512, 128, (g) => {
       g.fillStyle = bg;
       g.fillRect(0, 0, 512, 128);
       g.fillStyle = '#FFCE02';
@@ -773,7 +914,7 @@ export function makeSign(text: string, bg = '#086D46'): THREE.Group {
     });
   const faceMat = new THREE.MeshBasicMaterial({ map: draw() });
   const face = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), faceMat);
-  face.position.set(0, 1.9, 0.03);
+  face.position.set(0, 1.9, 0.045);
   const g = group(box(3.3, 0.9, 0.06, M.ink(), 0, 1.45, 0), cyl(0.06, 1.5, M.darkSteel(), -1.3, 0, -0.02, 8), cyl(0.06, 1.5, M.darkSteel(), 1.3, 0, -0.02, 8), face);
   g.rotation.y = Math.PI / 4;
   // The sign text follows the page language: the world calls this when it changes.

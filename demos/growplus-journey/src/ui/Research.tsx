@@ -119,7 +119,7 @@ export function ForecastPanel({ nowMs }: { nowMs: number }) {
       <ul className="mt-2">
         {FORECAST.available.map((a) => (
           <KindRow key={a.batchId} kind="observed">
-            {t('{batch}: {cases} cases at the DC, best before {date}, {days} days of shelf life left on the forecast date.', { batch: a.batchId, cases: a.cases, date: formatDay(a.bestBefore), days: a.shelfLifeDays })}
+            {t('{batch}: {cases} cases at the depot, best before {date}, {days} days of shelf life left on the forecast date.', { batch: a.batchId, cases: a.cases, date: formatDay(a.bestBefore), days: a.shelfLifeDays })}
           </KindRow>
         ))}
         <KindRow kind="estimate">

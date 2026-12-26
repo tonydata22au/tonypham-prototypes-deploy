@@ -69,3 +69,20 @@ export function attachPoint(side: Side, box: Rect, anchor: Pt): Pt {
   if (side === 'above') return { x: across(anchor.x - box.x, box.w), y: box.h };
   return { x: across(anchor.x - box.x, box.w), y: 0 };
 }
+
+const shared = (a: number, aLen: number, b: number, bLen: number) => Math.max(0, Math.min(a + aLen / 2, b + bLen / 2) - Math.max(a - aLen / 2, b - bLen / 2));
+
+/** Square pixels of `box` that lie under `taken`: 0 means it is free. Unlike the bubble's, these boxes are given by their centre. */
+export const coveredArea = (box: Rect, taken: Rect[]) => taken.reduce((sum, t) => sum + shared(box.x, box.w, t.x, t.w) * shared(box.y, box.h, t.y, t.h), 0);
+
+/** Where a label goes: the first spot where it is free, or else the one where least of it is covered. */
+export function pickSpot(spots: number[][], boxAt: (spot: number[]) => Rect, taken: Rect[]): number[] {
+  let best = spots[0];
+  let least = Infinity;
+  for (const spot of spots) {
+    const covered = coveredArea(boxAt(spot), taken);
+    if (covered < least) [best, least] = [spot, covered];
+    if (!covered) break;
+  }
+  return best;
+}

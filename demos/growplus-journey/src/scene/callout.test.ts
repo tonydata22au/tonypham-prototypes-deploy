@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALLOUT_GAP, attachPoint, placeCallout, type Free, type Rect } from './callout';
+import { CALLOUT_GAP, attachPoint, coveredArea, pickSpot, placeCallout, type Free, type Rect } from './callout';
 
 const free: Free = { left: 12, top: 12, right: 1428, bottom: 780 };
 const size = { w: 340, h: 220 };
@@ -50,5 +50,29 @@ describe('caption bubble placement', () => {
     expect(attachPoint('right', box, { x: 500, y: 400 })).toEqual({ x: 0, y: 110 });
     expect(attachPoint('right', box, { x: 500, y: 100 })).toEqual({ x: 0, y: 18 });
     expect(attachPoint('above', box, { x: 726, y: 600 })).toEqual({ x: 170, y: 220 });
+  });
+});
+
+describe('labels that keep clear of what is already on screen', () => {
+  // A label's box is given by its centre.
+  const label = ([x, y]: number[]) => ({ x: 100 + x, y: 100 + y, w: 40, h: 20 });
+
+  it('measures how much of a label is covered', () => {
+    expect(coveredArea(label([0, 0]), [])).toBe(0);
+    expect(coveredArea(label([0, 0]), [{ x: 140, y: 100, w: 40, h: 20 }])).toBe(0); // edges touch
+    expect(coveredArea(label([0, 0]), [{ x: 130, y: 105, w: 40, h: 20 }])).toBe(10 * 15);
+    expect(coveredArea(label([0, 0]), [{ x: 100, y: 100, w: 400, h: 400 }])).toBe(40 * 20); // under a panel
+  });
+
+  it('takes the first free spot', () => {
+    const taken = [label([0, 0])];
+    expect(pickSpot([[0, 0], [0, -30], [0, 30]], label, taken)).toEqual([0, -30]);
+    expect(pickSpot([[0, 0], [0, -30]], label, [])).toEqual([0, 0]);
+  });
+
+  it('takes the least covered spot when none is free', () => {
+    const taken = [{ x: 100, y: 100, w: 60, h: 60 }, { x: 160, y: 100, w: 60, h: 20 }];
+    expect(pickSpot([[0, 0], [0, -30], [40, 0]], label, taken)).toEqual([0, -30]); // half covered; the others fully or more
+    expect(pickSpot([[0, 0], [5, 0]], label, [{ x: 100, y: 100, w: 400, h: 400 }])).toEqual([0, 0]); // equally bad: stay at home
   });
 });

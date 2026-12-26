@@ -89,7 +89,8 @@ describe('simulation clock', () => {
     s.getState().select('uht-unit', 'pin-uht-unit');
     s.getState().setTab('payload');
     s.getState().goStage('store');
-    s.getState().stepStage(1);
+    s.getState().selectVehicle('delivery-van');
+    s.getState().openPage('checks');
     s.getState().resetView();
     expect(s.getState().released).toBe(before);
     expect(s.getState().simSec).toBe(0);

@@ -67,6 +67,7 @@ export const IDS = {
   rfidTag: 'RFID-CV-0412',
   carton: 'CTN-889-004217',
   case: 'CASE-889-0175',
+  pallet: 'PAL-889-0012',
   batchCases: ['CASE-889-0174', 'CASE-889-0175', 'CASE-889-0176'],
   shipment: 'SHP-261025-031',
   otherBatchCase: 'CASE-887-0412',
@@ -80,11 +81,11 @@ export const MANUFACTURED_ON = '2026-10-22';
 export const BEST_BEFORE = '2027-06-22'; // 8 months after manufacture, per the label rule above.
 
 export const STAGES: Stage[] = [
-  { id: 'farm', index: 1, name: 'Farm', place: 'NutiMilk 6S farm, Mang Yang, Gia Lai (Nutifood’s fresh-milk source)' },
-  { id: 'factory', index: 2, name: 'Factory', place: 'Bình Dương (illustrative site; Nutifood says these factories make all its lines)' },
-  { id: 'depot', index: 3, name: 'Depot', place: 'Thủ Đức, Ho Chi Minh City (illustrative DC)' },
-  { id: 'store', index: 4, name: 'Store', place: 'Neighbourhood store ST-0716 (illustrative)' },
-  { id: 'consumer', index: 5, name: 'Shopper', place: 'Outside the store' },
+  { id: 'farm', index: 1, name: 'Farm', place: 'NutiMilk 6S farm, Mang Yang, Gia Lai (Nutifood’s fresh-milk source)', site: 'Mang Yang, Gia Lai' },
+  { id: 'factory', index: 2, name: 'Factory', place: 'Bình Dương (illustrative site; Nutifood says these factories make all its lines)', site: 'Bình Dương (illustrative)' },
+  { id: 'depot', index: 3, name: 'Depot', place: 'Thủ Đức, Ho Chi Minh City (illustrative depot)', site: 'Thủ Đức (illustrative)' },
+  { id: 'store', index: 4, name: 'Store', place: 'Neighbourhood store ST-0716 (illustrative)', site: 'Store ST-0716 (illustrative)' },
+  { id: 'consumer', index: 5, name: 'Shopper', place: 'Outside the store', site: 'Outside the store' },
 ];
 
 export const LOTS: Lot[] = [

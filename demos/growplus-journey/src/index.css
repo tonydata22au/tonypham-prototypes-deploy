@@ -6,7 +6,6 @@
   --color-ntf-green-dark: #065a3a;
   --color-ntf-yellow: #ffce02; /* Nutifood brand yellow accent */
   --color-dairy-blue: #005bac;
-  --color-fresh-green: #2e8b57;
   --color-crisp: #f8fafc;
   --color-ink: #0f172a;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Liberation Sans', Helvetica, Arial, sans-serif;
@@ -21,15 +20,44 @@ body,
 }
 
 body {
-  background: #ece8e1;
+  background: #eef2f8;
   color: #0f172a;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible {
-  outline: 3px solid #005bac;
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 3px solid #005bac;
+    outline-offset: 2px;
+  }
+}
+
+/* Floating panels: frosted white over the scene, solid for viewers who ask their system for less transparency. */
+@layer components {
+  .panel {
+    border: 1px solid rgb(226 232 240 / 0.9);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 10px 30px rgb(15 23 42 / 0.1),
+      0 1px 2px rgb(15 23 42 / 0.06);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .panel {
+      background: #fff;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* A full page covers the scene: what floats over the scene steps aside, for the eye and for the Tab key. */
+[data-page='1'] .hud {
+  visibility: hidden;
+}
+[data-page='1'] .pin-layer {
+  display: none;
 }
 
 /* Pins and labels are HTML projected through the one orthographic camera. */
@@ -45,16 +73,38 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px 4px 5px;
-  border: 1.5px solid #0f172a;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.95);
+  padding: 5.5px 12.5px 5.5px 6.5px;
   color: #0f172a;
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgb(15 23 42 / 0.18);
   cursor: pointer;
+}
+/* The pill is drawn behind the text, and the line to the site behind the pill. */
+.stage-label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1.5px solid #0f172a;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.18);
+}
+.stage-label[data-displaced='1']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -2;
+  width: calc(hypot(var(--lx, 0px), var(--ly, 0px)) + 4px);
+  height: 8px;
+  margin-top: -4px;
+  background:
+    linear-gradient(#0f172a 0 0) 0 50% / calc(100% - 4px) 1.5px no-repeat,
+    radial-gradient(circle at calc(100% - 4px) 50%, #0f172a 3px, transparent 3.5px);
+  transform-origin: 0 50%;
+  rotate: atan2(var(--ly, 0px), var(--lx, 0px));
 }
 
 .stage-num {
@@ -68,6 +118,29 @@ body {
   font-size: 12px;
 }
 
+/* The whole map on a phone: smaller names, so they hide less of it. */
+.pin-layer[data-crowded='1'] .stage-label {
+  gap: 5px;
+  padding: 4px 10px 4px 5px;
+  font-size: 12.5px;
+}
+.pin-layer[data-crowded='1'] .stage-num {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+/* Numbers only. The name leaves the picture, but a screen reader still reads it. */
+.pin-layer[data-numbers='1'] .stage-label {
+  padding: 4px;
+}
+.pin-layer[data-numbers='1'] .stage-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .pin {
   translate: -50% -50%;
   display: grid;
@@ -78,6 +151,12 @@ body {
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+/* The marker you point at or choose lies above its neighbours, so its name can be read. */
+.pin:hover,
+.pin:focus-visible,
+.pin[aria-pressed='true'] {
+  z-index: 1;
 }
 
 /* Big round markers, as in the reference, in Nutifood green. White means the batch has not reached it yet. */
@@ -131,6 +210,20 @@ body {
   pointer-events: none;
   transition: opacity 0.15s;
 }
+/* The Viewer puts a name left of its marker where the right side is taken, and shows it where it has room. */
+.pin[data-side='left'] .pin-label {
+  left: auto;
+  right: 44px;
+}
+/* On a phone a long name wraps, so it fits beside a marker in the middle of the screen. */
+@media (width < 768px) {
+  .pin-label {
+    width: max-content;
+    max-width: calc(50vw - 35px);
+    line-height: 1.3;
+    white-space: normal;
+  }
+}
 
 /* Trace mode: checkpoints holding this batch's records get a yellow ring; the rest fade back. */
 .pin-layer[data-trace='1'] .pin:not([data-in-trace='1']) {
@@ -143,11 +236,51 @@ body {
     0 2px 7px rgb(15 23 42 / 0.45);
 }
 
-.pin-layer[data-detail='1'] .pin-label,
+.pin[data-name='1'] .pin-label,
 .pin:hover .pin-label,
-.pin:focus-visible .pin-label,
-.pin[aria-pressed='true'] .pin-label {
+.pin:focus-visible .pin-label {
   opacity: 1;
+}
+
+/* The chosen vehicle: corner marks around it, and a green label that points down at it. The Viewer moves both. */
+.vehicle-frame,
+.vehicle-label {
+  visibility: hidden;
+  pointer-events: none;
+}
+.vehicle-frame {
+  --mark: linear-gradient(#086d46 0 0);
+  background:
+    var(--mark) 0 0 / 14px 3px,
+    var(--mark) 0 0 / 3px 14px,
+    var(--mark) 100% 0 / 14px 3px,
+    var(--mark) 100% 0 / 3px 14px,
+    var(--mark) 0 100% / 14px 3px,
+    var(--mark) 0 100% / 3px 14px,
+    var(--mark) 100% 100% / 14px 3px,
+    var(--mark) 100% 100% / 3px 14px;
+  background-repeat: no-repeat;
+}
+.vehicle-label {
+  translate: -50% -50%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #086d46;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.3);
+}
+.vehicle-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% -1px;
+  border: 7px solid transparent;
+  border-top-color: #086d46;
+  border-bottom-width: 0;
 }
 
 /* Close-up part labels: a dot on the part, the name beside it. */
@@ -207,7 +340,8 @@ body {
   height: 3px;
   margin-top: -1.5px;
   border-radius: 2px;
-  background: #ffce02;
+  background: #086d46;
+  box-shadow: 0 0 0 1.5px #fff;
   transform-origin: 0 50%;
   rotate: atan2(var(--ly, 0px), var(--lx, 0px));
   pointer-events: none;
@@ -221,10 +355,10 @@ body {
   width: 18px;
   height: 18px;
   margin-top: -9px;
-  border: 4px solid #ffce02;
+  border: 4px solid #086d46;
   border-radius: 999px;
-  background: #0f172a;
-  box-shadow: 0 0 0 3px rgb(15 23 42 / 0.35);
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .walk-bubble[data-pointer='0'] .walk-leader {
@@ -294,7 +428,7 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important; /* any other value keeps a hidden button unfocusable for one more frame */
   }
 }
 
@@ -364,7 +498,8 @@ body {
   border-radius: 999px;
   animation: scan-ring 1.6s ease-out infinite;
 }
-.pin-layer[data-walk='1'] .batch-dot {
+.pin-layer[data-walk='1'] .batch-dot,
+.pin-layer[data-crowded='1'] .batch-dot {
   display: none;
 }
 
@@ -433,16 +568,4 @@ body {
 @keyframes uplink-fade {
   0%, 80% { opacity: 1; }
   100% { opacity: 0; }
-}
-
-/* Spotlight: dim everything around the free area beside the open panel. */
-.spotlight {
-  box-shadow:
-    0 0 0 3px rgb(255 255 255 / 0.9),
-    0 0 0 200vmax rgb(15 23 42 / 0.32);
-  animation: spotlight-in 0.35s ease-out;
-}
-@keyframes spotlight-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }

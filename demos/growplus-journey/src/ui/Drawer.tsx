@@ -1,20 +1,23 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { BATCH_ID, EVENTS, FARM_BATCH_ID, HOTSPOTS, IDS, LOTS, PRODUCT, stageById } from '../data/fixture';
-import { formatClock, formatDay, formatQuantity, formatTime, humanize } from '../data/format';
-import type { Hotspot, TraceEvent } from '../data/types';
+import { useEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
+import { BATCH_ID, EVENTS, FARM_BATCH_ID, HOTSPOTS, IDS, LOTS, PRODUCT, hotspotById } from '../data/fixture';
+import { eventName, formatClock, formatDay, formatQuantity, formatTime, humanize } from '../data/format';
+import type { Hotspot, HotspotId, TraceEvent } from '../data/types';
 import { eventsForHotspot, hotspotKpis, recordedEvents, traceCarton } from '../data/twin';
-import { canScan, isComplete, scenarioNowMs } from '../sim/clock';
-import { appStore, useApp, type Tab } from '../store';
-import { KindBadge, SourceLink, StatusBadge } from './Badges';
+import { canScan, scenarioNowMs } from '../sim/clock';
+import { appStore, panelSize, useApp, type Tab } from '../store';
+import { KindBadge, SourceLink, StatusBadge, TonePill } from './Badges';
 import { Chart } from './Chart';
+import { Icon } from './icons';
+import { ICON_BUTTON, PANEL_BODY, PANEL_BUTTON, PanelHead } from './PanelHead';
 import { PhonePreview, ScanResult } from './Phone';
 import { FoulingPanel, ForecastPanel } from './Research';
 import { PART_NAMES } from '../scene/layout';
 import { AI, APPLY, FACTS, RISKS, ROLE } from '../data/guide';
-import { GAP, LIST_WIDTH, drawerBox } from './sizes';
+import { isPhone, panelStyle } from './sizes';
 import { useViewport } from './useViewport';
 import { msg } from '../i18n';
 import { tx, useT } from './useT';
+import { VehicleCard } from './VehicleCard';
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'overview', label: msg('Overview') },
@@ -23,56 +26,42 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'ai', label: msg('✦ AI ideas') },
 ];
 
-/** Close the inspector and return keyboard focus to whatever opened it. */
-export function closeInspector() {
-  const s = appStore.getState();
-  const back = s.returnFocusId;
-  const sel = s.selected;
-  s.closeDrawer();
-  // Opened from the Explore list: bring the list back so focus returns to the same item.
-  if (back?.startsWith('list-')) s.toggleList(true);
-  requestAnimationFrame(() => {
-    const candidates = [back, sel && `pin-${sel}`, sel && `list-${sel}`, sel && `stage-${HOTSPOTS.find((h) => h.id === sel)?.stageId}`];
-    for (const id of candidates) {
-      const el = id ? document.getElementById(id) : null;
-      if (el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden') {
-        el.focus();
-        return;
-      }
-    }
-  });
-}
-
+/** The side panel for the selected checkpoint or vehicle: a floating card at the right, or a sheet at the bottom. */
 export function Drawer() {
-  const t = useT();
-  const open = useApp((s) => s.drawerOpen);
   const selected = useApp((s) => s.selected);
-  const tab = useApp((s) => s.tab);
-  const released = useApp((s) => s.released);
-  const speed = useApp((s) => s.speed);
-  const webgl = useApp((s) => s.webgl);
+  const vehicle = useApp((s) => s.vehicle);
+  const shown = useApp((s) => (s.drawerOpen ? (s.selected ?? s.vehicle) : null));
+  const opened = useApp((s) => s.opened);
+  const full = useApp((s) => panelSize(s) === 'full');
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { w, h } = useViewport();
 
   useEffect(() => {
-    // Opening moves focus into the inspector; stepping with its own ‹ › buttons keeps focus on them.
-    if (open && selected && !document.getElementById('inspector')?.contains(document.activeElement)) titleRef.current?.focus();
-  }, [open, selected]);
+    // Opening moves focus into the panel; its own ‹ › buttons keep the focus they have.
+    if (shown && !document.getElementById('inspector')?.contains(document.activeElement)) titleRef.current?.focus();
+  }, [shown, opened]);
 
-  if (!open || !selected) return null;
-  const hotspot = HOTSPOTS.find((x) => x.id === selected)!;
-  const stage = stageById(hotspot.stageId)!;
-  const events = eventsForHotspot(hotspot.id, released);
-  const latest = events[events.length - 1];
+  if (!shown) return null;
+  return (
+    <aside id="inspector" aria-labelledby="inspector-title" className={`hud panel absolute z-40 flex flex-col overflow-hidden [@media(max-height:499px)]:overflow-y-auto ${isPhone(w, h) && w < 640 ? 'rounded-b-none border-x-0' : ''}`} style={panelStyle(w, h, full)} data-testid="inspector">
+      {selected ? <CheckpointPanel id={selected} full={full} titleRef={titleRef} /> : <VehicleCard id={vehicle!} titleRef={titleRef} />}
+    </aside>
+  );
+}
+
+/** A checkpoint, small at first: its question and its readings. "More details" opens the four tabs at full height. */
+function CheckpointPanel({ id, full, titleRef }: { id: HotspotId; full: boolean; titleRef: RefObject<HTMLHeadingElement | null> }) {
+  const t = useT();
+  const tab = useApp((s) => s.tab);
+  const released = useApp((s) => s.released);
+  const no3d = useApp((s) => s.webgl === 'failed');
+  const { w, h } = useViewport();
+  const hotspot = hotspotById(id)!;
+  const events = eventsForHotspot(id, released);
+  const latest = events.at(-1);
   const st = appStore.getState();
-  const box = drawerBox(w, h);
-  const style =
-    box.side === 'left'
-      ? { left: webgl === 'failed' ? LIST_WIDTH + GAP * 2 : 0, width: box.width, top: 'var(--header-h)', bottom: 'var(--bar-h)' } // fallback: beside the docked list
-      : { left: 0, right: 0, height: box.height, bottom: 'var(--bar-h)' };
-  const idx = HOTSPOTS.findIndex((x) => x.id === hotspot.id);
+  const idx = HOTSPOTS.indexOf(hotspot);
   const step = (d: number) => st.select(HOTSPOTS[(idx + d + HOTSPOTS.length) % HOTSPOTS.length].id);
-  const simStatus = isComplete(released) ? t('Journey complete') : speed === 0 ? t('Paused') : t('Playing {speed}×', { speed });
 
   const onTabKey = (e: KeyboardEvent) => {
     const i = TABS.findIndex((x) => x.id === tab);
@@ -85,89 +74,165 @@ export function Drawer() {
   };
 
   return (
-    <aside
-      id="inspector"
-      aria-labelledby="inspector-title"
-      className={`absolute z-40 flex flex-col overflow-hidden bg-white shadow-2xl ring-1 ring-slate-200 ${box.side === 'left' ? 'border-r border-slate-200' : 'rounded-t-2xl'}`}
-      style={style}
-      data-testid="inspector"
-    >
-      <div className="flex items-center justify-between gap-2 bg-slate-100 px-4 py-1.5">
-        <span className="rounded-full bg-ink px-2.5 py-0.5 text-[12px] font-bold text-white" data-testid="inspector-stage">
-          {stage.index} · {t(stage.name)}
-        </span>
-        <div className="flex items-center gap-1">
-            <button type="button" aria-label={t('Previous checkpoint')} className="grid min-h-10 min-w-10 place-items-center rounded-md text-lg hover:bg-slate-100" onClick={() => step(-1)}>
-              ‹
-            </button>
-            <button type="button" aria-label={t('Next checkpoint')} className="grid min-h-10 min-w-10 place-items-center rounded-md text-lg hover:bg-slate-100" onClick={() => step(1)}>
-              ›
-            </button>
-            <button type="button" onClick={closeInspector} className="min-h-10 rounded-md px-3 text-sm font-bold text-ntf-green hover:bg-white" data-testid="inspector-close">
-              ✕ {t('Close')}
-            </button>
-        </div>
-      </div>
-      <div className="border-b border-slate-200 px-5 pb-3 pt-3">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-dairy-blue shadow ring-1 ring-slate-200" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
-            <path d="M9 24a6 6 0 0 1-.5-12A8 8 0 0 1 24 11a6.5 6.5 0 0 1-1 13z" />
-          </svg>
-        </span>
-        <h2 id="inspector-title" ref={titleRef} tabIndex={-1} className="mt-2 text-[26px] font-semibold leading-tight text-slate-700 outline-none">
-          {t(hotspot.name)}
-        </h2>
-        <p className="mt-1 text-[13.5px] font-semibold text-ntf-green">
-          {hotspot.stageId === 'farm'
-            ? tx('Fresh-milk lot {id}', { id: <b className="font-mono" data-testid="inspector-batch">{FARM_BATCH_ID}</b> })
-            : tx('Batch {id}', { id: <b className="font-mono" data-testid="inspector-batch">{BATCH_ID}</b> })}
-          <span className="mx-1 text-slate-400">·</span>
-          {latest ? t('Recorded {time}', { time: formatTime(latest.recordedAt) }) : t('Awaiting arrival')}
-          <span className="mx-1 text-slate-400">·</span>
-          {simStatus}
-        </p>
-      </div>
-      <div role="tablist" aria-label={t('Inspector views')} className="flex gap-0.5 overflow-x-auto border-b border-slate-200 px-2 pt-1" onKeyDown={onTabKey}>
-        {TABS.map((x) => (
-          <button
-            key={x.id}
-            id={`tab-${x.id}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === x.id}
-            aria-controls={`panel-${x.id}`}
-            tabIndex={tab === x.id ? 0 : -1}
-            onClick={() => st.setTab(x.id)}
-            className="-mb-px min-h-10 shrink-0 whitespace-nowrap border-b-[3px] border-transparent px-2 text-[12.5px] font-semibold text-slate-600 aria-selected:border-ntf-green aria-selected:text-ink"
-          >
-            {t(x.label)}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className="flex-1 overflow-y-auto px-4 py-3 outline-none" data-testid="inspector-panel">
-        {tab === 'overview' && <Overview hotspot={hotspot} />}
-        {tab === 'ai' && <AiTab hotspot={hotspot} />}
-        {tab === 'payload' && <Payload key={hotspot.id} hotspot={hotspot} events={events} />}
-        {tab === 'consumer' && (
+    <>
+      <PanelHead
+        stageId={hotspot.stageId}
+        icon="pin"
+        name={hotspot.name}
+        titleRef={titleRef}
+        line={
+          <span>
+            {hotspot.stageId === 'farm'
+              ? tx('Fresh-milk lot {id}', { id: <b className="font-mono" data-testid="inspector-batch">{FARM_BATCH_ID}</b> })
+              : tx('Batch {id}', { id: <b className="font-mono" data-testid="inspector-batch">{BATCH_ID}</b> })}
+          </span>
+        }
+        pill={<TonePill tone={latest ? 'green' : 'grey'}>{latest ? t('Recorded') : t('Awaiting arrival')}</TonePill>}
+        more={latest && <span>{formatTime(latest.recordedAt)}</span>}
+        buttons={
           <>
-            <PhonePreview highlight={hotspot.id} />
-            <p className="mt-3 text-[12.5px] text-slate-700">
-              {t('This is what a shopper sees for carton {carton}. Each sentence comes from one recorded event. The Data record tab shows the event behind each sentence.', { carton: IDS.carton })}
-            </p>
+            <button type="button" aria-label={t('Previous checkpoint')} className={ICON_BUTTON} onClick={() => step(-1)}>
+              <Icon name="left" size={18} />
+            </button>
+            <button type="button" aria-label={t('Next checkpoint')} className={ICON_BUTTON} onClick={() => step(1)}>
+              <Icon name="right" size={18} />
+            </button>
           </>
+        }
+      />
+      {full && (
+        <div role="tablist" aria-label={t('Inspector views')} className="flex shrink-0 gap-0.5 overflow-x-auto border-y border-slate-200 px-2" onKeyDown={onTabKey}>
+          {TABS.map((x) => (
+            <button
+              key={x.id}
+              id={`tab-${x.id}`}
+              role="tab"
+              type="button"
+              aria-selected={tab === x.id}
+              aria-controls={`panel-${x.id}`}
+              tabIndex={tab === x.id ? 0 : -1}
+              onClick={() => st.setTab(x.id)}
+              className="min-h-10 shrink-0 whitespace-nowrap border-b-[3px] border-transparent px-2 text-[12.5px] font-semibold text-slate-600 focus-visible:-outline-offset-3 aria-selected:border-ntf-green aria-selected:text-ink"
+            >
+              {t(x.label)}
+            </button>
+          ))}
+        </div>
+      )}
+      {full ? (
+        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className={`${PANEL_BODY} px-4 py-3`} data-testid="inspector-panel">
+          {tab === 'overview' && <Overview hotspot={hotspot} />}
+          {tab === 'ai' && <AiTab hotspot={hotspot} />}
+          {tab === 'payload' && <Payload hotspot={hotspot} events={events} />}
+          {tab === 'consumer' && (
+            <>
+              <PhonePreview highlight={hotspot.id} />
+              <p className="mt-3 text-[12.5px] text-slate-700">
+                {t('This is what a shopper sees for carton {carton}. Each sentence comes from one recorded event. The Data record tab shows the event behind each sentence.', { carton: IDS.carton })}
+              </p>
+            </>
+          )}
+        </div>
+      ) : (
+        <div tabIndex={0} role="group" aria-label={t('Summary')} className={`${PANEL_BODY} space-y-3 border-t border-slate-200 px-4 py-3 text-[13.5px] leading-snug`} data-testid="inspector-panel">
+          <p className="font-semibold text-ink">“{t(hotspot.question)}”</p>
+          {hotspot.id === 'carton-qr' && <ScanBox />}
+          {hotspot.stageId === 'farm' && <FarmNotice short={isPhone(w, h)} />}
+          <Kpis hotspot={hotspot} />
+        </div>
+      )}
+      <div className="flex shrink-0 gap-2 border-t border-slate-200 p-3">
+        {!no3d && (
+          <button type="button" className={PANEL_BUTTON} onClick={() => st.setShot('close')}>
+            <Icon name="search" size={17} /> {t('See it up close')}
+          </button>
         )}
+        <button
+          type="button"
+          id="more-details"
+          aria-expanded={full}
+          className={PANEL_BUTTON}
+          onClick={() => {
+            st.setFull(!full);
+            if (!full) requestAnimationFrame(() => document.getElementById(`tab-${tab}`)?.focus());
+          }}
+        >
+          <Icon name={full ? 'down' : 'up'} size={17} /> {full ? t('Fewer details') : t('More details')}
+        </button>
       </div>
-    </aside>
+    </>
+  );
+}
+
+function useStoryNow() {
+  const released = useApp((s) => s.released);
+  const halfSec = useApp((s) => Math.floor(s.simSec * 2)); // twice a second, not every frame
+  return scenarioNowMs(halfSec / 2, released);
+}
+
+/** The readings and checks of a checkpoint. The small panel leaves out the rule behind each check. */
+function Kpis({ hotspot, rules = false }: { hotspot: Hotspot; rules?: boolean }) {
+  const t = useT();
+  const released = useApp((s) => s.released);
+  return (
+    <ul className={rules ? 'mt-1 space-y-2' : 'divide-y divide-slate-200'} data-testid="kpis">
+      {hotspotKpis(hotspot.id, released, useStoryNow()).map((k) => (
+        <li key={k.label} className={rules ? 'rounded-xl border border-slate-200 px-3 py-2' : 'py-2 first:pt-0 last:pb-0'}>
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[12.5px] text-slate-600">{k.label}</span>
+            <StatusBadge status={k.status} />
+          </div>
+          <p className="font-semibold text-ink" data-testid="kpi-value">
+            {k.value}
+          </p>
+          {rules && k.rule && <p className="text-[12px] text-slate-600">{t('Rule used (pretend): {rule}', { rule: k.rule })}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** `short`: one line, so a phone's small sheet still has room for the readings. */
+function FarmNotice({ short = false }: { short?: boolean }) {
+  const t = useT();
+  return (
+    <p className="rounded-xl border-2 border-ntf-yellow bg-amber-50 px-3 py-2 text-[13px] font-semibold text-ink" data-testid="farm-banner">
+      {short ? t('Not in this carton, which uses milk powder.') : t('Not in this carton. This is Nutifood’s fresh-milk farm. GrowPLUS+ ready-to-drink is made from milk powder.')}
+    </p>
+  );
+}
+
+/** The carton's own action: scan it as a shopper would. */
+function ScanBox() {
+  const t = useT();
+  const released = useApp((s) => s.released);
+  const scanMessage = useApp((s) => s.scanMessage);
+  return (
+    <section className="rounded-xl border border-slate-300 p-3">
+      <button
+        type="button"
+        onClick={() => appStore.getState().simulateScan()}
+        disabled={!canScan(released)}
+        className="min-h-11 w-full rounded-xl bg-ntf-green px-3 font-semibold text-white hover:bg-ntf-green-dark disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-700"
+      >
+        {t('Simulate scan')}
+      </button>
+      <p className="mt-1.5 text-[12.5px] text-slate-700" role="status" data-testid="scan-message">
+        {scanMessage ? t(scanMessage) : canScan(released) ? t('Works locally with no phone camera. Repeating it shows the same record.') : t('Available once the carton is on the store shelf.')}
+      </p>
+      {released.includes('evt-consumer-scan-01') && (
+        <div className="mt-2">
+          <ScanResult scanned />
+        </div>
+      )}
+    </section>
   );
 }
 
 function Overview({ hotspot }: { hotspot: Hotspot }) {
   const t = useT();
   const released = useApp((s) => s.released);
-  const halfSec = useApp((s) => Math.floor(s.simSec * 2));
-  const scanMessage = useApp((s) => s.scanMessage);
-  const now = scenarioNowMs(halfSec / 2, released);
-  const kpis = hotspotKpis(hotspot.id, released, now);
+  const now = useStoryNow();
   return (
     <div className="space-y-3 text-[13.5px] leading-relaxed text-slate-800">
       <section>
@@ -179,31 +244,8 @@ function Overview({ hotspot }: { hotspot: Hotspot }) {
         <p className="font-semibold text-ink">“{t(hotspot.question)}”</p>
       </section>
       {/* The carton's main action sits near the top, so it is on screen without scrolling. */}
-      {hotspot.id === 'carton-qr' && (
-        <section className="rounded-lg border border-slate-300 p-3">
-          <button
-            type="button"
-            onClick={() => appStore.getState().simulateScan()}
-            disabled={!canScan(released)}
-            className="min-h-11 w-full rounded-lg bg-ntf-green px-3 font-semibold text-white hover:bg-ntf-green-dark disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
-          >
-            {t('Simulate scan')}
-          </button>
-          <p className="mt-1.5 text-[12.5px] text-slate-700" role="status" data-testid="scan-message">
-            {scanMessage ? t(scanMessage) : canScan(released) ? t('Works locally with no phone camera. Repeating it shows the same record.') : t('Available once the carton is on the store shelf.')}
-          </p>
-          {released.includes('evt-consumer-scan-01') && (
-            <div className="mt-2">
-              <ScanResult scanned />
-            </div>
-          )}
-        </section>
-      )}
-      {hotspot.stageId === 'farm' && (
-        <p className="rounded-lg border-2 border-ntf-yellow bg-amber-50 px-3 py-2 text-[13px] font-semibold text-ink" data-testid="farm-banner">
-          {t('Not in this carton. This is Nutifood’s fresh-milk farm. GrowPLUS+ ready-to-drink is made from milk powder.')}
-        </p>
-      )}
+      {hotspot.id === 'carton-qr' && <ScanBox />}
+      {hotspot.stageId === 'farm' && <FarmNotice />}
       {FACTS[hotspot.id] && (
         <section>
           <h3 className="text-[12px] font-bold uppercase tracking-wide text-slate-600">{t('Real facts from Nutifood and the press')}</h3>
@@ -218,27 +260,14 @@ function Overview({ hotspot }: { hotspot: Hotspot }) {
       )}
       <section>
         <h3 className="text-[12px] font-bold uppercase tracking-wide text-slate-600">{t('The check')}</h3>
-        <ul className="mt-1 space-y-2" data-testid="kpis">
-          {kpis.map((k) => (
-            <li key={k.label} className="rounded-lg border border-slate-200 px-3 py-2">
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-[12.5px] text-slate-600">{k.label}</span>
-                <StatusBadge status={k.status} />
-              </div>
-              <p className="font-semibold text-ink" data-testid="kpi-value">
-                {k.value}
-              </p>
-              {k.rule && <p className="text-[12px] text-slate-600">{t('Rule used (pretend): {rule}', { rule: k.rule })}</p>}
-            </li>
-          ))}
-        </ul>
+        <Kpis hotspot={hotspot} rules />
       </section>
       <section className="rounded-lg border-2 border-ntf-green px-3 py-2" data-testid="apply">
         <h3 className="text-[12px] font-bold uppercase tracking-wide text-ntf-green">{t('Apply it to your product')}</h3>
         <p className="mt-1 text-[13px]"><b>{t('Record:')}</b> {t(APPLY[hotspot.id].record)}</p>
         <p className="text-[13px]"><b>{t('ID:')}</b> {t(APPLY[hotspot.id].id)}</p>
         <p className="text-[13px]"><b>{t('Check:')}</b> {t(APPLY[hotspot.id].check)}</p>
-        <button type="button" onClick={() => appStore.getState().openLearn('build')} className="mt-1.5 text-[13px] font-semibold text-dairy-blue underline">
+        <button type="button" onClick={() => appStore.getState().openLearn('build')} className="mt-1.5 min-h-6 text-[13px] font-semibold text-dairy-blue underline">
           {t('See the full checklist')}
         </button>
       </section>
@@ -247,7 +276,7 @@ function Overview({ hotspot }: { hotspot: Hotspot }) {
           <h3 className="text-[12px] font-bold uppercase tracking-wide text-ntf-red">{t('Risk #{rank} in the chain: {title}', { rank: r.rank, title: t(r.title) })}</h3>
           <p className="mt-1">{t(r.why)}</p>
           <p className="mt-1"><b>{t('Affects:')}</b> {t(r.affects)}</p>
-          <button type="button" onClick={() => appStore.getState().openLearn('risks')} className="mt-1 font-semibold text-dairy-blue underline">
+          <button type="button" onClick={() => appStore.getState().openLearn('risks')} className="mt-1 min-h-6 font-semibold text-dairy-blue underline">
             {t('See the evidence and all risks')}
           </button>
         </section>
@@ -262,7 +291,7 @@ function Overview({ hotspot }: { hotspot: Hotspot }) {
               quotes: ROLE.duties.filter((d) => d.fits === hotspot.id).map((d) => `“${d.quote}”`).join(' '),
             })}
           </p>
-          <button type="button" onClick={() => appStore.getState().openLearn('role')} className="mt-1 font-semibold text-dairy-blue underline">
+          <button type="button" onClick={() => appStore.getState().openLearn('role')} className="mt-1 min-h-6 font-semibold text-dairy-blue underline">
             {t('How this role fits the whole chain')}
           </button>
         </section>
@@ -288,9 +317,6 @@ function Overview({ hotspot }: { hotspot: Hotspot }) {
             <li key={n}>{t(n)}</li>
           ))}
         </ul>
-        <button type="button" onClick={() => appStore.getState().setShot('close')} className="mt-2 min-h-10 rounded-lg bg-ink px-3 text-sm font-semibold text-white hover:bg-slate-700">
-          {t('See it up close')}
-        </button>
       </section>
       <p className="text-[12.5px] text-slate-600">{t('In the scene: {modelled}', { modelled: t(hotspot.modelled) })}</p>
     </div>
@@ -309,7 +335,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Payload({ hotspot, events }: { hotspot: Hotspot; events: TraceEvent[] }) {
   const t = useT();
   const released = useApp((s) => s.released);
-  const [pick, setPick] = useState<string | null>(null);
+  const pick = useApp((s) => s.record);
   const expected = EVENTS.filter((e) => e.hotspotId === hotspot.id).length;
   if (!events.length)
     return (
@@ -319,7 +345,7 @@ function Payload({ hotspot, events }: { hotspot: Hotspot; events: TraceEvent[] }
         <p className="mt-1 text-slate-700">{t('When it arrives: {explanation}', { explanation: t(hotspot.explanation) })}</p>
       </div>
     );
-  const e = events.find((x) => x.eventId === pick) ?? events[events.length - 1];
+  const e = events.find((x) => x.eventId === pick) ?? events.at(-1)!;
   const trace = traceCarton(IDS.carton, recordedEvents(released));
   const showTrace = ['aseptic-filler', 'rfid-dock-gate', 'receiving-scanner', 'smart-shelf', 'carton-qr', 'shopper-phone'].includes(hotspot.id);
   const L = e.links ?? {};
@@ -332,10 +358,10 @@ function Payload({ hotspot, events }: { hotspot: Hotspot; events: TraceEvent[] }
               key={x.eventId}
               type="button"
               aria-pressed={x.eventId === e.eventId}
-              onClick={() => setPick(x.eventId)}
+              onClick={() => appStore.getState().setRecord(x.eventId)}
               className="min-h-9 rounded-md border border-slate-300 px-2 text-[12px] font-medium hover:bg-slate-100 aria-pressed:border-dairy-blue aria-pressed:bg-dairy-blue aria-pressed:text-white"
             >
-              {t(humanize(x.type.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())))} · {formatClock(x.recordedAt)}
+              {t(eventName(x.type))} · {formatClock(x.recordedAt)}
             </button>
           ))}
         </div>
@@ -347,7 +373,7 @@ function Payload({ hotspot, events }: { hotspot: Hotspot; events: TraceEvent[] }
       )}
       <div className="mb-1 flex items-center gap-2">
         <KindBadge kind="observed" />
-        <span className="font-semibold text-ink">{t(humanize(e.type.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())))}</span>
+        <span className="font-semibold text-ink">{t(eventName(e.type))}</span>
       </div>
       <dl data-testid="payload-fields">
         <Field label={t('Recorded')}>{formatTime(e.recordedAt)}</Field>
@@ -452,7 +478,7 @@ function Payload({ hotspot, events }: { hotspot: Hotspot; events: TraceEvent[] }
             {trace.links.map((l) => (
               <li key={l.label} className="flex items-start gap-2">
                 <span
-                  className={`mt-0.5 shrink-0 rounded px-1.5 text-[11px] font-bold ${l.status === 'linked' ? 'bg-fresh-green text-white' : l.status === 'gap' ? 'bg-ntf-red text-white' : 'border border-dashed border-slate-400 text-slate-600'}`}
+                  className={`mt-0.5 shrink-0 rounded-full px-2 text-[11.5px] font-semibold ${l.status === 'linked' ? 'bg-emerald-100 text-emerald-950' : l.status === 'gap' ? 'bg-red-100 text-red-950' : 'bg-slate-200/70 text-slate-700'}`}
                 >
                   {l.status === 'linked' ? t('Linked') : l.status === 'gap' ? t('Gap') : t('Pending')}
                 </span>
@@ -474,7 +500,7 @@ function Payload({ hotspot, events }: { hotspot: Hotspot; events: TraceEvent[] }
         </section>
       )}
       <details className="mt-3">
-        <summary className="cursor-pointer text-[12px] font-bold uppercase tracking-wide text-slate-600">{t('Show the raw record (JSON)')}</summary>
+        <summary className="cursor-pointer py-1 text-[12px] font-bold uppercase tracking-wide text-slate-600">{t('Show the raw record (JSON)')}</summary>
         <pre className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-ink p-3 font-mono text-[11.5px] leading-snug text-slate-100" data-testid="event-json">
           {JSON.stringify(e, null, 2)}
         </pre>

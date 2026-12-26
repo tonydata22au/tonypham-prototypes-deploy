@@ -31,7 +31,7 @@ function checklistText(): string {
 const show = (id: HotspotId) => {
   const st = appStore.getState();
   st.openLearn(null);
-  st.select(id, `list-${id}`);
+  st.select(id, `pin-${id}`);
 };
 
 /** Learn: a checklist for your own product, the ranked risks, and where the planner role fits. */

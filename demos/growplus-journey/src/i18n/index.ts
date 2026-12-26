@@ -21,6 +21,9 @@ export function t(en: string, vars?: Record<string, string | number>): string {
   return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s;
 }
 
+/** The Vietnamese text whatever the current language, so search finds both names. */
+export const viOf = (en: string) => dict[en] ?? en;
+
 /** Marks English text for translation without translating it yet, for lists defined outside a component. */
 export const msg = (en: string) => en;
 

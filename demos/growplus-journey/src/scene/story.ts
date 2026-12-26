@@ -3,6 +3,7 @@
 // replay identically when the viewer seeks; background loops (the depot forklift, a few walkers) follow
 // ambient time and never touch the batch.
 import * as THREE from 'three';
+import { TANKER_GONE, TRIPS } from '../data/vehicles';
 import { SITES, SPOTS } from './layout';
 import { FORK, M, animatePerson, box, cartonMaterials, cyl, group, makeForklift, makePerson, mat, setForklift, setVehicle, shadow, type Act, type Pose, type VehicleParts } from './models';
 import { atKeys, atMoves, lerp, pulse, resolveKeys, smooth, type Key, type Move, type XZ } from './motion';
@@ -388,6 +389,7 @@ export function buildStory(r: StoryRefs) {
 
   return {
     shopper,
+    lifts: { 'intake-forklift': intakeLift, 'goods-forklift': fgLift, 'depot-forklift': depotLift },
     /** Where the batch is at batch time `sim`, for its marker and the walkthrough camera. */
     batchAt(sim: number, out: THREE.Vector3): THREE.Vector3 {
       if (sim < 10.62) return out.copy(r.powderTruck.position).setY(3.9);
@@ -410,9 +412,9 @@ export function buildStory(r: StoryRefs) {
       act(farmhand, farmStart, farmMoves, sim, 0.12, { reach: pulse(-1.5, -0.55, sim) });
       r.valve.rotation.z = smooth(-1.4, -0.65, sim) * Math.PI * 2;
       // Tanker and powder truck on their roads.
-      setVehicle(r.tanker, { dist: drive(r.tanker, r.curves.tanker, 2, 12, sim) });
-      r.tanker.visible = sim < 11.6;
-      setVehicle(r.powderTruck, { dist: drive(r.powderTruck, r.curves.powder, 2, 10, sim) });
+      setVehicle(r.tanker, { dist: drive(r.tanker, r.curves.tanker, ...TRIPS['farm-tanker'], sim) });
+      r.tanker.visible = sim < TANKER_GONE;
+      setVehicle(r.powderTruck, { dist: drive(r.powderTruck, r.curves.powder, ...TRIPS['powder-truck'], sim) });
 
       // Intake.
       runForklift(intakeLift, intakeKeys, sim, FLOOR, sim >= 10.62 && sim < 11.9);
@@ -472,7 +474,7 @@ export function buildStory(r: StoryRefs) {
       else inVehicle(r.linehaul, fg.g, truckLocal, truckYaw);
       shown(fg.top, sim < 41.3);
       // The linehaul: curtains open for loading, then the drive, the back-in and the rear doors at the depot.
-      const lhDist = sim < 40.5 ? drive(r.linehaul, r.curves.linehaul, 37.5, 40.5, sim) : r.curves.linehaul.getLength() + drive(r.linehaul, backIn, 40.5, 41.1, sim, true);
+      const lhDist = sim < 40.5 ? drive(r.linehaul, r.curves.linehaul, ...TRIPS['depot-truck'], sim) : r.curves.linehaul.getLength() + drive(r.linehaul, backIn, 40.5, 41.1, sim, true);
       setVehicle(r.linehaul, { dist: lhDist, curtains: Math.min(smooth(35.3, 35.5, sim), 1 - smooth(37.3, 37.5, sim)), doors: smooth(41.1, 41.3, sim) });
 
       // The tracked case from the depot dock to the van.
@@ -499,7 +501,7 @@ export function buildStory(r: StoryRefs) {
         r.trackedCase.rotation.y = loader.rotation.y;
       }
       const sideDoor = Math.max(Math.min(smooth(44.3, 44.5, sim), 1 - smooth(44.9, 45.05, sim)), Math.min(smooth(53.4, 53.6, sim), 1 - smooth(54.15, 54.35, sim)));
-      setVehicle(r.van, { dist: drive(r.van, r.curves.van, 45.1, 53, sim), sideDoors: sideDoor });
+      setVehicle(r.van, { dist: drive(r.van, r.curves.van, ...TRIPS['delivery-van'], sim), sideDoors: sideDoor });
       if (sim >= 44.85) inVehicle(r.van, r.trackedCase, vanCase, 0);
 
       // Store: fetch the case, put it on the counter, scan it, stock the shelf.

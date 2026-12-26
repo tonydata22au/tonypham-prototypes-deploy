@@ -14,10 +14,15 @@ describe('translations', () => {
     expect(missing).toEqual([]);
   });
 
+  it('calls the depot a depot, never "DC", which no text explains', () => {
+    const keys = [...dataKeys(), ...Object.values(sources).flatMap((src) => [...literalKeys(src)])];
+    expect(keys.filter((k) => /\bDC\b/.test(k))).toEqual([]);
+  });
+
   it('keeps English as the default and fills placeholders in both languages', () => {
-    expect(t('{n} of {total} batch events recorded', { n: 3, total: 15 })).toBe('3 of 15 batch events recorded');
+    expect(t('{n} of {total} checkpoints recorded', { n: 3, total: 15 })).toBe('3 of 15 checkpoints recorded');
     applyLang('vi');
-    expect(t('{n} of {total} batch events recorded', { n: 3, total: 15 })).toMatch(/3.*15/);
+    expect(t('{n} of {total} checkpoints recorded', { n: 3, total: 15 })).toMatch(/3.*15/);
     expect(t('A sentence with no translation')).toBe('A sentence with no translation');
   });
 

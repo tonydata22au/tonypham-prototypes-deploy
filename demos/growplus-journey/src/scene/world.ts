@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { msg } from '../i18n';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { HotspotId } from '../data/types';
-import { ANCHORS, CLOUD, CROSSING, FIELDS, MEDIUM_SPAN, ROUTES, SITES, SPOTS } from './layout';
+import type { VehicleId } from '../data/vehicles';
+import { ANCHORS, CLOUD, CROSSING, FIELDS, MEDIUM_SPAN, PARKED_TRUCKS, RIDERS, ROUTES, SHOP_BIKES, SITES, SPOTS } from './layout';
+import { buildExteriors, gableRoof, hall, ribs, roofing, type Building } from './exterior';
 import { buildStory } from './story';
 import {
   CARTON,
@@ -23,32 +25,46 @@ import {
   makePerson,
   makeMotorbike,
   makeSign,
+  rbox,
   type Pose,
   makePhone,
   makeTank,
   makeVehicle,
   mat,
   pipe,
+  liveryTexture,
+  seeThrough,
   shadow,
   shelfLabelTexture,
 } from './models';
 
 export interface World {
   scene: THREE.Scene;
+  /** What a click can hit: each carries a `hotspotId` or a `vehicleId` in its userData. */
   pickables: THREE.Object3D[];
+  /** A vehicle's model. Its `userData.box` is its size in its own coordinates. */
+  vehicle(id: VehicleId): THREE.Object3D;
   anchor(id: HotspotId, out: THREE.Vector3): THREE.Vector3;
   batchMarker(sim: number, out: THREE.Vector3): THREE.Vector3;
   /** World position of close-up part label i (names in PART_NAMES), or null if there is none. */
   part(id: HotspotId, i: number, out: THREE.Vector3): THREE.Vector3 | null;
   update(ambient: number, sim: number, released: ReadonlySet<string>, ambientDt: number): void;
+  /** Open or close the two factory buildings; they fade over a few frames of update(). */
+  openUp(open: Record<Building, boolean>): void;
+  /** Far things fade into the background from the low angle. The camera stands `distance` metres from its subject. */
+  haze(distance: number, low: number): void;
   pulse(id: HotspotId): void;
-  select(id: HotspotId | null): void;
+  /** Ring a checkpoint, and turn a vehicle's body to glass. */
+  select(id: HotspotId | null, vehicle: VehicleId | null): void;
   /** Trace mode: draw the batch's path as a bright line over everything; null removes it. */
   setTrace(legs: Array<Array<[number, number]>> | null, overlay?: boolean): void;
   /** Redraw text painted into the scene (signs, the phone screen) in the current language. */
   relabel(): void;
   dispose(): void;
 }
+
+const GROUND = '#E9EEF7'; // the ground as the light makes it look, so its far end fades out without an edge
+const PAVEMENT = '#E9EDF4';
 
 const V = (p: readonly number[]) => new THREE.Vector3(p[0], p[1], p[2]);
 const smooth = (a: number, b: number, x: number) => {
@@ -90,28 +106,14 @@ function road(curve: THREE.Curve<THREE.Vector3>, width: number): THREE.Group {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setIndex(idx);
-  const ribbon = new THREE.Mesh(geo, mat('#8A8F96', { rough: 1, side: THREE.DoubleSide }));
+  const ribbon = new THREE.Mesh(geo, mat('#C3CDDC', { rough: 1, side: THREE.DoubleSide }));
   ribbon.receiveShadow = true;
-  const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.02, 0.9), mat('#FBFAF7'), dashes.length);
+  const dash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.02, 0.9), mat('#FFFFFF'), dashes.length);
   dashes.forEach((m, i) => dash.setMatrixAt(i, m));
   return group(ribbon, dash);
 }
 
 /** Gable roof for a w × d footprint whose eaves sit at height h. */
-function gable(w: number, d: number, h: number, rise: number, m: THREE.Material) {
-  const half = d / 2;
-  const len = Math.hypot(half, rise);
-  const ang = Math.atan2(rise, half);
-  const g = new THREE.Group();
-  for (const s of [-1, 1]) {
-    const p = box(w + 0.4, 0.15, len + 0.3, m, 0, 0, 0);
-    p.position.set(0, h + rise / 2, (s * half) / 2);
-    p.rotation.x = s * ang;
-    g.add(p);
-  }
-  return g;
-}
-
 export function buildWorld(renderer: THREE.WebGLRenderer): World {
   const scene = new THREE.Scene();
   const signs = new Set<THREE.Group>();
@@ -121,18 +123,22 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   const traceMat = new THREE.MeshBasicMaterial({ color: '#FFCE02', depthTest: false, transparent: true, opacity: 0.92 });
   const routeMat = new THREE.MeshBasicMaterial({ color: '#FFCE02' });
   scene.add(traceGroup);
-  scene.background = new THREE.Color('#ECE7DD'); // light warm grey, as in flat isometric illustration
+  scene.background = new THREE.Color(GROUND);
+  const fog = new THREE.Fog(GROUND);
+  scene.fog = fog;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = env;
-  scene.environmentIntensity = 0.32;
+  scene.environmentIntensity = 0.5;
   const pickables: THREE.Object3D[] = [];
   const textures: THREE.Texture[] = [];
+  const rib = ribs(); // sheet-metal ribs for the farm's barn and sheds
+  textures.push(rib);
 
-  // Warm daylight from one direction, soft contact shadows, a limited shadow budget.
-  scene.add(new THREE.HemisphereLight('#FFF8EE', '#C9C1B2', 0.62));
-  const sun = new THREE.DirectionalLight('#FFF0D8', 3.1);
-  sun.position.set(-55, 110, 55);
+  // Daylight from one direction, soft contact shadows, a limited shadow budget.
+  scene.add(new THREE.HemisphereLight('#FFFFFF', '#C9D2E4', 0.8));
+  const sun = new THREE.DirectionalLight('#FFFDF8', 3);
+  sun.position.set(-85, 95, 40);
   sun.target.position.set(-6, 0, 2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -140,10 +146,10 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.05;
   sun.shadow.radius = 3;
-  sun.shadow.intensity = 0.5; // soft, light shadows: shapes stay readable without dark smudges in close-ups
+  sun.shadow.intensity = 1; // soft, light shadows: shapes stay readable without dark smudges in close-ups
   scene.add(sun, sun.target);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), mat('#ECE7DD', { rough: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), mat('#DDE4F1', { rough: 1 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -176,19 +182,19 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   const treeSpots: Array<[number, number, number]> = [
     [-84, 10, 1], [-84, 16, 1.2], [-84, 23, 0.9], [-84, 30, 1.1], [-80, 6, 1], [-72, 5.5, 1.2], [-62, 5, 0.9], [-52, 5.2, 1.1],
     [-86, 36, 1], [-60, 41, 1.1], [-70, 41, 0.9], [-44, 22, 1], [-40, 14, 1.2], [-41, 2, 0.9], [-30, -2, 1.1], [-18, -3.5, 1],
-    [-24, 38, 1.1], [-12, 36, 0.9], [-4, 33, 1.2], [8, 26, 1], [9, 15, 1.1], [13, 2, 0.9], [-22, -14, 1], [-24, -24, 1.2],
+    [-58, 46, 1.1], [-46, -22, 0.9], [-34, -26, 1.2], [6, -36, 1], [-8, -34, 1.1], [14, 2, 0.9], [-22, -14, 1], [-24, -24, 1.2],
     [16, -31, 1.1], [24, -27, 0.9], [26, -18, 1], [14, -16, 0.8], [30, -28, 1.1], [44, -27, 0.9], [60, -28, 1.1], [62, -16, 1],
     [50, -2, 1], [40, 0, 1.1], [24, 2, 0.9], [-50, 44, 1],
   ];
   {
-    const trunks = new THREE.InstancedMesh(TREE.trunk, mat('#8A5A3B'), treeSpots.length);
+    const trunks = new THREE.InstancedMesh(TREE.trunk, mat('#8B6B52'), treeSpots.length);
     const crowns = new THREE.InstancedMesh(TREE.crown, mat('#FFFFFF', { rough: 0.95 }), treeSpots.length);
-    const shades = ['#5DAE3B', '#4E9F35', '#78C04A', '#3F8F2F'].map((c) => new THREE.Color(c));
+    const shades = ['#5FAE62', '#54A35A', '#74BC6C', '#4B9655'].map((c) => new THREE.Color(c));
     const m = new THREE.Matrix4();
     treeSpots.forEach(([x, z, s], i) => {
-      m.makeScale(s, s, s).setPosition(x, 0.7 * s, z);
+      m.makeScale(s, s, s).setPosition(x, 0.9 * s, z);
       trunks.setMatrixAt(i, m);
-      m.makeScale(s, s * 1.15, s).setPosition(x, 2.1 * s, z);
+      m.makeScale(s, s, s).setPosition(x, 3.1 * s, z);
       crowns.setMatrixAt(i, m);
       crowns.setColorAt(i, shades[i % shades.length]);
     });
@@ -229,9 +235,20 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
       const rail = box(x1 === x0 ? 0.08 : len, 0.08, x1 === x0 ? len : 0.08, mat('#B08D6B'), cx + (x0 + x1) / 2, 0.85, cz + (z0 + z1) / 2);
       scene.add(rail);
     }
-    // Barn: earth tones, gable roof.
-    const barn = group(box(8.5, 4.4, 6.8, mat('#C0392B'), 0, 0, 0), box(2.4, 3.2, 0.05, mat('#FFFFFF'), 0, 0, 3.43), box(0.18, 3.3, 0.06, mat('#FFFFFF'), -1.25, 0, 3.44), box(0.18, 3.3, 0.06, mat('#FFFFFF'), 1.25, 0, 3.44));
-    barn.add(gable(8.5, 6.8, 4.4, 2.4, mat('#8C6A4F')));
+    // Barn: red sheet metal under the same ribbed green roof as the other sites, with a braced door.
+    const red = '#C0392B';
+    const barn = group(
+      hall({ x: 0, z: 0, w: 8.5, d: 6.8, eaves: 4.4, rise: 2.4, ridge: 'x', front: red, side: red }, rib, 0),
+      box(2.6, 3.3, 0.06, M.white(), 0, 0, 3.72),
+      box(2.3, 3.1, 0.04, mat('#9B2C22'), 0, 0, 3.75),
+      box(0.06, 1.1, 1.1, M.white(), 4.57, 4.4, 0), // hayloft window in the gable end
+      box(0.04, 0.8, 0.8, M.ink(), 4.61, 4.55, 0),
+    );
+    for (const lean of [-0.64, 0.64]) {
+      const brace = box(0.14, 3.6, 0.03, M.white(), 0, -0.25, 3.79);
+      brace.rotation.z = lean;
+      barn.add(brace);
+    }
     barn.position.set(cx - 12.2, 0.12, cz - 10.2);
     scene.add(shadow(barn));
     // Herd.
@@ -249,12 +266,10 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     const [sx, , sz] = SPOTS.milkingShed;
     const shed = new THREE.Group();
     shed.add(box(9, 0.2, 7, mat('#D8D5CE'), 0, 0.12, 0));
-    for (const [px, pz] of [
-      [-4.3, -3.3], [4.3, -3.3], [-4.3, 3.3], [4.3, 3.3], [0, -3.3],
-    ])
-      shed.add(box(0.25, 3.7, 0.25, M.white(), px, 0.3, pz));
+    // The half roof covers the back of the shed; its three posts reach up into it.
+    for (const px of [-4.3, 0, 4.3]) shed.add(box(0.25, 3.95, 0.25, M.white(), px, 0.3, -3.3));
     shed.add(box(9, 1.1, 0.2, M.paleWall(), 0, 0.3, -3.4));
-    const roof = box(9.6, 0.15, 4.2, mat('#A33B2E'), 0, 0, 0);
+    const roof = roofing(rib, 9.6, 4.2);
     roof.position.set(0, 4.05, -1.6);
     roof.rotation.x = 0.16;
     shed.add(roof);
@@ -293,7 +308,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     // Raw-milk chilling silo: cooling jacket, ladder, sensor, outlet valve and tanker hose.
     const [ox, , oz] = SPOTS.silo;
     const silo = makeTank(1.5, 6.2, 0.6);
-    for (const y of [1.6, 2.8, 4.0, 5.2]) silo.add(cyl(1.56, 0.32, mat('#AFC4D6', { metal: 0.6, rough: 0.35 }), 0, y, 0, 32));
+    for (const y of [1.6, 2.8, 4.0, 5.2]) silo.add(cyl(1.56, 0.32, y === 5.2 ? M.roof() : mat('#AFC4D6', { metal: 0.6, rough: 0.35 }), 0, y, 0, 32));
     for (let y = 0.9; y < 6.6; y += 0.45) silo.add(box(0.05, 0.05, 0.5, M.darkSteel(), 1.62, y, 0));
     silo.add(box(0.05, 6.0, 0.05, M.darkSteel(), 1.62, 0.6, -0.25), box(0.05, 6.0, 0.05, M.darkSteel(), 1.62, 0.6, 0.25));
     silo.add(box(0.22, 0.3, 0.12, M.blue(), -0.6, 2.2, 1.5)); // sensor S-01
@@ -337,8 +352,8 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     scene.add(box(1.0, 0.02, 20, mat('#D3DAE2'), cx - 8.5, 0.27, cz)); // walkway
     // Back walls stay up; camera-facing walls are cut to knee height so the line is visible.
     const wall = mat('#F4F6F8', { rough: 0.9 });
-    scene.add(box(30.4, 12, 0.4, wall, cx, 0.25, cz - 11), box(0.4, 12, 22.4, wall, cx - 15, 0.25, cz));
-    scene.add(box(30.4, 0.8, 0.44, M.green(), cx, 10.6, cz - 11), box(0.44, 0.8, 22.4, M.green(), cx - 15, 10.6, cz), box(30.4, 0.18, 0.46, M.yellow(), cx, 10.45, cz - 11), box(0.46, 0.18, 22.4, M.yellow(), cx - 15, 10.45, cz));
+    scene.add(box(14.4, 8, 0.4, wall, cx - 8, 0.25, cz - 11), box(16.4, 6, 0.4, wall, cx + 7, 0.25, cz - 11), box(0.4, 8, 22.4, wall, cx - 15, 0.25, cz));
+    scene.add(box(14.4, 0.5, 0.44, M.roof(), cx - 8, 7.8, cz - 11), box(16, 0.5, 0.44, M.roof(), cx + 7.2, 5.8, cz - 11), box(0.44, 0.5, 22.4, M.roof(), cx - 15, 7.8, cz));
     const cut = mat('#475569');
     for (const [x0, x1] of [
       [-15, -14.6],
@@ -354,17 +369,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     }
     for (let x = -9; x <= 15; x += 6) scene.add(box(0.5, 3.0, 0.5, wall, cx + x, 0.25, cz + 11), box(0.52, 0.06, 0.52, cut, cx + x, 3.25, cz + 11));
     for (let z = -2; z <= 10; z += 6) scene.add(box(0.5, 3.0, 0.5, wall, cx + 15, 0.25, cz + z), box(0.52, 0.06, 0.52, cut, cx + 15, 3.25, cz + z));
-    // Sawtooth roof over the back third only: a silhouette no other building has.
-    const roofMat = mat('#AEB9C4', { rough: 0.6, metal: 0.2 });
-    for (let i = 0; i < 3; i++) {
-      const z0 = -11 + i * 2.7;
-      const len = Math.hypot(2.7, 1.4);
-      const p = box(30.6, 0.16, len, roofMat, 0, 0, 0);
-      p.position.set(cx, 12.25 + 0.7, cz + z0 + 1.35);
-      p.rotation.x = Math.atan2(1.4, 2.7);
-      scene.add(p, box(30.6, 1.4, 0.06, M.glass(), cx, 12.25, cz + z0));
-    }
-    const stack = group(cyl(0.85, 21, wall, 0, 0, 0, 20), cyl(0.89, 0.9, M.green(), 0, 18.8, 0, 20), cyl(0.89, 0.3, M.yellow(), 0, 18.5, 0, 20));
+    const stack = group(cyl(0.7, 14, wall, 0, 0, 0, 24), cyl(0.74, 1.2, M.roof(), 0, 11.6, 0, 24));
     stack.position.set(cx - 13.2, 0.25, cz - 9.4);
     scene.add(shadow(stack));
     const warehouse = new THREE.Group(); // ingredient lots: powder bags on pallets, quarantine, scale, sampling bench
@@ -541,8 +546,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     const wall = mat('#DDE6EE', { rough: 0.85 });
     const cut = mat('#475569');
     fg.add(box(9, 0.25, 10, mat('#D6D6D2'), fx0, 0, fz0), box(8.6, 0.02, 9.6, mat('#ECECE9'), fx0, 0.25, fz0));
-    fg.add(box(9, 7, 0.35, wall, fx0, 0.25, fz0 - 5), box(0.35, 7, 10, wall, fx0 - 4.5, 0.25, fz0));
-    fg.add(box(9.2, 0.35, 4, mat('#3B4A5C', { rough: 0.6 }), fx0, 7.25, fz0 - 3), box(9.2, 0.6, 0.2, M.green(), fx0, 6.6, fz0 - 1.05), box(9.2, 0.16, 0.22, M.yellow(), fx0, 6.45, fz0 - 1.05));
+    fg.add(box(9, 5.4, 0.35, wall, fx0, 0.25, fz0 - 5), box(0.35, 5.4, 10, wall, fx0 - 4.5, 0.25, fz0));
     fg.add(box(9, 1.0, 0.35, wall, fx0, 0.25, fz0 + 5), box(9.02, 0.06, 0.37, cut, fx0, 1.25, fz0 + 5));
     // East wall with a door: the forklift loads the linehaul truck that waits outside it.
     for (const [z0, z1] of [[-5, 2.4], [4.2, 5]]) fg.add(box(0.35, 1.0, z1 - z0, wall, fx0 + 4.5, 0.25, fz0 + (z0 + z1) / 2), box(0.37, 0.06, z1 - z0, cut, fx0 + 4.5, 1.25, fz0 + (z0 + z1) / 2));
@@ -571,7 +575,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   const depotBeltY = 1.1;
   {
     const [cx, , cz] = SITES.depot.center;
-    scene.add(box(30, 0.15, 8.5, mat('#D9D7D1'), cx, 0, cz + 11.2));
+    scene.add(box(30, 0.15, 8.5, mat(PAVEMENT), cx, 0, cz + 11.2));
     scene.add(box(28.4, 0.3, 14.4, mat('#D6D6D2'), cx, 0, cz), box(28, 0.02, 14, mat('#ECECE9', { rough: 0.7 }), cx, 0.3, cz));
     // Warehouse floor marking: a blue forklift lane with yellow-and-black hazard edges.
     {
@@ -590,15 +594,15 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
       scene.add(stripe, dark);
     }
     const wall = mat('#9FB7CF', { rough: 0.85 });
-    scene.add(box(28.4, 8.2, 0.4, wall, cx, 0.3, cz - 7), box(0.4, 8.2, 14.4, wall, cx - 14, 0.3, cz));
-    scene.add(box(28.8, 0.4, 6.6, mat('#3B4A5C', { rough: 0.6 }), cx, 8.5, cz - 4), box(28.8, 0.6, 0.2, M.green(), cx, 7.8, cz - 0.7));
+    // The walls and dock frames stay under the eaves of the hall that closes over them (exterior.ts).
+    scene.add(box(28.4, 5.1, 0.4, wall, cx, 0.3, cz - 7), box(0.4, 5.1, 14.4, wall, cx - 14, 0.3, cz));
     const cut = mat('#475569');
     scene.add(box(0.4, 1.0, 14, wall, cx + 14, 0.3, cz), box(0.42, 0.06, 14, cut, cx + 14, 1.3, cz));
-    // Loading docks on the open front: frames, bumpers and a shallow canopy.
+    // Loading docks on the front: frames, bumpers and a number plate.
     for (const dx of [-10, -3.5, 3, 9]) {
-      scene.add(box(0.3, 5.6, 0.3, mat('#334155'), cx + dx - 1.5, 0.3, cz + 7), box(0.3, 5.6, 0.3, mat('#334155'), cx + dx + 1.5, 0.3, cz + 7));
-      scene.add(box(3.3, 0.35, 0.35, M.yellow(), cx + dx, 5.9, cz + 7), box(2.7, 0.5, 0.05, mat('#94A3B8'), cx + dx, 5.35, cz + 7.05));
-      scene.add(box(0.3, 0.4, 0.25, M.rubber(), cx + dx - 1.0, 0.7, cz + 7.25), box(0.3, 0.4, 0.25, M.rubber(), cx + dx + 1.0, 0.7, cz + 7.25));
+      scene.add(box(0.3, 4.2, 0.3, mat('#334155'), cx + dx - 1.5, 0.3, cz + 7), box(0.3, 4.2, 0.3, mat('#334155'), cx + dx + 1.5, 0.3, cz + 7));
+      scene.add(box(3.3, 0.35, 0.35, M.yellow(), cx + dx, 4.5, cz + 7), box(2.7, 0.5, 0.05, mat('#94A3B8'), cx + dx, 3.95, cz + 7.05));
+      scene.add(box(0.34, 0.4, 0.25, M.rubber(), cx + dx - 1.5, 0.7, cz + 7.12), box(0.34, 0.4, 0.25, M.rubber(), cx + dx + 1.5, 0.7, cz + 7.12)); // on the posts, a little wider so no faces share a plane
     }
     for (const [x0, x1] of [[-14, -11.6], [-8.4, -5], [-2, 1.5], [4.5, 7.6], [10.4, 14]]) scene.add(box(x1 - x0, 1.0, 0.4, wall, cx + (x0 + x1) / 2, 0.3, cz + 7), box(x1 - x0, 0.06, 0.42, cut, cx + (x0 + x1) / 2, 1.3, cz + 7));
     // Racks with cases along the back wall.
@@ -652,9 +656,10 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   const tanker = makeVehicle('tanker');
   const powderTruck = makeVehicle('flatbed');
   scene.add(powderTruck);
-  const linehaul = makeVehicle('truck', { curtains: true });
-  const van = makeVehicle('van');
-  tag(van, 'delivery-van', pickables);
+  const livery = liveryTexture();
+  textures.push(livery);
+  const linehaul = makeVehicle('truck', { curtains: true, livery });
+  const van = makeVehicle('van', { livery });
   scene.add(tanker, linehaul, van);
   const trackedCase = shadow(group(box(0.62, 0.45, 0.55, M.cardboard(), 0, 0, 0), box(0.2, 0.14, 0.02, M.red(), 0, 0.18, 0.28)));
   scene.add(trackedCase);
@@ -664,12 +669,14 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   let storeCase: THREE.Object3D, laser: THREE.MeshBasicMaterial;
   {
     const [cx, , cz] = SITES.store.center;
-    scene.add(box(21, 0.12, 17, mat('#D9CDB8'), cx + 0.5, 0, cz + 0.8));
+    scene.add(box(21, 0.12, 17, mat(PAVEMENT), cx + 0.5, 0, cz + 0.8));
     scene.add(box(16, 0.15, 12, mat('#F0C987', { rough: 0.8 }), cx, 0.12, cz));
     const warm = M.cream();
     const trim = mat('#B07A4A');
-    scene.add(box(16.4, 5.8, 0.35, warm, cx, 0.27, cz - 6), box(0.35, 5.8, 12.4, warm, cx - 8, 0.27, cz));
-    scene.add(box(16.4, 0.5, 0.4, trim, cx, 5.6, cz - 6), box(0.4, 0.5, 12.4, trim, cx - 8, 5.6, cz));
+    // Low enough to sit under the roof that closes over the shop (exterior.ts).
+    scene.add(box(16.4, 4.0, 0.35, warm, cx, 0.27, cz - 6), box(0.35, 4.0, 12.4, warm, cx - 8, 0.27, cz));
+    // Trim and sign band run a little past the walls, so their end faces never share a plane (which flickers).
+    scene.add(box(16.44, 0.35, 0.4, trim, cx, 4.1, cz - 6), box(0.4, 0.35, 12.44, trim, cx - 8, 4.1, cz));
     // Camera-facing fronts are cut to knee height, like the factory, so the shelves stay visible.
     const cutCap = mat('#475569');
     for (const [x0, x1] of [[-8, -7.2], [-5.6, 8]]) {
@@ -678,10 +685,10 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     for (const [z0, z1] of [[-6, 0.8], [2.4, 6]]) {
       scene.add(box(0.3, 0.7, z1 - z0, warm, cx + 8, 0.27, cz + (z0 + z1) / 2), box(0.32, 0.05, z1 - z0, cutCap, cx + 8, 0.97, cz + (z0 + z1) / 2));
     }
-    for (const x of [-8, -2, 4]) scene.add(box(0.3, 2.2, 0.3, trim, cx + x, 0.27, cz + 6), box(0.32, 0.05, 0.32, cutCap, cx + x, 2.47, cz + 6));
-    for (const z of [-6, -1, 4]) scene.add(box(0.3, 2.2, 0.3, trim, cx + 8, 0.27, cz + z), box(0.32, 0.05, 0.32, cutCap, cx + 8, 2.47, cz + z));
-    // Warm sign band on the back walls gives the store its own silhouette at Fit All.
-    scene.add(box(16.4, 0.8, 0.42, mat('#F28C28'), cx, 4.6, cz - 6), box(0.42, 0.8, 12.4, mat('#F28C28'), cx - 8, 4.6, cz));
+    for (const x of [-8, 0.6, 8]) scene.add(box(0.34, 2.2, 0.34, trim, cx + x, 0.27, cz + 6), box(0.36, 0.05, 0.36, cutCap, cx + x, 2.47, cz + 6));
+    for (const z of [-6, -1, 4]) scene.add(box(0.34, 2.2, 0.34, trim, cx + 8, 0.27, cz + z), box(0.36, 0.05, 0.36, cutCap, cx + 8, 2.47, cz + z));
+    // The same orange band as outside, on the back walls, so the open shop is still this shop.
+    scene.add(box(16.44, 0.7, 0.42, mat('#F28C28'), cx, 3.2, cz - 6), box(0.42, 0.7, 12.44, mat('#F28C28'), cx - 8, 3.2, cz));
     // Shelving with generic goods.
     const goods: Array<{ m: THREE.Matrix4; c: THREE.Color }> = [];
     const goodColors = ['#E9D8B4', '#B9C9D8', '#C9D6C1', '#E2B48E', '#D7C2D8'].map((c) => new THREE.Color(c));
@@ -739,7 +746,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   const phone = makePhone();
   {
     const [cx, , cz] = SITES.consumer.center;
-    scene.add(box(11, 0.12, 11, mat('#D9CDB8'), cx, 0, cz));
+    scene.add(box(11, 0.12, 11, mat(PAVEMENT), cx, 0, cz));
     // The shopper who picks up the carton and scans it is acted out in story.ts.
     scene.add(heroCarton);
     tag(heroCarton, 'carton-qr', pickables);
@@ -749,7 +756,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     bench.rotation.y = Math.PI / 4;
     const lamp = group(cyl(0.07, 3.2, M.ink(), 0, 0, 0, 10), box(0.5, 0.14, 0.3, M.ink(), 0.2, 3.2, 0), box(0.4, 0.04, 0.22, mat('#FFF6D8', { emissive: '#6B5A20' }), 0.2, 3.17, 0));
     lamp.position.set(cx + 2.6, 0.12, cz - 1.6);
-    scene.add(shadow(bench), shadow(lamp), box(1.2, 0.5, 1.2, mat('#BFAE95'), cx - 3, 0.12, cz - 3), box(1.0, 0.5, 1.0, mat('#7FA06F'), cx - 3, 0.62, cz - 3));
+    scene.add(shadow(bench), shadow(lamp), box(1.2, 0.5, 1.2, mat('#B4BECC'), cx - 3, 0.12, cz - 3), box(1.0, 0.5, 1.0, mat('#7FA06F'), cx - 3, 0.62, cz - 3));
   }
 
   // ---------- Life: crop fields, people, animals (Avery Dennison-style detail) ----------
@@ -777,7 +784,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     };
     const farmer = (pose: Pose = 'stand', skin = '#C98E62') => makePerson('#2E8B57', '#2E6B47', { cap: '#F2F2F2', pose, skin });
     const operator = (pose: Pose = 'stand', skin = '#E0B48A') => makePerson('#F8FAFC', '#5B8DEF', { hat: 'hairnet', pose, skin });
-    const hiVis = (pose: Pose = 'stand') => makePerson('#F28C28', '#334155', { cap: '#FFCE02', pose });
+    const hiVis = (pose: Pose = 'stand') => makePerson('#F28C28', '#334155', { cap: '#FFCE02', hat: 'helmet', pose });
     const add = (o: THREE.Object3D, x: number, y: number, z: number, r: number) => workers.push({ g: place(o, x, y, z, r), r });
     const F = SITES.farm.center;
     const [sx, , sz] = SPOTS.milkingShed;
@@ -792,9 +799,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     const shed = new THREE.Group();
     shed.add(box(13, 0.15, 5, mat('#D8D5CE'), 0, 0.12, 0), box(13, 0.15, 1.2, mat('#B9A37C'), 0, 0.27, 2.0));
     for (let x = -6; x <= 6; x += 3) shed.add(box(0.2, 3.4, 0.2, M.white(), x, 0.27, -2.3), box(0.2, 3.4, 0.2, M.white(), x, 0.27, 2.3));
-    const shedRoof = box(13.6, 0.15, 5.6, mat('#7A8B6E'), 0, 0, 0);
-    shedRoof.position.set(0, 3.75, 0);
-    shed.add(shedRoof);
+    shed.add(gableRoof(rib, 13.6, 4.8, 3.5, 0.7, 0.45));
     shed.position.set(F[0] - 2, 0, F[2] + 9.5);
     scene.add(shadow(shed));
     for (let k = 0; k < 6; k++) {
@@ -803,7 +808,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
       cow.rotation.y = 0;
       scene.add(cow);
     }
-    for (const [x, z, r] of [[-15, -6, 1.1], [-1, -6.5, -0.4], [-13.5, 6.5, 2.2], [2, 3, 0.2], [-6.5, 7, 3.0], [-16, 1, 1.8]] as const) {
+    for (const [x, z, r] of [[-15, -5.6, 1.1], [-2.2, -6.5, -0.4], [-13.5, 6.5, 2.2], [2, 3, 0.2], [-6.5, 7, 3.0], [-14, 1, 1.8]] as const) {
       const cow = makeCow();
       cow.position.set(F[0] + x, 0.12, F[2] + z);
       cow.rotation.y = r;
@@ -812,7 +817,13 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     }
     for (const [x, z] of [[-10, 2], [-3, -8]] as const) scene.add(box(2.2, 0.5, 0.6, mat('#5E87A8'), F[0] + x, 0.12, F[2] + z), box(2.0, 0.04, 0.45, mat('#8EC5F0'), F[0] + x, 0.6, F[2] + z));
     for (let k = 0; k < 5; k++) scene.add(box(1.0, 0.9, 1.3, M.white(), F[0] - 16.3, 0.12, F[2] - 4 + k * 1.6), box(0.5, 0.5, 0.02, M.ink(), F[0] - 15.79, 0.2, F[2] - 4 + k * 1.6));
-    const wagon = group(box(1.6, 1.1, 2.6, mat('#C0392B'), 0, 0.5, -1.6), box(1.4, 1.2, 1.6, mat('#2E8B57'), 0, 0.4, 1.0), box(1.2, 0.6, 1.0, mat('#1E293B', { rough: 0.3 }), 0, 1.6, 0.9));
+    // Tractor and feed trailer, rounded like the trucks: red trailer, green hood, glass cab under a green roof.
+    const wagon = group(
+      rbox(1.6, 1.1, 2.6, 0.25, mat('#C0392B'), 0, 0.5, -1.6),
+      rbox(1.4, 0.95, 1.7, 0.3, M.green(), 0, 0.55, 1.0),
+      rbox(1.15, 0.85, 0.95, 0.2, mat('#1E293B', { rough: 0.3 }), 0, 1.4, 0.65),
+      rbox(1.35, 0.18, 1.15, 0.08, M.roof(), 0, 2.2, 0.65),
+    );
     for (const [x, z, r] of [[-0.85, -1.6, 0.45], [0.85, -1.6, 0.45], [-0.8, 1.3, 0.55], [0.8, 1.3, 0.55]] as const) {
       const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.3, 14), M.rubber());
       w.rotation.z = Math.PI / 2;
@@ -829,17 +840,16 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
     place(keepSign(makeSign(msg('Factory (illustrative)'))), -8, 0, 31, 0);
     place(keepSign(makeSign(msg('Distribution centre'))), SITES.depot.center[0] + 15.5, 0, SITES.depot.center[2] + 13.5, 0);
     // Two trucks wait at the depot docks; motorbikes park outside the factory and the store.
-    for (const dx of [-3.5, 3]) place(makeVehicle('truck'), SITES.depot.center[0] + dx, 0.15, SITES.depot.center[2] + 11.2, 0);
+    for (const [x, , z] of PARKED_TRUCKS) place(makeVehicle('truck', { livery }), x, 0.15, z, 0);
     const bikeColours = ['#C0392B', '#2563EB', '#F5B700', '#334155', '#16A34A', '#E2E8F0'];
-    for (let k = 0; k < 8; k++) place(makeMotorbike(bikeColours[k % bikeColours.length]), SITES.factory.center[0] + 1 + k * 1.1, 0.25, SITES.factory.center[2] + 12.6, 0);
-    for (let k = 0; k < 6; k++) place(makeMotorbike(bikeColours[(k + 2) % bikeColours.length]), SITES.store.center[0] - 4 + k * 1.1, 0.12, SITES.store.center[2] + 7.6, 0);
+    for (let k = 0; k < 4; k++) place(makeMotorbike(bikeColours[k]), SITES.factory.center[0] - 2.4 + k * 1.1, 0.25, SITES.factory.center[2] + 12.6, 0);
+    SHOP_BIKES.forEach(([x, y, z], k) => place(makeMotorbike(bikeColours[(k + 2) % bikeColours.length]), x, y, z, 0));
     scene.add(box(1.6, 2.0, 0.7, mat('#E2E8F0'), SITES.store.center[0] - 7, 0.27, SITES.store.center[2] - 4.6), box(1.4, 1.6, 0.04, mat('#8EC5F0', { emissive: '#1D4E7A' }), SITES.store.center[0] - 7, 0.47, SITES.store.center[2] - 4.24));
     // Riders on the roads: everyday traffic that loops; it never creates records.
-    // Riders start past where the powder truck parks and past the van's dock, so they never ride through them.
-    for (const [k, c] of [ROUTES.main.slice(1), ROUTES.street, ROUTES.van.slice(3), ROUTES.main.slice(1), ROUTES.street].entries()) {
+    for (const [k, { path, speed, phase }] of RIDERS.entries()) {
       const b = makeMotorbike(bikeColours[k], ['#2F8FBF', '#E9C46A', '#7C5CBF', '#3FA58A', '#C0392B'][k]);
       scene.add(b);
-      riders.push({ g: b, curve: curveOf(c), phase: k * 0.37, speed: 0.045 + k * 0.006 });
+      riders.push({ g: b, curve: curveOf(path), phase, speed });
     }
     // Factory: the filler's operator. The people who handle the batch act out the story in story.ts.
     add(operator('clipboard'), SPOTS.filler[0] + 1.6, 0.25, SPOTS.filler[2] + 2.6, Math.PI * 1.2);
@@ -880,6 +890,15 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   scene.add(ring);
   let selected: HotspotId | null = null;
   const story = buildStory({ scene, curves, tanker, powderTruck, linehaul, van, trackedCase, storeCase, heroCarton, phone: phone.group, valve, depotBeltY });
+  const vehicles: Record<VehicleId, THREE.Object3D> = { 'farm-tanker': tanker, 'powder-truck': powderTruck, 'depot-truck': linehaul, 'delivery-van': van, ...story.lifts };
+  for (const [id, v] of Object.entries(vehicles)) {
+    v.userData.vehicleId = id;
+    pickables.push(v);
+  }
+
+  const exteriors = buildExteriors(scene);
+  textures.push(...exteriors.textures);
+  let opened: Record<Building, boolean> = { factory: false, goods: false, depot: false, store: false };
 
   const tmp = new THREE.Vector3();
   const tan = new THREE.Vector3();
@@ -939,13 +958,20 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
   return {
     scene,
     pickables,
+    vehicle: (id) => vehicles[id],
     anchor,
     part(id, i, out) {
       const f = PART_AT[id][i];
       return f ? f(out) : null;
     },
     batchMarker: (sim, out) => story.batchAt(sim, out),
+    openUp: (open) => (opened = open),
+    haze(distance, low) {
+      fog.near = distance + lerp(2000, 40, low);
+      fog.far = fog.near + 130;
+    },
     update(ambient, sim, released, dt) {
+      exteriors.update(opened, dt);
       for (const [i, c] of cows.entries()) {
         c.head.rotation.x = Math.sin(ambient * 0.9 + i * 1.7) * 0.2;
         c.g.position.x = c.x + Math.sin(ambient * 0.12 + i) * 0.35;
@@ -1052,9 +1078,10 @@ export function buildWorld(renderer: THREE.WebGLRenderer): World {
       p.m.visible = true;
       p.m.position.copy(from);
     },
-    select(id) {
+    select(id, vehicle) {
       selected = id;
       ring.visible = !!id;
+      for (const [v, o] of Object.entries(vehicles)) seeThrough(o, v === vehicle);
     },
     relabel() {
       signs.forEach((s) => (s.userData.relabel as () => void)());

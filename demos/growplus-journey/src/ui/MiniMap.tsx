@@ -1,9 +1,10 @@
 import { STAGES } from '../data/fixture';
 import { toMap } from '../scene/camera';
 import { ROUTES, SITES, traceLegs } from '../scene/layout';
-import { useApp } from '../store';
-import { GAP } from './sizes';
+import { panelSize, useApp } from '../store';
+import { EDGE, GAP, isPhone, panelBox } from './sizes';
 import { useT } from './useT';
+import { useViewport } from './useViewport';
 
 type XZ = readonly number[];
 const pts = (path: readonly XZ[]) =>
@@ -28,16 +29,21 @@ export const MAP_BOX = {
 const MAP_W = 160;
 const MAP_H = Math.round((MAP_W * (MAP_BOX.maxW - MAP_BOX.minW)) / (MAP_BOX.maxU - MAP_BOX.minU));
 
-/** A small map of the landscape. The yellow box is what the camera shows; the Viewer moves it every frame. */
+/** A small map of the landscape. The dark outline is what the camera shows; the Viewer moves it every frame. */
 export function MiniMap() {
   const released = useApp((s) => s.released);
   const tracing = useApp((s) => !!s.trace);
   const walking = useApp((s) => !!s.walk);
+  const { w, h } = useViewport();
+  // The checkpoint list and the bottom sheet need this corner; short windows and phones have no room for it.
+  const covered = useApp((s) => s.listOpen || (panelSize(s) !== 'none' && panelBox(w, h, true).side === 'bottom'));
   const t = useT();
+  if (!walking && (covered || isPhone(w, h) || h < 700)) return null;
   return (
     <div
-      className="pointer-events-none absolute z-20 rounded-xl bg-white/95 p-1 shadow-lg ring-1 ring-slate-200 max-sm:hidden"
-      style={{ right: GAP, top: walking ? GAP : `calc(var(--header-h) + ${GAP}px)` }}
+      className="hud panel pointer-events-none absolute z-20 rounded-xl p-1 max-sm:hidden"
+      style={walking ? { right: GAP, top: GAP } : { left: EDGE, bottom: `calc(var(--bar-top) + ${GAP}px)` }}
+      id="minimap-box"
       data-testid="minimap-box"
     >
       <svg
@@ -45,11 +51,11 @@ export function MiniMap() {
         height={MAP_H}
         viewBox={`${MAP_BOX.minU} ${MAP_BOX.minW} ${MAP_BOX.maxU - MAP_BOX.minU} ${MAP_BOX.maxW - MAP_BOX.minW}`}
         role="img"
-        aria-label={t('Mini-map. The yellow box shows the part of the landscape in view.')}
+        aria-label={t('Mini-map. The dark outline shows the part of the landscape in view.')}
         data-testid="minimap"
         className="block"
       >
-        <rect x={MAP_BOX.minU} y={MAP_BOX.minW} width={MAP_BOX.maxU - MAP_BOX.minU} height={MAP_BOX.maxW - MAP_BOX.minW} fill="#E7F2DA" />
+        <rect x={MAP_BOX.minU} y={MAP_BOX.minW} width={MAP_BOX.maxU - MAP_BOX.minU} height={MAP_BOX.maxW - MAP_BOX.minW} fill="#E2E8F0" />
         {Object.entries(ROUTES).map(([k, path]) => (
           <polyline key={k} points={pts(path)} fill="none" stroke="#94A3B8" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
         ))}
@@ -72,7 +78,7 @@ export function MiniMap() {
           traceLegs(released).map((leg, i) => (
             <polyline key={i} points={pts(leg)} fill="none" stroke="#FFCE02" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" data-testid="minimap-trace" />
           ))}
-        <rect id="minimap-view" data-testid="minimap-view" x={0} y={0} width={0} height={0} fill="#FFCE02" fillOpacity={0.18} stroke="#0F172A" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+        <polygon id="minimap-view" data-testid="minimap-view" points="" strokeLinejoin="round" fill="#086D46" fillOpacity={0.1} stroke="#0F172A" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   );

@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-
-const SHOTS = process.env.SHOTS_DIR ?? 'docs/screenshots';
-mkdirSync(SHOTS, { recursive: true });
+import { writeFileSync } from 'node:fs';
+import { SHOTS, coveredNames, details, fitZoom, freeArea, inspect, open, outline, pause, state, stepTo, view, wholeMap, words } from './helpers';
 
 const ORDER = [
   'evt-farm-collect-01', 'evt-farm-chill-01', 'evt-fac-intake-01', 'evt-fac-lab-01', 'evt-fac-blend-01', 'evt-fac-uht-01',
@@ -26,64 +24,25 @@ const HOTSPOTS: Array<[id: string, name: string, stage: string, stageId: string]
   ['shopper-phone', 'Shopper’s phone', '5 · Shopper', 'consumer'],
 ];
 
-type State = { released: string[]; simSec: number; speed: number; selected: string | null; drawerOpen: boolean; reducedMotion: boolean; webgl: string };
-const state = (page: Page) => page.evaluate(() => (window as unknown as { __growplusState: () => State }).__growplusState());
-const view = (page: Page) => page.evaluate(() => (window as unknown as { __growplus: { view: () => { x: number; y: number; zoom: number }; fitZoom: () => number } }).__growplus.view());
-const fitZoom = (page: Page) => page.evaluate(() => (window as unknown as { __growplus: { fitZoom: () => number } }).__growplus.fitZoom());
-
-async function open(page: Page, url = '/', { tour = false } = {}) {
-  // The first-visit coach is tested on its own; other tests start as a returning viewer.
-  if (!tour) await page.addInitScript(() => localStorage.setItem('growplus-tour-done', '1'));
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  await page.goto(url);
-  await expect(page.getByTestId(tour ? 'walkthrough' : 'simulated-badge')).toBeVisible(); // a first visit opens on the walkthrough
-  return errors;
-}
-
-async function pause(page: Page) {
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
-}
-
-async function stepTo(page: Page, eventId: string) {
-  await pause(page);
-  for (let i = 0; i < 20 && !(await state(page)).released.includes(eventId); i++) await page.getByRole('button', { name: 'Next event' }).click();
-}
-
-/** Click the hotspot's pin when it is on screen; otherwise use the synchronised checkpoint list, as a viewer would. */
-async function inspect(page: Page, id: string) {
-  await page.waitForTimeout(1000); // let any camera move settle so on-screen pins are where they will stay
-  const pin = page.locator(`#pin-${id}`);
-  if (await pin.isVisible()) return pin.click();
-  if (!(await page.locator('#checkpoint-list').isVisible())) await page.locator('[aria-controls="checkpoint-list"]').click();
-  await page.locator(`#list-${id}`).click();
-}
-
-/** Free area of the scene: below the header, above the stage bar, right of the inspector. */
-async function freeArea(page: Page) {
-  return page.evaluate(() => {
-    const h = document.getElementById('app-header')!.getBoundingClientRect();
-    const b = document.getElementById('stage-bar')!.getBoundingClientRect();
-    const d = document.getElementById('inspector')?.getBoundingClientRect();
-    const left = d && d.width < window.innerWidth * 0.9 ? d.right : 0; // the inspector is a left-hand panel
-    const bottom = d && d.width >= window.innerWidth * 0.9 ? d.top : b.top;
-    return { left, top: h.bottom, right: window.innerWidth, bottom };
-  });
-}
-
 for (const vp of [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'tablet', width: 1024, height: 768 },
 ]) {
-  test(`opens on the whole landscape at ${vp.name} ${vp.width}×${vp.height}`, async ({ page }) => {
+  test(`opens on the factory, and All shows the whole landscape, at ${vp.name} ${vp.width}×${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     const errors = await open(page);
     await page.waitForTimeout(1500);
     expect((await state(page)).webgl).toBe('ok');
     const area = await freeArea(page);
+    const factory = (await page.locator('[data-pin="stage-factory"]').boundingBox())!;
+    expect(factory.x).toBeGreaterThanOrEqual(area.left);
+    expect(factory.x + factory.width).toBeLessThanOrEqual(area.right);
+    expect(factory.y).toBeGreaterThanOrEqual(area.top);
+    expect(await coveredNames(page)).toEqual([]);
+    await expect(page.getByTestId('batch-chip')).toHaveText('Batch NTF-2026-889');
+    await page.screenshot({ path: `${SHOTS}/${vp.name}-overview.png` });
+
+    await wholeMap(page);
     for (const id of ['farm', 'factory', 'depot', 'store', 'consumer']) {
       const box = (await page.locator(`[data-pin="stage-${id}"]`).boundingBox())!;
       expect(box.x, `${id} label left`).toBeGreaterThanOrEqual(area.left);
@@ -91,19 +50,9 @@ for (const vp of [
       expect(box.y, `${id} label top`).toBeGreaterThanOrEqual(area.top);
       expect(box.y + box.height, `${id} label bottom`).toBeLessThanOrEqual(area.bottom);
     }
-    // No marker covers a stage name (the Shopper name sits among four markers).
-    const covered = await page.evaluate(() => {
-      const dots = [...document.querySelectorAll('.pin')].filter((p) => getComputedStyle(p).visibility !== 'hidden').map((p) => p.querySelector('.pin-dot')!.getBoundingClientRect());
-      return [...document.querySelectorAll('[data-pin^="stage-"]')]
-        .filter((l) => {
-          const a = l.getBoundingClientRect();
-          return dots.some((d) => d.left < a.right && a.left < d.right && d.top < a.bottom && a.top < d.bottom);
-        })
-        .map((l) => l.getAttribute('data-pin'));
-    });
-    expect(covered, 'stage names under a marker').toEqual([]);
-    await expect(page.getByTestId('batch-chip')).toHaveText('Batch NTF-2026-889');
-    await page.screenshot({ path: `${SHOTS}/${vp.name}-overview.png` });
+    // No panel, marker or other name covers a stage name (the Shopper name sits among four markers).
+    expect(await coveredNames(page)).toEqual([]);
+    await page.screenshot({ path: `${SHOTS}/${vp.name}-whole-journey.png` });
     expect(errors).toEqual([]);
   });
 }
@@ -113,13 +62,15 @@ test.describe('every hotspot opens its own record in all three tabs', () => {
     test(`${name}`, async ({ page }) => {
       await open(page);
       await stepTo(page, 'evt-consumer-view-01');
+      await wholeMap(page);
       await page.locator(`#pin-${id}`).click();
       const inspector = page.getByTestId('inspector');
       await expect(inspector.locator('#inspector-title')).toHaveText(name);
       await expect(page.getByTestId('inspector-stage')).toHaveText(stage);
       const lot = stageId === 'farm' ? 'NUTIMILK-261021' : 'NTF-2026-889'; // farm records belong to NutiMilk, not this carton
       await expect(page.getByTestId('inspector-batch')).toHaveText(lot);
-      await expect(page.getByTestId('kpis')).toBeVisible();
+      await expect(page.getByTestId('kpis')).toBeVisible(); // the readings show at once, before "More details"
+      await details(page);
       await page.getByRole('tab', { name: 'Data record' }).click();
       const json = JSON.parse((await page.getByTestId('event-json').textContent())!);
       expect(json.hotspotId).toBe(id);
@@ -135,7 +86,7 @@ test.describe('every hotspot opens its own record in all three tabs', () => {
 test('selecting the UHT unit mid-transition settles on the factory and shows 137 °C after its event', async ({ page }) => {
   await open(page);
   await pause(page);
-  await page.locator('[aria-controls="checkpoint-list"]').click();
+  await page.locator('#dock-checkpoints').click();
   await page.locator('#stage-store').click();
   await page.waitForTimeout(200); // camera is still travelling toward the store
   await page.locator('#list-uht-unit').click();
@@ -153,6 +104,7 @@ test('selecting the UHT unit mid-transition settles on the factory and shows 137
   await expect(page.getByTestId('kpis')).toContainText('Awaiting arrival');
   await stepTo(page, 'evt-fac-uht-01');
   await expect(page.getByTestId('kpis')).toContainText('UHT treatment at 137 °C for 4 s');
+  await details(page);
   await page.getByRole('tab', { name: 'Data record' }).click();
   await expect(page.getByTestId('measurement')).toContainText('137 °C');
   await expect(page.getByTestId('measurement')).toContainText('blended product');
@@ -162,7 +114,10 @@ test('selecting the UHT unit mid-transition settles on the factory and shows 137
 test('consumer preview before retail shows pending steps and leaks nothing; farm history stays intact', async ({ page }) => {
   await open(page);
   await stepTo(page, 'evt-fac-intake-01');
+  await wholeMap(page);
   await page.locator('#pin-carton-qr').click();
+  await expect(page.getByRole('button', { name: 'Simulate scan' })).toBeInViewport(); // the carton's main action is in the small panel too
+  await details(page);
   await page.getByRole('tab', { name: 'Phone view' }).click();
   await expect(page.getByTestId('phone-journey').locator('li')).toHaveCount(1); // the farm lot is not part of this carton
   await expect(page.getByTestId('phone')).not.toContainText('distribution centre');
@@ -194,12 +149,13 @@ test('pause and stage browsing change only the view; 2× completes the journey o
   await page.waitForTimeout(3000); // decorative loops keep running and must not add records
   expect((await state(page)).released).toEqual(ORDER);
   await inspect(page, 'receiving-scanner');
+  await details(page);
   await page.getByRole('tab', { name: 'Data record' }).click();
   const trace = page.getByTestId('trace');
   await expect(trace).toContainText('CTN-889-004217 → CASE-889-0175');
   await expect(trace).toContainText('CASE-889-0175 → SHP-261025-031');
   await expect(trace).toContainText('SHP-261025-031 received with CASE-889-0175');
-  // The only gap is the truck leg from the factory to the DC: the fixture has no record of it, so none is invented.
+  // The only gap is the truck leg from the factory to the depot: the fixture has no record of it, so none is invented.
   await expect(trace.getByText('Gap')).toHaveCount(1);
   await expect(trace).toContainText('No event records the truck leg in this demo');
   await expect(page.getByTestId('payload')).toContainText('Cases of NTF-2026-889 in shipment SHP-261025-031: CASE-889-0175, CASE-889-0176');
@@ -236,12 +192,14 @@ test.describe('reduced motion and keyboard only', () => {
     for (let i = 0; i < 15; i++) await page.keyboard.press('Enter');
     expect((await state(page)).released).toEqual(ORDER);
     // Open the shopper's phone from the checkpoint list by keyboard.
-    await page.locator('[aria-controls="checkpoint-list"]').focus();
+    await page.locator('#dock-checkpoints').focus();
     await page.keyboard.press('Enter');
     await page.locator('#list-shopper-phone').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#inspector-title')).toBeFocused();
-    await page.locator('#tab-overview').focus();
+    await page.locator('#more-details').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#tab-overview')).toBeFocused(); // straight to the tabs it just opened
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#tab-consumer')).toBeFocused();
@@ -265,6 +223,7 @@ test('resizing with the drawer open keeps the selection and controls reachable',
   expect(pin.x + pin.width).toBeLessThan(area.right);
   expect(pin.y).toBeGreaterThan(area.top);
   expect(pin.y + pin.height).toBeLessThan(area.bottom);
+  await details(page);
   await page.getByRole('tab', { name: 'Data record' }).click();
   const scrollable = await page.getByTestId('inspector-panel').evaluate((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto');
   expect(scrollable).toBe(true);
@@ -277,6 +236,9 @@ test('zoom snaps between All, Wide, Medium wide and Close-up, and the close-up n
   await pause(page);
   const shot = async () => (await page.evaluate(() => (window as unknown as { __growplusState: () => { shot?: string } }).__growplusState())).shot;
   const pressed = page.locator('[aria-label^="Close-up shot"], [aria-label^="Medium wide shot"], [aria-label^="Wide shot"], [aria-label^="Fit all"]').and(page.locator('[aria-pressed="true"]'));
+  await expect(pressed).toHaveText('Wide'); // it opens on one site, seen from near the ground
+  await page.getByRole('button', { name: 'Zoom out one shot' }).click();
+  await page.waitForTimeout(1000);
   await expect(pressed).toHaveText('All');
   await page.locator('#pin-raw-milk-silo').click();
   await page.waitForTimeout(1000);
@@ -397,6 +359,7 @@ test('when WebGL fails, the fallback explains why and exposes the same shelf evi
   await expect(page.locator('#inspector-title')).toHaveText('Smart shelf');
   await expect(page.getByTestId('kpis')).toContainText('22 cartons');
   await expect(page.getByTestId('kpis')).toContainText('22 Jun 2027');
+  await details(page);
   await page.getByRole('tab', { name: 'Data record' }).click();
   expect(JSON.parse((await page.getByTestId('event-json').textContent())!).eventId).toBe('evt-store-shelf-01');
   await page.screenshot({ path: `${SHOTS}/webgl-fallback-shelf.png` });
@@ -439,11 +402,13 @@ test('frame times: steady overview and a stage transition', async ({ page }) => 
 test('AI ideas, the farm label and the Learn panel teach how to apply the chain', async ({ page }) => {
   await open(page);
   await stepTo(page, 'evt-consumer-view-01');
+  await wholeMap(page);
   await page.locator('#pin-milking-station').click();
   await expect(page.getByTestId('farm-banner')).toContainText('Not in this carton');
+  await details(page);
   await expect(page.getByTestId('facts')).toContainText('7,000 dairy cows');
   await expect(page.getByTestId('apply')).toContainText('Record:');
-  await page.getByRole('button', { name: '✦ AI ideas' }).click();
+  await page.getByRole('button', { name: 'AI ideas' }).click();
   await expect(page.locator('.pin-layer')).toHaveAttribute('data-ai', '1');
   await expect(page.getByTestId('ai-tab')).toContainText('Spot sick cows early');
   await inspect(page, 'ingredient-warehouse');
@@ -470,12 +435,6 @@ test('AI ideas, the farm label and the Learn panel teach how to apply the chain'
 // ---------- Phase 2 against the built-in records (no product cloud on the Vite preview server) ----------
 
 type Rect = { x: number; y: number; w: number; h: number };
-const miniRect = (page: Page): Promise<Rect> =>
-  page.evaluate(() => {
-    const r = document.getElementById('minimap-view')!;
-    const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => Number(r.getAttribute(k)));
-    return { x, y, w, h };
-  });
 const siteDot = (page: Page, id: string) =>
   page.evaluate((id) => {
     const c = document.querySelector(`[data-testid="minimap"] [data-site="${id}"] circle`)!;
@@ -526,20 +485,25 @@ test('recall trace highlights the batch path and checkpoints; exiting restores t
 test('the mini-map box shows the camera footprint during manual and guided navigation', async ({ page }) => {
   await open(page);
   await pause(page);
-  await page.waitForTimeout(800);
-  const all = await miniRect(page);
+  await page.getByRole('button', { name: /^Fit all/ }).click();
+  await page.waitForTimeout(1100);
+  const all = await outline(page);
   for (const id of ['farm', 'factory', 'depot', 'store', 'consumer']) expect(contains(all, await siteDot(page, id))).toBe(true);
 
   // Guided: a stage button flies the camera; the box shrinks onto that stage.
   await page.locator('#stage-store').click();
   await page.waitForTimeout(1100);
-  const store = await miniRect(page);
+  const store = await outline(page);
   expect(store.w).toBeLessThan(all.w / 2);
   expect(contains(store, await siteDot(page, 'store'))).toBe(true);
   expect(contains(store, await siteDot(page, 'farm'))).toBe(false);
   await page.screenshot({ path: `${SHOTS}/minimap-store.png` });
 
-  // Manual: dragging the scene moves the box the other way, inside the map's bounds.
+  // Manual: dragging the scene moves the box the other way, inside the map's bounds. From the depot, because at the
+  // store the map's edge cuts the box.
+  await page.locator('#stage-depot').click();
+  await page.waitForTimeout(1100);
+  const depot = await outline(page);
   const canvas = page.locator('canvas');
   const box = (await canvas.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -547,16 +511,16 @@ test('the mini-map box shows the camera footprint during manual and guided navig
   await page.mouse.move(box.x + box.width / 2 + 220, box.y + box.height / 2, { steps: 8 });
   await page.mouse.up();
   await page.waitForTimeout(200);
-  const dragged = await miniRect(page);
-  expect(dragged.x).toBeLessThan(store.x - 1);
-  expect(dragged.w).toBeCloseTo(store.w, 3);
+  const dragged = await outline(page);
+  expect(dragged.x).toBeLessThan(depot.x - 1);
+  expect(dragged.w).toBeCloseTo(depot.w, 3);
   const vb = (await page.getByTestId('minimap').getAttribute('viewBox'))!.split(' ').map(Number);
   expect(dragged.x + dragged.w).toBeGreaterThan(vb[0]); // the box always overlaps the map
   expect(dragged.x).toBeLessThan(vb[0] + vb[2]);
 });
 
 test('the EN/VI switch translates the page, starts in English and remembers the choice', async ({ page }) => {
-  const vi = JSON.parse(readFileSync('src/i18n/vi.json', 'utf8')) as Record<string, string>;
+  const vi = words('vi');
   const errors = await open(page);
   const sw = page.getByTestId('lang-switch');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -566,17 +530,17 @@ test('the EN/VI switch translates the page, starts in English and remembers the 
 
   await sw.getByRole('button', { name: 'Tiếng Việt' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
-  await expect(page.getByTestId('simulated-badge')).toHaveText(vi['Simulated batch data']);
-  await expect(page.getByRole('button', { name: vi['Next event'] })).toBeVisible();
-  await expect(page.locator('#stage-factory')).toContainText(vi['Factory']);
+  await expect(page.getByTestId('simulated-badge')).toHaveText(vi('Simulated batch data'));
+  await expect(page.getByRole('button', { name: vi('Next event') })).toBeVisible();
+  await expect(page.locator('#stage-factory')).toContainText(vi('Factory'));
   await page.locator('#pin-uht-unit').click();
-  await expect(page.locator('#inspector-title')).toHaveText(vi['UHT treatment unit']);
+  await expect(page.locator('#inspector-title')).toHaveText(vi('UHT treatment unit'));
   await page.waitForTimeout(1000);
   await page.screenshot({ path: `${SHOTS}/vietnamese.png` });
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi'); // remembered
-  await expect(page.getByTestId('simulated-badge')).toHaveText(vi['Simulated batch data']);
+  await expect(page.getByTestId('simulated-badge')).toHaveText(vi('Simulated batch data'));
   await page.getByTestId('lang-switch').getByRole('button', { name: 'English' }).click();
   await expect(page.getByTestId('simulated-badge')).toHaveText('Simulated batch data');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

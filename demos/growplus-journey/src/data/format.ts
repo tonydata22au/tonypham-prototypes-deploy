@@ -70,3 +70,6 @@ export function humanize(key: string): string {
   const s = key.replace(/([A-Z])/g, ' $1').toLowerCase();
   return (s.charAt(0).toUpperCase() + s.slice(1)).replace(/\buht\b/i, 'UHT').replace(/\brfid\b/i, 'RFID').replace(/\bepc\b/i, 'EPC');
 }
+
+/** "pallet_stored" -> "Pallet stored". */
+export const eventName = (type: string) => humanize(type.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase()));

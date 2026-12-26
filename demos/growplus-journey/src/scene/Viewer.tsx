@@ -3,24 +3,25 @@ import * as THREE from 'three';
 import { BATCH_ID, HOTSPOTS, STAGES, eventById, hotspotById } from '../data/fixture';
 import type { HotspotId, StageId } from '../data/types';
 import { hotspotRecorded, recordedEvents } from '../data/twin';
+import { batchStage, vehicleById, vehicleNow, vehicleStage, type VehicleId } from '../data/vehicles';
 import { getLang, t as tr } from '../i18n';
 import { onFrame } from '../sim/frame';
 import { useT } from '../ui/useT';
-import { SHOTS, appStore, useApp, type Shot } from '../store';
-import { CONTROLS_WIDTH, GAP, drawerBox } from '../ui/sizes';
+import { SHOTS, appStore, panelSize, useApp, type Shot } from '../store';
+import { CAMERA_WIDTH, DOCK_WIDTH, EDGE, GAP, cameraRight, isPhone, panelBox } from '../ui/sizes';
 import { MAP_BOX } from '../ui/MiniMap';
+import { useVehicleNow } from '../ui/VehicleCard';
 import {
-  boundsOf,
-  cameraPosition,
+  AERIAL,
+  LOW,
+  aimCamera,
   clampView,
-  DIR,
   easeInOutCubic,
-  fitView,
-  focusView,
-  groundRect,
+  fitPoints,
+  focusOn,
+  footprint,
   lerpView,
-  panByPixels,
-  toViewPlane,
+  panBetween,
   usable,
   zoomToFit,
   type Insets,
@@ -30,12 +31,22 @@ import {
   type ZoomLimits,
 } from './camera';
 import { CLOSE_SPAN, MEDIUM_SPAN, PART_NAMES, SITES, TRACE_LEGS, traceLegs, worldCorners } from './layout';
-import { CALLOUT_GAP, attachPoint, placeCallout, type Rect, type Side } from './callout';
+import { CALLOUT_GAP, attachPoint, coveredArea, pickSpot, placeCallout, type Rect, type Side } from './callout';
 import { WALK, keysAround, type WalkKey } from './walkthrough';
+import { openBuildings } from './exterior';
 import { buildWorld } from './world';
 
 const TRANSITION_MS = 850;
 const MAX_PARTS = 4;
+/** Metres of ground a vehicle shot shows: wide, medium wide, close-up. */
+const VEHICLE_SPAN = { truck: [64, 16, 9], tanker: [64, 16, 9], van: [52, 13, 7], forklift: [36, 9, 5] };
+/** Checkpoints that move with the batch: their nearer shots move along. */
+const MOVING: (HotspotId | null | undefined)[] = ['delivery-van', 'carton-qr', 'shopper-phone'];
+/** Where a stage name may go: on its site, or else ever further from it. */
+const STAGE_SPOTS = [0, -30, 30, -60, 60, -100, 100, -130, 130].flatMap((x) => [0, -30, 30, -56, 56, -84, 84, 112].map((y) => [x, y])).sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+
+/** What a shot frames: a checkpoint or a vehicle, inside a stage. With none of them it frames the whole landscape. */
+type Subject = { h?: HotspotId | null; v?: VehicleId | null; stage?: StageId | null };
 
 declare global {
   interface Window {
@@ -54,12 +65,26 @@ function Drop() {
   );
 }
 
+/** The chosen vehicle's name and what it is doing, in words; the frame loop moves it along above the vehicle. */
+function VehicleLabel({ id }: { id: VehicleId }) {
+  const t = useT();
+  const now = useVehicleNow(id);
+  return (
+    <>
+      {t(vehicleById(id).name)} · {t(now.activity)}
+    </>
+  );
+}
+
 export function Viewer() {
   const host = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
+  const vehicleTag = useRef<HTMLDivElement>(null);
+  const vehicleFrame = useRef<HTMLDivElement>(null);
   const uplinkRef = useRef<HTMLDivElement>(null);
   const released = useApp((s) => s.released);
   const selected = useApp((s) => s.selected);
+  const vehicle = useApp((s) => s.vehicle);
   const aiLens = useApp((s) => s.aiLens);
   const tracing = useApp((s) => !!s.trace);
   const walking = useApp((s) => !!s.walk);
@@ -94,56 +119,48 @@ export function Viewer() {
     const rendererName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
 
     const world = buildWorld(renderer);
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
-    camera.up.set(0, 1, 0);
-    const bounds = boundsOf(worldCorners());
+    const camera = new THREE.PerspectiveCamera();
+    const corners = worldCorners();
     const tmpV = new THREE.Vector3();
 
     // ---------- Viewport and framing ----------
-    const viewport = (): Viewport => {
-      const W = el.clientWidth;
-      const H = el.clientHeight;
-      const s = appStore.getState();
-      // A panel hidden by the walkthrough has no size; count it at its usual size so zoom limits stay right.
-      const shown = (id: string) => {
-        const n = document.getElementById(id);
-        return n && n.offsetHeight > 0 ? n.getBoundingClientRect() : undefined;
+    const barHeights = { 'app-header': 64, 'kpi-strip': 84, 'stage-bar': 132 };
+    /** The walkthrough hides the bars, so remember their last height: the zoom limits then stay right. */
+    const barHeight = (id: keyof typeof barHeights) => (barHeights[id] = document.getElementById(id)?.offsetHeight || barHeights[id]);
+    /** The canvas, and how much of each side the bars and an open panel cover. */
+    const viewport = (panel = panelSize(appStore.getState())): Viewport => {
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      const phone = isPhone(width, height);
+      const box = panelBox(width, height, panel === 'full');
+      const insets: Insets = {
+        top: barHeight('app-header') + GAP + (phone ? 0 : barHeight('kpi-strip') + GAP),
+        // A phone keeps its two zoom buttons low on the right, clear of the map, so the map can use the full width.
+        right: cameraRight(width, height, panel !== 'none') + (phone ? 8 : CAMERA_WIDTH + GAP),
+        bottom: barHeight('stage-bar') + GAP + (phone ? 0 : EDGE),
+        left: phone ? GAP : EDGE + DOCK_WIDTH + 2 * GAP,
       };
-      const header = shown('app-header');
-      const bar = shown('stage-bar');
-      // Phones keep their small controls low on the right, clear of the map, so the map can use the full width.
-      const insets: Insets = { top: (header?.bottom ?? 64) + GAP, right: W < 640 ? 24 : CONTROLS_WIDTH, bottom: H - (bar?.top ?? H - 84) + GAP, left: GAP };
-      if (s.drawerOpen || s.trace) {
-        const d = drawerBox(W, H);
-        if (d.side === 'left') insets.left = d.width + GAP;
-        else insets.bottom += d.height;
-      }
-      return { width: W, height: H, insets };
-    };
-    const noPanels = (): Viewport => {
-      const vp = viewport();
-      return { ...vp, insets: { ...vp.insets, right: vp.width < 640 ? 24 : CONTROLS_WIDTH, left: GAP } };
+      if (panel !== 'none' && box.side === 'bottom') insets.bottom += box.height + (phone ? 0 : GAP);
+      return { width, height, insets };
     };
     let fitZoom = 1;
     let limits: ZoomLimits = { min: 0.1, max: 1000 };
-    let view: View = fitView(bounds, viewport());
+    let view: View = fitPoints(corners, AERIAL, viewport());
     let anim: { from: View; to: View; start: number } | null = null;
     let panned = false; // the viewer dragged since the last shot, so "what to frame next" follows their view
     let follow = false;
     /** The framing before trace mode, so leaving it returns the viewer to where they were. */
-    let beforeTrace: { view: View; shot: Shot; h: HotspotId | null; stage: StageId | null; panned: boolean } | null = null;
+    let beforeTrace: { view: View; shot: Shot; subject: Subject; panned: boolean } | null = null;
 
     const setSize = () => {
       const W = el.clientWidth;
       const H = el.clientHeight;
       renderer.setSize(W, H, false);
-      Object.assign(camera, { left: -W / 2, right: W / 2, top: H / 2, bottom: -H / 2 });
-      fitZoom = fitView(bounds, noPanels()).zoom;
+      fitZoom = fitPoints(corners, AERIAL, viewport('none')).zoom;
       // No free zoom: these limits only bound the shots, which go from the whole landscape to a carton.
       limits = { min: fitZoom * 0.7, max: fitZoom * 120 };
     };
     setSize();
-    view = fitView(bounds, viewport());
 
     const clampZ = (z: number) => Math.min(limits.max, Math.max(limits.min, z));
     const stageView = (id: StageId, vp: Viewport): View => {
@@ -151,29 +168,36 @@ export function Viewer() {
       const [cx, , cz] = s.center;
       const pts: V3[] = [];
       for (const dx of [-1, 1]) for (const dz of [-1, 1]) for (const y of [0, Math.min(s.height, 8)]) pts.push([cx + dx * s.half[0], y, cz + dz * s.half[1]]);
-      const v = fitView(boundsOf(pts), vp, 0.1);
+      if (vp.width > vp.height) pts.push(...(s.yard ?? [])); // a tall screen shows the yard anyway, and has no width to spare
+      const v = fitPoints(pts, LOW, vp, 0.1);
       return { ...v, zoom: clampZ(v.zoom) };
     };
-    /** The camera view for a shot: all = landscape, wide = the stage, medium = machine and surroundings, close = its named parts. */
-    const frameFor = (shot: Shot, h: HotspotId | null, stage: StageId | null, vp: Viewport): View => {
-      if (shot === 'all' || (!h && !stage)) return fitView(bounds, vp);
-      if (shot === 'wide' || !h) return stageView(stage ?? stageOf(h!), vp);
+    const onMap = (v: VehicleId) => vehicleNow(v, appStore.getState().simSec, appStore.getState().ambientSec).onMap;
+    /** The camera view for a shot: all = the landscape from above. The rest are from the low angle: wide = the stage or what is around a vehicle, medium = machine and surroundings, close = its named parts. */
+    const frameFor = (shot: Shot, { h, v, stage }: Subject, vp: Viewport): View => {
+      if (shot === 'all' || (!h && !v && !stage)) return fitPoints(corners, AERIAL, vp);
+      if (v && onMap(v)) {
+        const span = VEHICLE_SPAN[vehicleById(v).kind][SHOTS.indexOf(shot) - 1];
+        const at = world.vehicle(v).position;
+        return focusOn([at.x, 1.4, at.z], clampZ(zoomToFit(span, span * 0.7, vp, 0.06)), LOW, vp);
+      }
+      // A vehicle that has left the map has nothing to show, so its stage stands in for it.
+      if (shot === 'wide' || !h) return stageView(stage ?? (v ? vehicleById(v).stageId : stageOf(h!)), vp);
       const p = world.anchor(h, new THREE.Vector3());
       if (shot === 'medium') {
         const span = MEDIUM_SPAN[h];
-        return focusView(toViewPlane([p.x, p.y * 0.55, p.z]), clampZ(zoomToFit(span, span * 0.7, vp, 0.06)), vp);
+        return focusOn([p.x, p.y * 0.55, p.z], clampZ(zoomToFit(span, span * 0.7, vp, 0.06)), LOW, vp);
       }
       const pts: V3[] = [];
       for (let i = 0; i < PART_NAMES[h].length; i++) {
         const q = world.part(h, i, tmpV);
         if (q) pts.push([q.x, q.y, q.z]);
       }
-      const b = boundsOf(pts.length ? pts : [[p.x, p.y, p.z]]);
       const span = CLOSE_SPAN[h];
-      const w = Math.max(b.maxX - b.minX + span * 0.45, span);
-      const hh = Math.max(b.maxY - b.minY + span * 0.3, span * 0.7);
+      const v2 = fitPoints(pts, LOW, vp, 0.36);
+      const zoom = clampZ(Math.min(v2.zoom, zoomToFit(span, span * 0.7, vp, 0.08)));
       // Labels sit to the right of their dots, so frame a little right of the parts' centre.
-      return focusView({ x: (b.minX + b.maxX) / 2 + span * 0.08, y: (b.minY + b.maxY) / 2 }, clampZ(zoomToFit(w, hh, vp, 0.08)), vp);
+      return { ...v2, zoom, sx: v2.sx - span * 0.08 * zoom };
     };
     // ---------- Walkthrough: the camera follows the shot list in walkthrough.ts ----------
     // Frame the action above the walkthrough controls. Tablets and desktops leave room beside the target for the
@@ -201,7 +225,7 @@ export function Viewer() {
     const keyView = (k: WalkKey, sim: number, vp: Viewport): View => {
       const t = k.target;
       const p = 'batch' in t ? world.batchMarker(sim, walkTmp) : (t.part !== undefined && world.part(t.hotspot, t.part, walkTmp)) || world.anchor(t.hotspot, walkTmp);
-      return focusView(toViewPlane([p.x, p.y, p.z]), clampZ(zoomToFit(k.span, k.span * 0.62, vp, 0.04)), vp);
+      return focusOn([p.x, p.y, p.z], clampZ(zoomToFit(k.span, k.span * 0.62, vp, 0.04)), LOW, vp);
     };
     const walkView = (step: number, sim: number): View => {
       const k = walkKeyNow(step, sim);
@@ -214,16 +238,25 @@ export function Viewer() {
         anim = null;
       } else anim = { from: { ...view }, to, start: performance.now() };
     };
-    const goShot = (shot: Shot, h: HotspotId | null, stage: StageId | null, instant = false) => {
-      appStore.setState({ shot, shotHotspot: h, shotStage: stage });
+    const rides = (shot: Shot, { h, v }: Subject) => shot !== 'all' && (!!v || MOVING.includes(h));
+    const goShot = (shot: Shot, subject: Subject, instant = false) => {
+      appStore.setState({ shot, shotHotspot: subject.h ?? null, shotVehicle: subject.v ?? null, shotStage: subject.stage ?? null });
       panned = false;
-      follow = h === 'delivery-van' && (shot === 'medium' || shot === 'close');
-      goTo(frameFor(shot, h, stage, viewport()), instant);
+      follow = rides(shot, subject);
+      goTo(frameFor(shot, subject, viewport()), instant);
     };
-    const reframe = (instant: boolean) => {
+    const framed = (): Subject => {
       const s = appStore.getState();
-      goTo(frameFor(s.shot, s.shotHotspot, s.shotStage, viewport()), instant);
+      return { h: s.shotHotspot, v: s.shotVehicle, stage: s.shotStage };
     };
+    /** Where the story is now, from the low angle: the opening view. While the viewer stays on it, the camera moves on with the batch. */
+    let batchSite = batchStage(appStore.getState().simSec);
+    const goToBatch = (instant = false) => {
+      appStore.setState({ activeStage: batchSite });
+      goShot('wide', { stage: batchSite }, instant);
+    };
+    goToBatch(true);
+    const reframe = (instant: boolean) => goTo(frameFor(appStore.getState().shot, framed(), viewport()), instant);
     /** The checkpoint closest to the middle of the free area, optionally within one stage. */
     const nearestHotspot = (stage: StageId | null): HotspotId => {
       const vp = viewport();
@@ -241,52 +274,64 @@ export function Viewer() {
       }
       return best;
     };
-    /** What a shot should frame: the open checkpoint first, then the last target, then whatever is in the middle of the view. */
-    const resolve = (shot: Shot): [HotspotId | null, StageId | null] => {
-      if (shot === 'all') return [null, null];
+    /** What a shot should frame: the open checkpoint or vehicle first, then the last target, then whatever is in the middle of the view. */
+    const resolve = (shot: Shot): Subject => {
+      if (shot === 'all') return {};
       const s = appStore.getState();
-      const keepStage = !panned && s.shotStage ? s.shotStage : null;
+      // The van's own checkpoint shares its wide shot: the van may be far from the depot by now.
+      const v = s.vehicle ?? (s.selected ? (s.selected === 'delivery-van' && shot === 'wide' ? s.selected : null) : panned ? null : s.shotVehicle);
+      const site = v && vehicleStage(v, s.simSec);
+      if (v && onMap(v)) return { v, stage: site };
+      const keepStage = site ?? (panned ? null : s.shotStage);
       const h = s.selected ?? (!panned ? s.shotHotspot : null) ?? nearestHotspot(keepStage);
-      const stage = shot === 'wide' && !s.selected && keepStage ? keepStage : stageOf(h);
-      return [h, stage];
+      return { h, stage: shot === 'wide' && !s.selected && keepStage ? keepStage : stageOf(h) };
     };
 
     const unsubCam = appStore.subscribe((s, prev) => {
       if (s.camera && s.camera !== prev.camera) {
         const c = s.camera;
         if (c.kind === 'stop') anim = null;
-        else if (c.kind === 'fit') goShot('all', null, null);
+        else if (c.kind === 'fit') goShot('all', {});
         else if (c.kind === 'trace') {
-          beforeTrace = { view: { ...(anim ? anim.to : view) }, shot: s.shot, h: s.shotHotspot, stage: s.shotStage, panned };
-          goShot('all', null, null);
+          beforeTrace = { view: { ...(anim ? anim.to : view) }, shot: s.shot, subject: framed(), panned };
+          goShot('all', {});
         } else if (c.kind === 'restore' && beforeTrace) {
           const b = beforeTrace;
           beforeTrace = null;
-          appStore.setState({ shot: b.shot, shotHotspot: b.h, shotStage: b.stage });
-          follow = b.h === 'delivery-van' && (b.shot === 'medium' || b.shot === 'close');
           // A view the viewer dragged to comes back as it was; a shot is re-framed for today's panels and size.
-          goTo(b.panned ? b.view : frameFor(b.shot, b.h, b.stage, viewport()));
-          panned = b.panned;
+          goShot(b.shot, b.subject);
+          if (b.panned) {
+            panned = true;
+            follow = false;
+            goTo(b.view);
+          }
         }
-        else if (c.kind === 'stage') goShot('wide', null, c.id as StageId);
-        else if (c.kind === 'hotspot') goShot('medium', c.id as HotspotId, stageOf(c.id as HotspotId));
-        else if (c.kind === 'shot' && c.shot) goShot(c.shot, ...resolve(c.shot));
+        else if (c.kind === 'stage') goShot('wide', { stage: c.id as StageId });
+        else if (c.kind === 'hotspot') goShot('medium', { h: c.id as HotspotId, stage: stageOf(c.id as HotspotId) });
+        else if (c.kind === 'vehicle') goShot(onMap(c.id as VehicleId) ? 'medium' : 'wide', { v: c.id as VehicleId, stage: vehicleStage(c.id as VehicleId, s.simSec) });
+        else if (c.kind === 'shot' && c.shot) goShot(c.shot, resolve(c.shot));
         else if (c.kind === 'step' && c.dir) {
           const i = Math.min(SHOTS.length - 1, Math.max(0, SHOTS.indexOf(s.shot) + c.dir));
-          if (SHOTS[i] !== s.shot || panned) goShot(SHOTS[i], ...resolve(SHOTS[i]));
+          if (SHOTS[i] !== s.shot || panned) goShot(SHOTS[i], resolve(SHOTS[i]));
         }
       }
-      // The drawer or list opening changes the free area: keep the framed subject beside it.
-      if ((s.drawerOpen !== prev.drawerOpen || s.listOpen !== prev.listOpen) && s.camera === prev.camera && s.shot !== 'all') reframe(false);
+      const site = batchStage(s.simSec);
+      if (site !== batchSite) {
+        const watching = !s.walk && !panned && !s.selected && !s.vehicle && s.shot === 'wide' && s.shotStage === batchSite;
+        batchSite = site;
+        if (watching) goToBatch();
+      }
+      // The side panel changes the free area: keep the framed subject beside it. A view the viewer dragged to stays.
+      if (panelSize(s) !== panelSize(prev) && s.camera === prev.camera && !panned) reframe(false);
       // The ring marks the selection at Wide and Medium wide; in a close-up the part labels do that job.
-      if (s.selected !== prev.selected || s.shot !== prev.shot) world.select(s.shot === 'close' ? null : s.selected);
+      if (s.selected !== prev.selected || s.vehicle !== prev.vehicle || s.shot !== prev.shot) world.select(s.shot === 'close' ? null : s.selected, s.vehicle);
       if (s.trace !== prev.trace || (s.trace && s.released !== prev.released)) world.setTrace(s.trace ? traceLegs(s.released) : null);
       if (s.lang !== prev.lang) world.relabel();
-      // Leaving the walkthrough: wait one frame for the header and stage bar to return, then fit the landscape.
+      // Leaving the walkthrough: wait one frame for the header and stage bar to return, then show the batch's site.
       if (prev.walk && !s.walk)
         requestAnimationFrame(() => {
           setSize();
-          goShot('all', null, null);
+          goToBatch();
         });
       if (s.fresh.seq !== prev.fresh.seq && !s.reducedMotion) {
         for (const id of s.fresh.ids) {
@@ -306,9 +351,8 @@ export function Viewer() {
 
     const ro = new ResizeObserver(() => {
       setSize();
-      const s = appStore.getState();
-      if (s.shot !== 'all' || !panned) reframe(true);
-      else view = clampView(view, bounds, limits);
+      if (!panned) reframe(true);
+      else view = clampView(view, corners, limits);
     });
     ro.observe(el);
 
@@ -319,9 +363,11 @@ export function Viewer() {
     let wheelAcc = 0;
     let wheelLast = 0;
     let wheelLock = 0;
+    let hoverAt = 0;
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return; // the right and middle buttons belong to the browser
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       down = pointers.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), moved: false } : null;
@@ -329,9 +375,15 @@ export function Viewer() {
     };
     const onMove = (e: PointerEvent) => {
       const p = pointers.get(e.pointerId);
-      if (!p) return;
-      const dx = e.clientX - p.x;
-      const dy = e.clientY - p.y;
+      if (!p) {
+        // A hand over anything that opens. Looking 12 times a second is enough, and keeps the frames free.
+        if (e.timeStamp - hoverAt < 80) return;
+        hoverAt = e.timeStamp;
+        canvas.style.cursor = hitAt(e.clientX, e.clientY) ? 'pointer' : '';
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const from = { x: p.x - rect.left, y: p.y - rect.top };
       p.x = e.clientX;
       p.y = e.clientY;
       if (pointers.size === 1 && down) {
@@ -342,7 +394,7 @@ export function Viewer() {
         }
         down.moved = true;
         panned = true;
-        view = clampView(panByPixels(view, dx, dy), bounds, limits);
+        view = clampView(panBetween(view, rect, from, { x: p.x - rect.left, y: p.y - rect.top }), corners, limits);
       } else if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -355,24 +407,31 @@ export function Viewer() {
     };
     const onUp = (e: PointerEvent) => {
       pointers.delete(e.pointerId);
-      if (down && !down.moved && performance.now() - down.t < 700) pick(e.clientX, e.clientY);
+      if (e.type === 'pointerup' && down && !down.moved && performance.now() - down.t < 700) pick(e.clientX, e.clientY);
       down = null;
       if (pointers.size < 2) pinchBase = null;
     };
-    const pick = (cx: number, cy: number) => {
-      if (appStore.getState().walk) return; // the walkthrough steers; taps do not open the inspector
+    /** The vehicle or checkpoint machine under a point of the screen. */
+    const hitAt = (cx: number, cy: number): THREE.Object3D['userData'] | null => {
+      if (appStore.getState().walk) return null; // the walkthrough steers; taps do not open the panel
       const rect = canvas.getBoundingClientRect();
       ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
       for (const hit of raycaster.intersectObjects(world.pickables, true)) {
-        let o: THREE.Object3D | null = hit.object;
-        while (o && !o.userData.hotspotId) o = o.parent;
-        if (o) {
-          const id = o.userData.hotspotId as HotspotId;
-          appStore.getState().select(id, `pin-${id}`);
-          return;
+        let found: THREE.Object3D['userData'] | null = null;
+        let shown = true; // the ray also finds hidden models, such as the tanker after it has left
+        for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
+          shown &&= o.visible;
+          if (!found && (o.userData.vehicleId || o.userData.hotspotId)) found = o.userData;
         }
+        if (found && shown) return found;
       }
+      return null;
+    };
+    const pick = (cx: number, cy: number) => {
+      const hit = hitAt(cx, cy);
+      if (hit?.vehicleId) appStore.getState().selectVehicle(hit.vehicleId, `row-${hit.vehicleId}`);
+      else if (hit) appStore.getState().select(hit.hotspotId, `pin-${hit.hotspotId}`);
     };
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -417,7 +476,29 @@ export function Viewer() {
 
     const project = (p: THREE.Vector3, W: number, H: number) => {
       tmp.copy(p).project(camera);
+      if (tmp.z > 1) return { x: -1e4, y: -1e4 }; // behind the camera
       return { x: ((tmp.x + 1) / 2) * W, y: ((1 - tmp.y) / 2) * H };
+    };
+
+    /** How big each checkpoint's name is, measured once per wording and window width (a long one wraps on a phone). */
+    const nameSizes = new Map<string, { w: number; h: number }>();
+    const nameSize = (pin: HTMLElement, W: number) => {
+      const label = pin.querySelector<HTMLElement>('.pin-label')!;
+      const key = `${W} ${label.textContent}`;
+      if (!nameSizes.get(key)?.w) nameSizes.set(key, { w: label.offsetWidth, h: label.offsetHeight });
+      return nameSizes.get(key)!;
+    };
+
+    const corner = new THREE.Vector3();
+    /** The rectangle a vehicle covers on screen. */
+    const screenBox = (o: THREE.Object3D, W: number, H: number) => {
+      const { min, max } = o.userData.box as THREE.Box3;
+      const out = new THREE.Box2();
+      for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+        const p = project(o.localToWorld(corner.set(x, y, z)), W, H);
+        out.expandByPoint(ndc.set(p.x, p.y));
+      }
+      return out;
     };
 
     let miniView = document.getElementById('minimap-view');
@@ -435,6 +516,9 @@ export function Viewer() {
         releasedSet.ids = s.released;
         releasedSet.set = new Set(s.released);
       }
+      const aim = s.walk ? walkKeyNow(s.walk.step, s.simSec).target : null;
+      const looking = [s.selected, s.vehicle, s.shot === 'medium' || s.shot === 'close' ? s.shotHotspot : null, aim && 'hotspot' in aim ? aim.hotspot : null];
+      world.openUp(openBuildings(s.simSec, looking.filter((id) => id !== null)));
       world.update(s.ambientSec, s.simSec, releasedSet.set, s.speed === 0 ? Math.min(dt, 0.1) : Math.max(0, s.ambientSec - lastAmbient));
       lastAmbient = s.ambientSec;
 
@@ -456,53 +540,42 @@ export function Viewer() {
         const t = Math.min(1, (now - anim.start) / TRANSITION_MS);
         view = lerpView(anim.from, anim.to, easeInOutCubic(t));
         if (t >= 1) anim = null;
-      } else if (follow && s.shotHotspot === 'delivery-van') {
-        const target = frameFor(s.shot, 'delivery-van', s.shotStage, viewport());
-        view = lerpView(view, { ...target, zoom: view.zoom }, 0.08);
+      } else if (follow) {
+        if (s.shotVehicle && !onMap(s.shotVehicle)) goShot('wide', { stage: s.shotStage }); // it drove off the map: show the site it left
+        else view = lerpView(view, { ...frameFor(s.shot, framed(), viewport()), zoom: view.zoom }, s.reducedMotion ? 1 : 1 - Math.exp(-dt * 12 * (s.speed || 1)));
       }
-      const [px, py, pz] = cameraPosition(view);
-      camera.position.set(px, py, pz);
-      camera.lookAt(px - DIR[0], py - DIR[1], pz - DIR[2]);
-      camera.zoom = view.zoom;
-      camera.updateProjectionMatrix();
-      camera.updateMatrixWorld();
+      const canvasSize = { width: el.clientWidth, height: el.clientHeight };
+      aimCamera(camera, view, canvasSize);
+      world.haze(camera.position.distanceTo(tmp.set(view.x, view.y, view.z)), view.low);
+      if (s.page) return; // a full page covers the scene
       renderer.render(world.scene, camera);
 
       // Mini-map: the patch of ground the canvas shows, updated during drags and guided moves alike.
-      const g = groundRect(view, { width: el.clientWidth, height: el.clientHeight, insets: { top: 0, right: 0, bottom: 0, left: 0 } });
-      // Clamp to the map, so at Fit All the box frames the whole map instead of running off its edges.
-      const u0 = Math.max(MAP_BOX.minU, g.minU);
-      const u1 = Math.max(u0, Math.min(MAP_BOX.maxU, g.maxU));
-      const w0 = Math.max(MAP_BOX.minW, g.minW);
-      const w1 = Math.max(w0, Math.min(MAP_BOX.maxW, g.maxW));
-      const key = `${u0.toFixed(2)} ${w0.toFixed(2)} ${(u1 - u0).toFixed(2)} ${(w1 - w0).toFixed(2)}`;
-      if (miniView && !miniView.isConnected) miniView = document.getElementById('minimap-view');
+      const key = footprint(view, canvasSize, MAP_BOX).map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+      if (!miniView?.isConnected) [miniView, miniKey] = [document.getElementById('minimap-view'), '']; // the map comes and goes; a new outline has no size yet
       if (miniView && key !== miniKey) {
         miniKey = key;
-        const [x, y, w, h] = key.split(' ');
-        miniView.setAttribute('x', x);
-        miniView.setAttribute('y', y);
-        miniView.setAttribute('width', w);
-        miniView.setAttribute('height', h);
+        miniView.setAttribute('points', key);
       }
 
       // Labels: close-up parts, stage names, the selection, the rest; collisions push lower-priority labels aside.
       const W = el.clientWidth;
       const H = el.clientHeight;
-      pinLayer.dataset.detail = s.shot === 'medium' || s.shot === 'close' ? '1' : '0';
+      const phone = isPhone(W, H);
+      const named = !s.walk && (s.shot === 'medium' || s.shot === 'close'); // checkpoint names show in the closer shots
       pinLayer.dataset.shot = s.shot;
-      const placed: Array<{ x: number; y: number; w: number; h: number }> = [];
-      const overlaps = (r: { x: number; y: number; w: number; h: number }) =>
-        placed.some((q) => Math.abs(q.x - r.x) * 2 < q.w + r.w && Math.abs(q.y - r.y) * 2 < q.h + r.h);
-      // Stage names and the batch tag stay left of the camera controls (hidden during the walkthrough).
-      const keepRight = s.walk ? 8 : W >= 640 ? CONTROLS_WIDTH + 4 : 16;
-      // The floating camera buttons count as taken space, so no label slides under them.
-      for (const id of ['camera-controls']) {
-        const r = document.getElementById(id)?.getBoundingClientRect();
-        const host = el.getBoundingClientRect();
-        if (r && r.width > 0) placed.push({ x: r.left - host.left + r.width / 2, y: r.top - host.top + r.height / 2, w: r.width + 12, h: r.height + 12 });
+      const placed: Rect[] = [];
+      // Stage names and the batch tag stay between the dock and the side panel (the walkthrough hides both).
+      const room = s.walk ? { left: 8, right: 8 } : { left: viewport().insets.left, right: cameraRight(W, H, panelSize(s) !== 'none') };
+      // What floats over the scene counts as taken space, so no label slides under it.
+      const host = el.getBoundingClientRect();
+      for (const over of document.querySelectorAll('#app-header, #icon-dock, #checkpoint-list, .hud')) {
+        const r = over.getBoundingClientRect();
+        if (r.width > 0) placed.push({ x: r.left - host.left + r.width / 2, y: r.top - host.top + r.height / 2, w: r.width + 12, h: r.height + 12 });
       }
-      const put = (key: string, world3: THREE.Vector3 | null, w: number, h: number, tries: number[][], cx = 0, keepIn = false) => {
+      const panels = placed.slice();
+      // Puts a label or marker at the first free spot; it hides where any of `hideUnder` would cover it: never half a name.
+      const put = (key: string, world3: THREE.Vector3 | null, w: number, h: number, tries: number[][], hideUnder: Rect[], cx = 0, keepIn = false) => {
         const node = pinEls.get(key);
         if (!node) return;
         const p = world3 ? project(world3, W, H) : null;
@@ -510,21 +583,36 @@ export function Viewer() {
         node.style.visibility = off ? 'hidden' : 'visible';
         if (off || !p) return;
         // keepIn: shift each candidate sideways so the whole label stays on screen and clear of the controls.
-        const fit = (t: number[]) => (keepIn ? [Math.max(8 + w / 2, Math.min(W - keepRight - w / 2, p.x + t[0])) - p.x, t[1]] : t);
-        let chosen = fit(tries[0]);
-        for (const t0 of tries) {
-          const t = fit(t0);
-          if (!overlaps({ x: p.x + t[0] + cx, y: p.y + t[1], w, h })) {
-            chosen = t;
-            break;
-          }
+        const spots = keepIn ? tries.map((t) => [Math.max(room.left + w / 2, Math.min(W - room.right - w / 2, p.x + t[0])) - p.x, t[1]]) : tries;
+        const boxAt = (t: number[]) => ({ x: p.x + t[0] + cx, y: p.y + t[1], w, h });
+        const chosen = pickSpot(spots, boxAt, placed);
+        const box = boxAt(chosen);
+        if (coveredArea(box, hideUnder)) {
+          node.style.visibility = 'hidden';
+          return;
         }
-        placed.push({ x: p.x + chosen[0] + cx, y: p.y + chosen[1], w, h });
+        placed.push(box);
         node.style.transform = `translate3d(${(p.x + chosen[0]).toFixed(1)}px, ${(p.y + chosen[1]).toFixed(1)}px, 0)`;
         node.style.setProperty('--lx', `${-chosen[0]}px`);
         node.style.setProperty('--ly', `${-chosen[1]}px`);
         node.dataset.displaced = chosen[0] || chosen[1] ? '1' : '0';
+        return box;
       };
+      // The chosen vehicle: corner marks around it and its name above, placed first so the other labels keep clear.
+      const seen = s.vehicle && onMap(s.vehicle) ? screenBox(world.vehicle(s.vehicle), W, H) : null;
+      const tagEl = vehicleTag.current!;
+      const frameEl = vehicleFrame.current!;
+      tagEl.style.visibility = frameEl.style.visibility = seen ? 'visible' : 'hidden';
+      if (seen) {
+        const [x, y, w, h] = [seen.min.x - 6, seen.min.y - 6, seen.max.x - seen.min.x + 12, seen.max.y - seen.min.y + 12];
+        frameEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        frameEl.style.width = `${w.toFixed(1)}px`;
+        frameEl.style.height = `${h.toFixed(1)}px`;
+        tagEl.style.transform = `translate3d(${(x + w / 2).toFixed(1)}px, ${(y - 24).toFixed(1)}px, 0)`;
+        const tag = { x: x + w / 2, y: y - 24, w: tagEl.offsetWidth + 8, h: tagEl.offsetHeight + 12 };
+        if (coveredArea(tag, panels)) tagEl.style.visibility = 'hidden'; // never half a name: the side panel has it too
+        else placed.push(tag);
+      }
       // Part labels: every named part in a close-up. In the walkthrough on a phone, only the part the caption is
       // about; on wider screens the caption bubble's own dot marks that part instead.
       const bubble = s.walk ? document.getElementById('walk-caption') : null;
@@ -547,7 +635,7 @@ export function Viewer() {
         const node = pinEls.get(`part-${i}`);
         const pos = parts[i] ? world.part(parts[i][0], parts[i][1], new THREE.Vector3()) : null;
         const w = node?.offsetWidth ?? 120;
-        put(`part-${i}`, pos, w, 26, [[0, 0], [0, -30], [0, 30], [0, -60], [0, 60]], w / 2);
+        put(`part-${i}`, pos, w, (node?.offsetHeight ?? 28) + 2, [[0, 0], [0, -30], [0, 30], [0, -60], [0, 60]], panels, w / 2 - 8); // its dot reaches 8 px left of the part
       }
       // Walkthrough caption bubble: beside what the current shot is about, joined to it by a line.
       if (bubble && floating) {
@@ -619,28 +707,54 @@ export function Viewer() {
       const order = HOTSPOTS.map((h) => h.id).sort((a, b) => (a === s.selected ? -1 : b === s.selected ? 1 : 0));
       // On a phone at Fit all, 13 markers would bury the stage names: show the names (tap one to zoom in) and
       // the checkpoint list instead; markers return in the closer shots.
-      const crowded = W < 640 && s.shot === 'all' && !s.walk;
+      const crowded = phone && s.shot === 'all' && !s.walk;
       pinLayer.dataset.crowded = crowded ? '1' : '0';
+      // Above an open sheet that map is too small for five names: each number stays on its site, and the tracker names them.
+      pinLayer.dataset.numbers = crowded && panelSize(s) !== 'none' && panelBox(W, H, false).side === 'bottom' ? '1' : '0';
       // In walkthrough close-ups the caption's dot marks the part; a marker floating above the machine would compete.
       const closeWalk = !!s.walk && walkKeyNow(s.walk.step, s.simSec).span <= 6;
+      const markers: Array<[HotspotId, Rect]> = [];
       for (const id of order) {
         if (crowded || closeWalk) {
           const node = pinEls.get(`pin-${id}`);
           if (node) node.style.visibility = 'hidden';
           continue;
         }
-        put(`pin-${id}`, world.anchor(id, new THREE.Vector3()), 42, 42, near);
+        const anchor = world.anchor(id, new THREE.Vector3());
+        const box = put(`pin-${id}`, anchor, 42, 42, near, []);
+        if (!box) continue;
+        // A marker hides when a panel or the window's edge hides its centre or its machine: the Tab key must not stop at
+        // something nobody can see. The chosen machine is in the frame, so its marker may step aside instead.
+        // The walkthrough takes no keys on markers, so there they simply slide out of the picture.
+        const lost = (at: { x: number; y: number }) => at.x < 0 || at.y < 0 || at.x > W || at.y > H || coveredArea({ x: at.x, y: at.y, w: 1, h: 1 }, panels) > 0;
+        if (!s.walk && (lost(box) || (id !== s.selected && lost(project(anchor, W, H))))) pinEls.get(`pin-${id}`)!.style.visibility = 'hidden';
+        else markers.push([id, box]);
       }
       const dotOnly = crowded || !!s.walk; // a small dot instead of the batch tag (styled in index.css)
-      put('batch', world.batchMarker(s.simSec, new THREE.Vector3()), dotOnly ? 24 : 112, 24, [[0, -30], [64, -26], [-64, -26], [0, 30], [74, 10], [0, -56], [-40, 40]], 0, true);
+      put('batch', world.batchMarker(s.simSec, new THREE.Vector3()), dotOnly ? 24 : 112, 24, [[0, -30], [64, -26], [-64, -26], [0, 30], [74, 10], [0, -56], [-40, 40]], panels, 0, true);
+      // A checkpoint's name goes right of its marker, or left of it. With no room on either side it waits for the
+      // pointer; it then lies above its neighbours, so what a panel or the window's edge would hide counts most.
+      // The chosen one shows anyway, except in a close-up: there the part names come first, and the side panel has it.
+      for (const [id, at] of markers) {
+        const node = pinEls.get(`pin-${id}`)!;
+        const { w, h } = nameSize(node, W);
+        const beside = (dir: 1 | -1) => ({ x: at.x + dir * (22 + w / 2), y: at.y, w, h });
+        const cut = (b: Rect) => coveredArea(b, panels) + h * (Math.max(0, 4 + w / 2 - b.x) + Math.max(0, b.x + w / 2 + 4 - W));
+        const cost = (b: Rect) => 100 * cut(b) + coveredArea(b, placed);
+        const [right, left] = [cost(beside(1)), cost(beside(-1))];
+        const show = (id === s.selected && s.shot !== 'close') || (named && !(right && left));
+        node.dataset.side = right <= left ? 'right' : 'left';
+        node.dataset.name = show ? '1' : '0';
+        if (show) placed.push(beside(right <= left ? 1 : -1));
+      }
       // Stage names go after the markers and the batch marker, and step aside from them: a marker stays on its machine,
       // and no marker covers a name (the Shopper name sits among four markers at Fit all).
       // Place stage names right to left (5 to 1) on phones: a later number then never lands above an earlier one
-      // where sites crowd together.
-      for (const st of W < 640 ? [...STAGES].reverse() : STAGES) {
+      // where sites crowd together. The whole map drops a name only where a panel would cover it; a closer shot drops any it has no room for.
+      for (const st of phone ? [...STAGES].reverse() : STAGES) {
         const node = pinEls.get(`stage-${st.id}`);
         // A little padding in the collision box keeps neighbouring stage names from touching.
-        put(`stage-${st.id}`, tmp.set(...SITES[st.id].label).clone(), (node?.offsetWidth ?? 90) + 14, (node?.offsetHeight ?? 28) + 10, [[0, 0], [0, -30], [0, 30], [0, -56], [0, 56], [-60, -30], [60, -30], [0, -84], [0, 84], [-100, 0], [-100, -40], [-100, 40], [40, 70], [-60, 70], [0, 112]], 0, true);
+        put(`stage-${st.id}`, tmp.set(...SITES[st.id].label).clone(), (node?.offsetWidth ?? 90) + 14, (node?.offsetHeight ?? 28) + 10, STAGE_SPOTS, s.shot === 'all' ? panels : placed, 0, true);
       }
       const batchNode = pinEls.get('batch');
       if (batchNode && batchNode.style.visibility !== 'hidden') {
@@ -671,7 +785,7 @@ export function Viewer() {
   return (
     <div ref={host} className="absolute inset-0 overflow-hidden" data-testid="scene">
       <div ref={uplinkRef} className="pointer-events-none absolute inset-0 z-[5]" data-testid="uplinks" />
-      <div ref={layer} className="pin-layer pointer-events-none absolute inset-0" data-detail="0" data-shot="all" data-ai={aiLens ? '1' : '0'} data-trace={tracing ? '1' : '0'} data-walk={walking ? '1' : '0'}>
+      <div ref={layer} className="pin-layer pointer-events-none absolute inset-0" data-shot="all" data-ai={aiLens ? '1' : '0'} data-trace={tracing ? '1' : '0'} data-walk={walking ? '1' : '0'}>
         {STAGES.map((st) => (
           <button
             key={st.id}
@@ -682,7 +796,7 @@ export function Viewer() {
             onClick={() => appStore.getState().goStage(st.id)}
           >
             <span className="stage-num">{st.index}</span>
-            {t(st.name)}
+            <span className="stage-name">{t(st.name)}</span>
           </button>
         ))}
         {Array.from({ length: MAX_PARTS }, (_, i) => (
@@ -719,6 +833,10 @@ export function Viewer() {
         <div data-pin="batch" className="batch-marker" aria-hidden="true">
           <span className="batch-dot" />
           NTF-2026-889
+        </div>
+        <div ref={vehicleFrame} className="vehicle-frame" data-testid="vehicle-frame" aria-hidden="true" />
+        <div ref={vehicleTag} className="vehicle-label" data-testid="vehicle-label" aria-hidden="true">
+          {vehicle && <VehicleLabel id={vehicle} />}
         </div>
       </div>
     </div>

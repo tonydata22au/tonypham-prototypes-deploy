@@ -2,7 +2,7 @@
 import { CONSUMER_TEXT, EVENTS, HOTSPOTS, LOTS, PRODUCT, STAGES } from '../data/fixture';
 import { AI, APPLY, FACTS, RISKS, ROLE, STAGE_GOALS } from '../data/guide';
 import { FORECAST, FOULING } from '../data/research';
-import { humanize } from '../data/format';
+import { eventName, humanize } from '../data/format';
 import { PART_NAMES } from '../scene/layout';
 
 /** Fields that hold identifiers, links, units or verbatim quotes: never translated. */
@@ -20,7 +20,7 @@ function walk(v: unknown, out: Set<string>, key = '') {
 export function dataKeys(): Set<string> {
   const out = new Set<string>();
   for (const h of HOTSPOTS) for (const k of ['name', 'modelled', 'explanation', 'question', 'awaiting'] as const) out.add(h[k]);
-  for (const s of STAGES) out.add(s.name).add(s.place);
+  for (const s of STAGES) out.add(s.name).add(s.place).add(s.site);
   for (const l of LOTS) out.add(l.material).add(l.supplier).add(l.origin);
   Object.values(CONSUMER_TEXT).forEach((s) => out.add(s));
   out.add(PRODUCT.name).add(PRODUCT.format).add(PRODUCT.rankingNote);
@@ -33,7 +33,7 @@ export function dataKeys(): Set<string> {
     if (e.measurement) out.add(e.measurement.material);
     for (const s of e.series ?? []) out.add(s.material);
     // Field labels in the Data record tab are humanized keys, such as "UHT treated" or "Hold time".
-    out.add(humanize(e.type.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())));
+    out.add(eventName(e.type));
     for (const k of [...Object.keys(e.quantities ?? {}), ...Object.keys(e.links ?? {}), ...Object.keys(e.dates ?? {})]) out.add(humanize(k));
     for (const c of e.checks ?? []) out.add(c.name).add(c.rule).add(c.observed);
     for (const s of e.series ?? []) out.add(s.label);

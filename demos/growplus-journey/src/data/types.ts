@@ -123,6 +123,8 @@ export interface Stage {
   index: number;
   name: string;
   place: string;
+  /** The place in a few words, for the header. */
+  site: string;
 }
 
 export interface Hotspot {

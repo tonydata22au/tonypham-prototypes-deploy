@@ -74,9 +74,9 @@ export function traceCarton(cartonId: string, events: readonly TraceEvent[], bat
     [msg('Carton → case'), filled ? `${cartonId} → ${caseId}` : t('{carton} not filled yet', { carton: cartonId }), filled],
     [msg('Case → batch'), packed ? t('{case} packed for {batch}', { case: caseId!, batch: batchId }) : t('Case not packed yet'), packed],
     [msg('Batch → release'), released ? t('Quality release recorded') : t('Release not recorded'), released],
-    // shortcut: the fixture has no record of the truck leg from the factory to the DC, so once the case
-    // is read at the DC this shows as a gap instead of an invented link; add a transfer event to close it.
-    [msg('Factory → DC'), t('Truck from the factory to the distribution centre'), undefined],
+    // shortcut: the fixture has no record of the truck leg from the factory to the depot, so once the case
+    // is read at the depot this shows as a gap instead of an invented link; add a transfer event to close it.
+    [msg('Factory → Depot'), t('Truck from the factory to the distribution centre'), undefined],
     [msg('Case → shipment'), dispatched ? `${caseId} → ${shipmentId}` : t('Not dispatched yet'), dispatched],
     [msg('Shipment → store'), received ? t('{shipment} received with {case}', { shipment: shipmentId!, case: caseId! }) : t('Not received yet'), received],
     [msg('Case → shelf'), shelved ? t('{case} stocked on {shelf}', { case: caseId!, shelf: String(shelved.links?.shelfId) }) : t('Not on shelf yet'), shelved],
@@ -85,7 +85,7 @@ export function traceCarton(cartonId: string, events: readonly TraceEvent[], bat
   const lastLinked = steps.reduce((acc, s, i) => (s[2] ? i : acc), -1);
   const links: TraceLink[] = steps.map(([label, detail, e], i) => ({
     label,
-    detail: !e && i < lastLinked ? (label === 'Factory → DC' ? t('No event records the truck leg in this demo. The depot’s RFID gate reads the case again, so the chain picks up there.') : t('{detail}: link missing in the record', { detail })) : detail,
+    detail: !e && i < lastLinked ? (label === 'Factory → Depot' ? t('No event records the truck leg in this demo. The depot’s RFID gate reads the case again, so the chain picks up there.') : t('{detail}: link missing in the record', { detail })) : detail,
     eventId: e?.eventId ?? null,
     status: e ? 'linked' : i < lastLinked ? 'gap' : 'pending',
   }));
@@ -216,6 +216,38 @@ export function hotspotKpis(id: HotspotId, released: readonly string[], nowMs: n
       return [{ label: t('Journey steps shown'), value: t('{n} recorded steps, batch {batch}', { n: shown, batch: BATCH_ID }), status: 'pass' }];
     }
   }
+}
+
+export interface CheckRow {
+  key: string;
+  name: string;
+  rule: string;
+  hotspotId: HotspotId;
+  /** A check on the farm's milk, which is not in this carton. */
+  farm: boolean;
+  /** The measured value: null until its record is saved. */
+  observed: string | null;
+  result: 'pass' | 'fail' | 'waiting';
+  recordedAt: string | null;
+}
+
+/** Every check in the story, in the order the batch meets them. The rule is known from the start; the result is not. */
+export function allChecks(released: readonly string[]): CheckRow[] {
+  const saved = new Set(released);
+  return SCHEDULE.flatMap(({ eventId }) => {
+    const e = records.get(eventId)!;
+    const done = saved.has(eventId);
+    return (e.checks ?? []).map((c) => ({
+      key: `${eventId}-${c.name}`,
+      name: c.name,
+      rule: c.rule,
+      hotspotId: e.hotspotId,
+      farm: e.stageId === 'farm',
+      observed: done ? c.observed : null,
+      result: done ? c.result : ('waiting' as const),
+      recordedAt: done ? e.recordedAt : null,
+    }));
+  });
 }
 
 export interface ConsumerLine {

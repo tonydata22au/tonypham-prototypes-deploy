@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BATCH_ID, EVENTS, OTHER_BATCH_ID } from '../src/data/fixture';
+import { details, SHOTS } from './helpers';
 
 // These tests share one KV store and run in order: each builds on the batch state the last one left.
 test.describe.configure({ mode: 'serial' });
 
-const SHOTS = process.env.SHOTS_DIR ?? 'docs/screenshots';
 type State = { released: string[]; simSec: number; source: string; cloud: { state: string } };
 const state = (page: Page) => page.evaluate(() => (window as unknown as { __growplusState: () => State }).__growplusState());
 const api = (batch: string) => `/api/twin/${batch}`;
@@ -58,8 +58,9 @@ test('the page saves each event to the cloud; the drawer and phone read the save
   await next(page, 4); // intake, lab, blend, UHT
   await expect.poll(async () => (await state(page)).released.includes('evt-fac-uht-01')).toBe(true);
   expect(await stored(page)).toEqual(['evt-fac-intake-01', 'evt-fac-lab-01', 'evt-fac-blend-01', 'evt-fac-uht-01']);
-  await expect(page.getByTestId('event-count')).toHaveText('4 of 15 batch events recorded');
+  await expect(page.getByTestId('event-count')).toHaveText('4 of 15');
   await page.locator('#pin-uht-unit').click();
+  await details(page);
   await page.getByRole('tab', { name: 'Data record' }).click();
   await expect(page.getByTestId('measurement')).toContainText('137 °C');
   await page.getByRole('tab', { name: 'Phone view' }).click();
@@ -70,7 +71,7 @@ test('reload continues from the records saved in the cloud', async ({ page }) =>
   await page.addInitScript(() => localStorage.setItem('growplus-tour-done', '1'));
   await page.goto('/');
   await expect(page.getByTestId('cloud-status')).toHaveAttribute('data-state', 'ok');
-  await expect(page.getByTestId('event-count')).toHaveText('4 of 15 batch events recorded');
+  await expect(page.getByTestId('event-count')).toHaveText('4 of 15');
   const s = await state(page);
   expect(s.simSec).toBeGreaterThanOrEqual(24);
   expect(s.released).toContain('evt-fac-uht-01');
@@ -84,8 +85,9 @@ test('a failed request keeps the loaded records on screen; a retry saves each ev
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('2 new records are waiting');
   await expect(page.getByTestId('cloud-status')).toHaveAttribute('data-state', 'error');
-  await expect(page.getByTestId('event-count')).toHaveText('4 of 15 batch events recorded'); // nothing loaded is lost
+  await expect(page.getByTestId('event-count')).toHaveText('4 of 15'); // nothing loaded is lost
   await page.locator('#pin-uht-unit').click();
+  await details(page);
   await page.getByRole('tab', { name: 'Data record' }).click();
   await expect(page.getByTestId('measurement')).toContainText('137 °C');
   await page.screenshot({ path: `${SHOTS}/cloud-failure.png` });
@@ -93,7 +95,7 @@ test('a failed request keeps the loaded records on screen; a retry saves each ev
   await page.unroute('**/api/twin/**');
   await banner.getByRole('button', { name: 'Try again now' }).click();
   await expect(banner).toHaveCount(0);
-  await expect(page.getByTestId('event-count')).toHaveText('6 of 15 batch events recorded');
+  await expect(page.getByTestId('event-count')).toHaveText('6 of 15');
   expect(await stored(page)).toHaveLength(6);
 });
 
@@ -110,7 +112,7 @@ test('a failed read on page load is shown, and the retry button reads again', as
   fail = false;
   await page.getByTestId('cloud-error').getByRole('button', { name: 'Try again now' }).click();
   await expect(page.getByTestId('cloud-status')).toHaveAttribute('data-state', 'ok');
-  await expect(page.getByTestId('event-count')).toHaveText('6 of 15 batch events recorded');
+  await expect(page.getByTestId('event-count')).toHaveText('6 of 15');
 });
 
 test('replay sends the same events again and the cloud keeps one copy of each', async ({ page }) => {
@@ -120,7 +122,7 @@ test('replay sends the same events again and the cloud keeps one copy of each', 
   const duplicates: number[] = [];
   page.on('response', (r) => r.request().method() === 'POST' && duplicates.push(r.status()));
   await next(page, 6);
-  await expect(page.getByTestId('event-count')).toHaveText('6 of 15 batch events recorded');
+  await expect(page.getByTestId('event-count')).toHaveText('6 of 15');
   expect(duplicates.length).toBe(6);
   expect(duplicates.every((s) => s === 200)).toBe(true); // 200 = already saved; 201 would be a new copy
   expect(await stored(page)).toHaveLength(6);

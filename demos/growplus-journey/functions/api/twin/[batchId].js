@@ -28,6 +28,7 @@ var IDS = {
   rfidTag: "RFID-CV-0412",
   carton: "CTN-889-004217",
   case: "CASE-889-0175",
+  pallet: "PAL-889-0012",
   batchCases: ["CASE-889-0174", "CASE-889-0175", "CASE-889-0176"],
   shipment: "SHP-261025-031",
   otherBatchCase: "CASE-887-0412",

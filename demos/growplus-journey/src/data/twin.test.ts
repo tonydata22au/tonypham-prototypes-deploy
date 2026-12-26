@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BATCH_ID, EVENTS, FARM_BATCH_ID, HOTSPOTS, IDS, SCHEDULE, SEEDED_EVENT_IDS, STAGES } from './fixture';
 import { daysRemaining, formatDay, formatTime } from './format';
-import { buildTwin, consumerTimeline, hotspotKpis, recordedEvents, traceCarton } from './twin';
+import { allChecks, buildTwin, consumerTimeline, hotspotKpis, recordedEvents, traceCarton } from './twin';
 import { TRACE_LEGS, traceLegs } from '../scene/layout';
 
 const ALL = SCHEDULE.map((s) => s.eventId);
@@ -26,6 +26,10 @@ describe('fixture integrity', () => {
     for (const s of STAGES) expect(HOTSPOTS.some((h) => h.stageId === s.id)).toBe(true);
   });
 
+  it('says a site is illustrative in its short name too', () => {
+    for (const s of STAGES) expect(/illustrative/.test(s.site), s.id).toBe(/illustrative/.test(s.place));
+  });
+
   it('attaches a unit to every measurement, quantity and series', () => {
     for (const e of EVENTS) {
       if (e.measurement) expect(e.measurement.unit && e.measurement.material).toBeTruthy();
@@ -45,10 +49,10 @@ describe('fixture integrity', () => {
 describe('traceCarton', () => {
   const trace = traceCarton(IDS.carton, recordedEvents(ALL));
 
-  it('follows one carton from filling to scan, showing the unrecorded factory-to-DC leg as a gap', () => {
+  it('follows one carton from filling to scan, showing the unrecorded factory-to-depot leg as a gap', () => {
     expect(trace.caseId).toBe(IDS.case);
     expect(trace.shipmentId).toBe(IDS.shipment);
-    expect(trace.links.filter((l) => l.status !== 'linked').map((l) => [l.label, l.status])).toEqual([['Factory → DC', 'gap']]);
+    expect(trace.links.filter((l) => l.status !== 'linked').map((l) => [l.label, l.status])).toEqual([['Factory → Depot', 'gap']]);
   });
 
   it('joins multiple contributing lots, including the farm supplier lot', () => {
@@ -127,5 +131,27 @@ describe('trace mode', () => {
 
   it('ties every leg to a real event of the batch', () => {
     for (const l of TRACE_LEGS) expect(EVENTS.find((e) => e.eventId === l.eventId)?.batchId).toBe(BATCH_ID);
+  });
+});
+
+describe('the list of checks', () => {
+  it('always holds the farm check and the 13 batch checks, in the order the batch meets them', () => {
+    for (const released of [SEEDED_EVENT_IDS, ALL]) {
+      const rows = allChecks(released);
+      expect(rows.map((c) => c.farm)).toEqual([true, ...Array(13).fill(false)]);
+      expect(new Set(rows.map((c) => c.key)).size).toBe(14);
+    }
+    const at = allChecks(ALL).map((c) => c.recordedAt!);
+    expect([...at].sort()).toEqual(at);
+  });
+
+  it('shows a waiting check with its rule and no value, and the value once its record is saved', () => {
+    const batch = allChecks(SEEDED_EVENT_IDS).filter((c) => !c.farm);
+    expect(batch.every((c) => c.rule && c.result === 'waiting' && c.observed === null && c.recordedAt === null)).toBe(true);
+    const heat = (released: string[]) => allChecks(released).find((c) => c.name === 'Holding temperature')!;
+    const uht = ALL.indexOf('evt-fac-uht-01');
+    expect(heat(ALL.slice(0, uht)).observed).toBeNull();
+    expect(heat(ALL.slice(0, uht + 1))).toMatchObject({ hotspotId: 'uht-unit', result: 'pass', observed: expect.stringContaining('137') });
+    expect(allChecks(ALL).every((c) => c.result === 'pass')).toBe(true);
   });
 });

@@ -3,7 +3,8 @@ import { BATCH_ID, EVENTS, IDS, OTHER_BATCH_ID, eventById } from '../data/fixtur
 import { formatNumber } from '../data/format';
 import { recordedEvents, traceCarton } from '../data/twin';
 import { appStore, useApp } from '../store';
-import { GAP, LIST_WIDTH, drawerBox } from './sizes';
+import { closeTrace } from './focus';
+import { panelStyle } from './sizes';
 import { useT, tx } from './useT';
 import { msg } from '../i18n';
 import { useViewport } from './useViewport';
@@ -12,9 +13,9 @@ import { useViewport } from './useViewport';
 const BATCH_LITRES = EVENTS.find((e) => e.type === 'blend_batch_started')!.quantities!.batchVolume.value;
 
 const STATUS = {
-  linked: ['bg-ntf-green text-white', msg('✓ Linked')],
-  pending: ['border border-dashed border-slate-400 text-slate-600', msg('Not yet')],
-  gap: ['bg-ntf-red text-white', msg('! Gap')],
+  linked: ['bg-emerald-100 text-emerald-950', msg('✓ Linked')],
+  pending: ['bg-slate-200/70 text-slate-700', msg('Not yet')],
+  gap: ['bg-red-100 text-red-950', msg('! Gap')],
 } as const;
 
 /** Simulate Recall / Batch Trace: where this batch's records reach, from ingredient lots to the shopper's carton. */
@@ -22,7 +23,6 @@ export function TracePanel() {
   const trace = useApp((s) => s.trace);
   const released = useApp((s) => s.released);
   const source = useApp((s) => s.source);
-  const webgl = useApp((s) => s.webgl);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { w, h } = useViewport();
   const t = useT();
@@ -40,11 +40,6 @@ export function TracePanel() {
   const tracked = new Set([...tr.batchCaseIds, ...(tr.caseId ? [tr.caseId] : [])]);
   const atFactory = tr.shipmentId ? tr.batchCaseIds.filter((c) => !tr.shipmentBatchCaseIds.includes(c)) : [];
   const reachedRetail = linked('Shipment → store');
-  const box = drawerBox(w, h);
-  const style =
-    box.side === 'left'
-      ? { left: webgl === 'failed' ? LIST_WIDTH + GAP * 2 : 0, width: box.width, top: 'var(--header-h)', bottom: 'var(--bar-h)' }
-      : { left: 0, right: 0, height: box.height, bottom: 'var(--bar-h)' };
   const counts: Array<[string, string]> = [
     [t('Ingredient lots'), tr.lotIds.length ? String(tr.lotIds.length) : '–'],
     [t('Cases tracked'), tracked.size ? String(tracked.size) : '–'],
@@ -56,14 +51,14 @@ export function TracePanel() {
   return (
     <aside
       aria-labelledby="trace-title"
-      className={`absolute z-40 flex flex-col overflow-hidden bg-white shadow-2xl ring-2 ring-ntf-yellow ${box.side === 'left' ? 'border-r border-slate-200' : 'rounded-t-2xl'}`}
-      style={style}
+      className="hud panel absolute z-40 flex flex-col overflow-hidden ring-2 ring-ntf-yellow"
+      style={panelStyle(w, h, true)}
       data-testid="trace-panel"
     >
       <div className="border-b border-slate-200 bg-ntf-yellow/25 px-4 pb-2 pt-3">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-ink px-2.5 py-0.5 text-[12px] font-bold text-white">{t('Simulate recall')}</span>
-          <button type="button" onClick={() => st.endTrace()} className="min-h-10 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold hover:bg-slate-100" data-testid="trace-exit">
+          <button type="button" onClick={closeTrace} className="min-h-10 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold hover:bg-slate-100" data-testid="trace-exit">
             ✕ {t('Exit trace')}
           </button>
         </div>

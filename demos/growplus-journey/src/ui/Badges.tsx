@@ -38,12 +38,29 @@ export function KindRow({ kind, children }: { kind: Kind; children: ReactNode })
 export function StatusBadge({ status }: { status: 'pass' | 'fail' | 'info' | 'pending' }) {
   const t = useT();
   const s = {
-    pass: ['bg-fresh-green text-white', t('✓ Pass')],
-    fail: ['bg-ntf-red text-white', t('✕ Fail')],
-    info: ['bg-dairy-blue text-white', t('Recorded')],
-    pending: ['border border-dashed border-slate-400 text-slate-600', t('Awaiting')],
+    pass: ['bg-emerald-100 text-emerald-950', t('✓ Pass')],
+    fail: ['bg-red-100 text-red-950', t('✕ Fail')],
+    info: ['bg-sky-100 text-sky-950', t('Recorded')],
+    pending: ['bg-slate-200/70 text-slate-700', t('Awaiting')],
   }[status];
-  return <span className={`inline-block shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${s[0]}`}>{s[1]}</span>;
+  return <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold leading-tight ${s[0]}`}>{s[1]}</span>;
+}
+
+const TONE = {
+  blue: ['bg-sky-100 text-sky-950', 'bg-dairy-blue'],
+  amber: ['bg-amber-100 text-amber-950', 'bg-amber-500'],
+  green: ['bg-emerald-100 text-emerald-950', 'bg-ntf-green'],
+  grey: ['bg-slate-200/70 text-slate-700', 'bg-slate-400'],
+} as const;
+
+/** What something is doing now: blue moves, amber is being worked on, green passed, grey waits. The words say it too. */
+export function TonePill({ tone, children }: { tone: keyof typeof TONE; children: ReactNode }) {
+  return (
+    <span className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold leading-tight ${TONE[tone][0]}`} data-tone={tone}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONE[tone][1]}`} />
+      <span className="truncate">{children}</span>
+    </span>
+  );
 }
 
 export function SourceLink({ source }: { source: keyof typeof SOURCES }) {

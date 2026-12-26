@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
 import { msg } from '../i18n';
-import { appStore, useApp, type Shot } from '../store';
-import { GAP, drawerBox } from './sizes';
-import { useViewport } from './useViewport';
+import { appStore, panelSize, useApp, type Shot } from '../store';
+import { CAMERA_WIDTH, GAP, cameraRight, isPhone, panelBox } from './sizes';
 import { useT } from './useT';
+import { useViewport } from './useViewport';
 
 const LADDER: Array<{ shot: Shot; label: string; aria: string }> = [
   { shot: 'close', label: msg('Close-up'), aria: msg('Close-up shot: the parts of the machine') },
@@ -12,59 +11,39 @@ const LADDER: Array<{ shot: Shot; label: string; aria: string }> = [
   { shot: 'all', label: msg('All'), aria: msg('Fit all: the whole landscape') },
 ];
 
-const icon = (body: ReactNode, size = 24) => (
-  <svg viewBox="0 0 32 32" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {body}
-  </svg>
-);
-
-/**
- * Floating controls at the lower right, as on a product explorer: the cloud (learn how the connected
- * chain works), play (the guided walkthrough), then zoom. Zoom snaps between shots; the ladder shows
- * where you are and jumps straight to a shot.
- */
+/** The camera pill: zoom moves one shot at a time, and the names jump straight to a shot. An open side panel pushes it left. */
 export function CameraControls() {
-  const shot = useApp((s) => s.shot);
-  const sheetOpen = useApp((s) => s.drawerOpen || !!s.trace);
-  const { w, h } = useViewport();
-  const box = drawerBox(w, h);
-  // On narrow screens the inspector is a bottom sheet: the controls ride above it so they stay reachable.
-  const compact = sheetOpen && box.side === 'bottom'; // only +, All and − fit above the sheet
-  const bottom = compact ? `calc(var(--bar-h) + ${box.height + GAP}px)` : `calc(var(--bar-h) + ${GAP}px)`;
   const t = useT();
+  const { w, h } = useViewport();
+  const shot = useApp((s) => s.shot);
+  const panel = useApp(panelSize);
+  const phone = isPhone(w, h);
+  const open = panel !== 'none';
+  const sheet = open && panelBox(w, h, false).side === 'bottom';
   const st = appStore.getState();
-  const round = 'grid h-12 w-12 place-items-center rounded-full bg-white shadow-lg ring-1 ring-slate-200 hover:scale-105 transition-transform';
-  const step = 'grid h-10 w-full place-items-center text-[22px] font-bold text-slate-600 hover:bg-slate-50 hover:text-ink';
+  const step = `grid w-full place-items-center text-[20px] font-bold leading-none text-slate-700 hover:bg-slate-100 focus-visible:-outline-offset-3 ${phone ? 'h-11' : 'h-9'}`;
+  // On a phone only + and − fit: low, near the thumb, or at the top while a sheet covers the lower half.
+  const place = phone ? { ...(sheet ? { top: `calc(var(--header-h) + ${GAP}px)` } : { bottom: `calc(var(--bar-top) + ${GAP}px)` }), width: 44 } : { top: `calc(var(--header-h) + ${GAP}px)`, width: CAMERA_WIDTH };
   return (
-    <div id="camera-controls" role="group" aria-label={t('Camera shots')} className="walk-hide absolute z-20 flex w-14 flex-col items-center gap-2.5 sm:w-[104px]" style={{ right: GAP, bottom }}>
-      <button type="button" className={`${round} text-dairy-blue max-sm:hidden ${compact ? 'hidden' : ''}`} aria-label={t('How the connected supply chain works')} title={t('How the connected supply chain works')} onClick={() => st.openLearn('build')}>
-        {icon(<path d="M9 24a6 6 0 0 1-.5-12A8 8 0 0 1 24 11a6.5 6.5 0 0 1-1 13z" />, 28)}
+    <div id="camera-controls" role="group" aria-label={t('Camera shots')} className="hud panel walk-hide absolute z-20 flex flex-col divide-y divide-slate-200 overflow-hidden" style={{ right: cameraRight(w, h, open), ...place }}>
+      <button type="button" className={step} aria-label={t('Zoom in one shot')} onClick={() => st.stepShot(1)}>
+        +
       </button>
-      <button type="button" className={`${round} text-ntf-green ring-2 ring-ntf-green ${compact ? 'hidden' : ''}`} aria-label={t('Watch the journey')} title={t('Watch the journey')} onClick={() => st.startWalk(0)}>
-        {icon(<><circle cx="16" cy="16" r="12" /><path d="M13 10.5l9 5.5-9 5.5z" fill="currentColor" /></>, 30)}
-      </button>
-      <div className="flex w-full flex-col overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-slate-200">
-        <button type="button" className={step} aria-label={t('Zoom in one shot')} onClick={() => st.stepShot(1)}>
-          +
-        </button>
-        {LADDER.map((l) => (
+      {!phone &&
+        LADDER.map((l) => (
           <button
             key={l.shot}
             type="button"
             aria-pressed={shot === l.shot}
             aria-label={t(l.aria)}
             onClick={() => (l.shot === 'all' ? st.fitAll() : st.setShot(l.shot))}
-            className={`min-h-8 w-full border-t border-slate-100 px-1 text-[11.5px] font-semibold leading-tight text-slate-600 hover:bg-slate-50 aria-pressed:bg-ntf-green aria-pressed:text-white max-sm:hidden ${compact && l.shot !== 'all' ? 'hidden' : ''}`}
+            className="min-h-8 w-full px-0.5 text-[11.5px] font-semibold leading-tight text-slate-700 hover:bg-slate-100 focus-visible:-outline-offset-3 aria-pressed:bg-ntf-green aria-pressed:text-white"
           >
             {t(l.label)}
           </button>
         ))}
-        <button type="button" className={`${step} border-t border-slate-100`} aria-label={t('Zoom out one shot')} onClick={() => st.stepShot(-1)}>
-          −
-        </button>
-      </div>
-      <button type="button" className={`min-h-9 w-full whitespace-nowrap rounded-full bg-white px-1 text-[11.5px] font-semibold text-slate-700 shadow-lg ring-1 ring-slate-200 hover:bg-slate-50 max-sm:hidden ${compact ? 'hidden' : ''}`} onClick={() => st.resetView()}>
-        {t('Reset view')}
+      <button type="button" className={step} aria-label={t('Zoom out one shot')} onClick={() => st.stepShot(-1)}>
+        −
       </button>
     </div>
   );

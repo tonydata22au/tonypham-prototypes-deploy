@@ -1,13 +1,16 @@
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
-import { BATCH_ID, SCHEDULE, SEEDED_EVENT_IDS, STAGES, hotspotById } from './data/fixture';
+import { BATCH_ID, SCHEDULE, SEEDED_EVENT_IDS, eventById, hotspotById } from './data/fixture';
 import type { HotspotId, StageId } from './data/types';
+import { vehicleStage, type VehicleId } from './data/vehicles';
 import { LANG_KEY, applyLang, initialLang, msg, type Lang } from './i18n';
 import { WALK } from './scene/walkthrough';
 import { applyScan, canScan, canonical, nextStep, release, stepSim, stepTime, type Speed } from './sim/clock';
 
 export type Tab = 'overview' | 'payload' | 'consumer' | 'ai';
 export type LearnTab = 'build' | 'risks' | 'role';
+/** A full page over the scene. */
+export type Page = 'vehicles' | 'checks';
 
 /** The three camera shots around a checkpoint, plus the whole landscape. */
 export type Shot = 'all' | 'wide' | 'medium' | 'close';
@@ -15,7 +18,7 @@ export const SHOTS: Shot[] = ['all', 'wide', 'medium', 'close'];
 
 /** One-way requests to the camera. `seq` makes a repeated request (Fit All twice) still fire. */
 export interface CameraCommand {
-  kind: 'fit' | 'stage' | 'hotspot' | 'shot' | 'step' | 'stop' | 'trace' | 'restore';
+  kind: 'fit' | 'stage' | 'hotspot' | 'vehicle' | 'shot' | 'step' | 'stop' | 'trace' | 'restore';
   id?: string;
   shot?: Shot;
   dir?: 1 | -1;
@@ -39,7 +42,7 @@ export interface CloudStatus {
 }
 
 /** View state saved when trace mode starts, restored when it ends. */
-export type TraceReturn = Pick<AppState, 'selected' | 'drawerOpen' | 'tab' | 'activeStage'>;
+export type TraceReturn = Pick<AppState, 'selected' | 'vehicle' | 'drawerOpen' | 'tab' | 'activeStage'>;
 
 export interface AppState {
   // Batch history and the one simulation clock.
@@ -57,8 +60,17 @@ export interface AppState {
   scanMessage: string | null;
   // View state: never changes the history above.
   selected: HotspotId | null;
+  vehicle: VehicleId | null;
+  /** The side panel is open; it shows `selected` or `vehicle`, never both. */
   drawerOpen: boolean;
+  /** Goes up each time something is opened in the side panel, also when it is the same thing again. */
+  opened: number;
+  /** The checkpoint panel at full height, with its four tabs. */
+  full: boolean;
+  page: Page | null;
   tab: Tab;
+  /** The event the Data record tab shows; null shows the newest one. */
+  record: string | null;
   activeStage: StageId | null;
   listOpen: boolean;
   returnFocusId: string | null;
@@ -66,6 +78,7 @@ export interface AppState {
   /** Current shot and what it frames; the Viewer keeps these in step with the camera. */
   shot: Shot;
   shotHotspot: HotspotId | null;
+  shotVehicle: VehicleId | null;
   shotStage: StageId | null;
   /** The guided walkthrough: which of its six steps is showing and whether it is playing. */
   walk: { step: number; playing: boolean } | null;
@@ -85,10 +98,15 @@ export interface AppState {
   simulateScan(): boolean;
   replay(): void;
   select(id: HotspotId, returnFocusId?: string): void;
+  selectVehicle(id: VehicleId, returnFocusId?: string): void;
+  /** Open one event in the Data record tab of its checkpoint. */
+  openRecord(eventId: string, returnFocusId?: string): void;
+  setRecord(eventId: string): void;
   closeDrawer(): void;
+  setFull(full: boolean): void;
+  openPage(page: Page | null): void;
   setTab(t: Tab): void;
   goStage(id: StageId): void;
-  stepStage(dir: 1 | -1): void;
   fitAll(): void;
   resetView(): void;
   setShot(shot: Shot): void;
@@ -117,6 +135,14 @@ export interface AppState {
   setLang(lang: Lang): void;
 }
 
+/** How much room the side panel takes: only the recall trace and a checkpoint's four tabs need the full height. */
+export const panelSize = (s: AppState): 'none' | 'small' | 'full' => (s.trace || (s.drawerOpen && s.selected && s.full) ? 'full' : s.drawerOpen ? 'small' : 'none');
+
+/** Where the chosen vehicle is by now, or the site last chosen. */
+const siteNow = (s: AppState): StageId | null => (s.vehicle && s.camera?.kind !== 'stage' ? vehicleStage(s.vehicle, s.simSec) : s.activeStage);
+/** The site that the site list and the tracker mark: none while the whole map shows. */
+export const stageInView = (s: AppState): StageId | null => (s.shot === 'all' && s.webgl === 'ok' ? null : siteNow(s));
+
 let seq = 0;
 const cmd = (c: Omit<CameraCommand, 'seq'>): CameraCommand => ({ ...c, seq: ++seq });
 
@@ -140,14 +166,20 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
     scanCount: 0,
     scanMessage: null,
     selected: null,
+    vehicle: null,
     drawerOpen: false,
+    opened: 0,
+    full: false,
+    page: null,
     tab: 'overview',
+    record: null,
     activeStage: null,
     listOpen: false,
     returnFocusId: null,
     camera: null,
     shot: 'all',
     shotHotspot: null,
+    shotVehicle: null,
     shotStage: null,
     walk: null,
     walkReturnSim: 0,
@@ -184,7 +216,8 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
       set({
         scanCount: s.scanCount + 1,
         scanMessage: !ids.length ? msg('Scan repeated: same record, no new event.') : s.source === 'fixture' ? msg('Scan recorded.') : msg('Scan sent to the product cloud.'),
-        ...(ids.length ? emit(s, emitted) : {}),
+        // The story moves on to the scan, so the carton, the tracker and the records agree.
+        ...(ids.length ? { simSec: Math.max(s.simSec, ...ids.map((id) => AT_SEC.get(id)!)), ...emit(s, emitted) } : {}),
       });
       return true;
     },
@@ -204,8 +237,13 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
       if (get().walk) return; // the walkthrough steers; checkpoints open once it ends
       set({
         selected: id,
+        vehicle: null,
         drawerOpen: true,
+        opened: get().opened + 1,
+        full: get().full || get().aiLens, // the AI idea is in a tab, and only the full panel has tabs
+        page: null,
         tab: get().aiLens ? 'ai' : get().tab === 'ai' ? 'overview' : get().tab,
+        record: null,
         activeStage: hotspotById(id)!.stageId,
         returnFocusId: returnFocusId ?? get().returnFocusId,
         scanMessage: null,
@@ -214,24 +252,46 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
         camera: cmd({ kind: 'hotspot', id }),
       });
     },
-    closeDrawer: () => set({ drawerOpen: false, selected: null }),
+    selectVehicle(id, returnFocusId) {
+      if (get().walk) return;
+      set({
+        selected: null,
+        vehicle: id,
+        drawerOpen: true,
+        opened: get().opened + 1,
+        page: null,
+        activeStage: vehicleStage(id, get().simSec),
+        returnFocusId: returnFocusId ?? get().returnFocusId,
+        scanMessage: null,
+        trace: null,
+        listOpen: false,
+        camera: cmd({ kind: 'vehicle', id }),
+      });
+    },
+    openRecord(eventId, returnFocusId) {
+      if (get().walk) return;
+      get().select(eventById(eventId)!.hotspotId, returnFocusId);
+      set({ tab: 'payload', full: true, record: eventId });
+    },
+    setRecord: (record) => set({ record }),
+    closeDrawer: () => set({ activeStage: siteNow(get()), drawerOpen: false, selected: null, vehicle: null }),
+    setFull: (full) => set({ full }),
+    openPage: (page) => set({ page, listOpen: false }),
     setTab: (tab) => set({ tab }),
     goStage(id) {
       const s = get();
-      // An inspector from another stage would contradict the stage bar, so it closes.
-      const other = s.selected && hotspotById(s.selected)!.stageId !== id;
-      set({ activeStage: id, ...(other ? { selected: null, drawerOpen: false } : {}), camera: cmd({ kind: 'stage', id }) });
-    },
-    stepStage(dir) {
-      const i = STAGES.findIndex((s) => s.id === get().activeStage);
-      const next = i < 0 ? (dir > 0 ? 0 : STAGES.length - 1) : Math.min(STAGES.length - 1, Math.max(0, i + dir));
-      get().goStage(STAGES[next].id);
+      // A panel from another stage would contradict the batch tracker, so it closes.
+      const shown = s.selected ? hotspotById(s.selected)!.stageId : s.vehicle && vehicleStage(s.vehicle, s.simSec);
+      set({ activeStage: id, page: null, ...(shown && shown !== id ? { selected: null, vehicle: null, drawerOpen: false } : {}), camera: cmd({ kind: 'stage', id }) });
     },
     fitAll: () => set({ camera: cmd({ kind: 'fit' }) }),
     resetView: () =>
       set({
         selected: null,
+        vehicle: null,
         drawerOpen: false,
+        full: false,
+        page: null,
         activeStage: null,
         tab: 'overview',
         listOpen: false,
@@ -243,7 +303,7 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
     setShot: (shot) => set({ camera: cmd({ kind: 'shot', shot }) }),
     stepShot: (dir) => set({ camera: cmd({ kind: 'step', dir }) }),
     stopCamera: () => set({ camera: cmd({ kind: 'stop' }) }),
-    toggleList: (open) => set({ listOpen: open ?? !get().listOpen }),
+    toggleList: (open) => set({ listOpen: open ?? !get().listOpen, page: null }),
     startWalk(step = 0) {
       const s = get();
       s.endTrace();
@@ -253,7 +313,9 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
         walkReturnSim: s.walk ? s.walkReturnSim : s.simSec,
         speed: 0,
         selected: null,
+        vehicle: null,
         drawerOpen: false,
+        page: null,
         listOpen: false,
         learn: null,
       });
@@ -279,7 +341,10 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
         ...(emitted === base.emitted ? {} : emit(base, emitted)),
       });
     },
-    toggleAi: () => set({ aiLens: !get().aiLens, ...(get().drawerOpen ? { tab: !get().aiLens ? ('ai' as Tab) : ('overview' as Tab) } : {}) }),
+    toggleAi() {
+      const { aiLens, selected, full } = get();
+      set({ aiLens: !aiLens, page: null, ...(selected ? { tab: aiLens ? 'overview' : 'ai', full: full || !aiLens } : {}) });
+    },
     openLearn: (learn) => set({ learn }),
     setWebgl: (webgl, error) => set({ webgl, webglError: error ?? null }),
     setReducedMotion: (on) => set({ reducedMotion: on, ...(on ? { speed: 0 as Speed } : {}) }),
@@ -310,10 +375,12 @@ export function makeStore(reducedMotion = false, source: Source = 'fixture', lan
       const s = get();
       if (s.trace) return;
       set({
-        trace: { batchId: BATCH_ID, back: { selected: s.selected, drawerOpen: s.drawerOpen, tab: s.tab, activeStage: s.activeStage } },
+        trace: { batchId: BATCH_ID, back: { selected: s.selected, vehicle: s.vehicle, drawerOpen: s.drawerOpen, tab: s.tab, activeStage: s.activeStage } },
         selected: null,
+        vehicle: null,
         activeStage: null,
         drawerOpen: false,
+        page: null,
         listOpen: false,
         camera: cmd({ kind: 'trace' }),
       });

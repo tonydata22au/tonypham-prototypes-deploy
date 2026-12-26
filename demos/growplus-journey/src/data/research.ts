@@ -50,7 +50,7 @@ export interface ForecastRow {
   proposed: number;
 }
 
-const FORECAST_DATE = T('10-25T16:00:00'); // after this batch's first cases reached the DC (dock read 25 Oct 06:20)
+const FORECAST_DATE = T('10-25T16:00:00'); // after this batch's first cases reached the depot (dock read 25 Oct 06:20)
 
 export const FORECAST = {
   madeAt: FORECAST_DATE,

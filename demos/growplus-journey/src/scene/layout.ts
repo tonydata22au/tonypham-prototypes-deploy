@@ -10,11 +10,13 @@ export interface Site {
   half: [number, number];
   height: number;
   label: V3;
+  /** Ground outside the plot that the wide shot shows too: where its trucks stop. */
+  yard?: V3[];
 }
 
 export const SITES: Record<StageId, Site> = {
   farm: { center: [-65, 0, 22.6], half: [18, 15], height: 9, label: [-65, 10, 14] },
-  factory: { center: [-21, 0, 15.6], half: [15, 11], height: 21, label: [-21, 23, 6] },
+  factory: { center: [-21, 0, 15.6], half: [15, 11], height: 14, label: [-21, 16, 6], yard: [[-38, 0, 31], [15, 0, 6], [-12, 0, 38]] },
   depot: { center: [-3, 0, -20], half: [14, 7], height: 8.6, label: [-3, 11, -24] },
   store: { center: [37, 0, -17], half: [8, 6], height: 6.6, label: [37, 9, -21] },
   consumer: { center: [50, 0, -17.5], half: [4.5, 4.5], height: 2.2, label: [51, 4.2, -20] },
@@ -28,7 +30,7 @@ export const at = (site: StageId, x: number, y: number, z: number): V3 => {
 
 /** Equipment positions shared by the models and the pins. */
 export const SPOTS = {
-  milkingShed: at('farm', 3, 0, -6),
+  milkingShed: at('farm', 4, 0, -10),
   vessel: at('farm', 9, 0, -2.5),
   silo: at('farm', 12, 0, 4),
   receivingTank: at('factory', -10.5, 0, 7), // now the powder pallets of the ingredient warehouse
@@ -51,6 +53,9 @@ export const SPOTS = {
   smartShelf: at('store', 2, 0, 3.6),
   shopper: at('consumer', -2.4, 0, 1.6),
 } satisfies Record<string, V3>;
+
+/** Two trucks wait at depot docks 2 and 3, nose to the road; the batch's truck drives round them. */
+export const PARKED_TRUCKS: V3[] = [at('depot', -3.5, 0, 11.2), at('depot', 3, 0, 11.2)];
 
 /** Pin anchors: the top of each machine. The van's pin follows the moving van instead. */
 export const ANCHORS: Record<Exclude<HotspotId, 'delivery-van'>, V3> = {
@@ -151,10 +156,10 @@ export const ROUTES = {
     [12.45, 9.3],
     [12.4, 3.5],
     [10.5, 0.3],
-    [6, -1.2],
-    [0.2, -3],
-    [-4, -7.5],
-    [-10.5, -6.3],
+    [6, -1.6],
+    [0, -3.4],
+    [-6, -3.9],
+    [-11, -4.8],
     [-17, -5.6],
   ],
   // It waits along the depot front, side door to the camera, where the loader puts the case in.
@@ -169,7 +174,7 @@ export const ROUTES = {
   main: [
     [-31, 29.4],
     [-18, 29.4],
-    [-6, 27],
+    [-5.4, 27.8], // wide of the factory's front corner
     [0, 20],
     [-1.5, 10],
   ],
@@ -180,6 +185,21 @@ export const ROUTES = {
     [62, -12],
   ],
 } satisfies Record<string, Array<[number, number]>>;
+
+const mainRoad = ROUTES.main.slice(1), beyondVan = ROUTES.street.slice(1);
+/**
+ * Motorbike riders: each loops along its path, from `phase` (0 to 1) at `speed` loops a second. Riders on one path
+ * share a speed and are spread along it, so they never ride through each other.
+ */
+export const RIDERS = [
+  { path: mainRoad, speed: 0.05, phase: 0 },
+  { path: beyondVan, speed: 0.06, phase: 0 },
+  { path: beyondVan, speed: 0.06, phase: 1 / 3 },
+  { path: mainRoad, speed: 0.05, phase: 0.5 },
+  { path: beyondVan, speed: 0.06, phase: 2 / 3 },
+];
+/** Motorbikes parked outside the store, east of where the van waits. */
+export const SHOP_BIKES: V3[] = [0, 1, 2, 3, 4, 5].map((k) => at('store', -2.5 + k * 1.1, 0.12, 7.6));
 
 type XZ = [number, number];
 const xz = (p: V3): XZ => [p[0], p[2]];

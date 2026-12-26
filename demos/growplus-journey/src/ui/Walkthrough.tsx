@@ -107,7 +107,8 @@ export function Walkthrough() {
   const tenths = useApp((s) => Math.round(s.simSec * 10)); // progress bar: ten updates a second
   const released = useApp((s) => s.released);
   const t = useT();
-  const float = useViewport().w >= 640; // tablets and desktops: the caption floats beside the part; phones keep it at the bottom
+  const no3d = useApp((s) => s.webgl === 'failed');
+  const float = useViewport().w >= 640 && !no3d; // tablets and desktops: the caption floats beside the part; phones, and the map without 3D, keep it at the bottom
   const playRef = useRef<HTMLButtonElement>(null);
   const active = !!walk;
   // Focus follows the walkthrough: onto its play button when it opens, back to "Watch the journey" when it closes.
@@ -138,24 +139,25 @@ export function Walkthrough() {
   const st = appStore.getState();
   const sim = tenths / 10;
   const atEnd = !walk.playing && walk.step === WALK.length - 1 && sim >= WALK[WALK.length - 1].to;
-  const btn = 'grid h-11 w-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ntf-yellow disabled:opacity-40';
+  const round = 'grid h-11 w-11 shrink-0 place-items-center rounded-full disabled:opacity-40';
+  const btn = `${round} text-slate-700 hover:bg-slate-100`;
   const step = WALK[walk.step];
   const beat = beatAt(step, sim);
   const beatIndex = step.beats.indexOf(beat);
   const saved = BATCH_EVENTS.filter((id) => released.includes(id)).length;
   const words = (
     <>
-      <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-ntf-yellow">
+      <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-ntf-green">
         {t('Step {n} of {total}', { n: walk.step + 1, total: WALK.length })} · {t(step.title)}
       </p>
       <h2 className={`mt-1 font-extrabold leading-tight ${float ? 'text-[21px]' : 'text-[24px]'}`} data-testid="walk-title">
         {t(beat.title)}
       </h2>
-      <p className={`mt-1.5 leading-relaxed text-white/90 ${float ? 'text-[15px]' : 'text-[15.5px]'}`}>{t(beat.body)}</p>
+      <p className={`mt-1.5 leading-relaxed text-slate-800 ${float ? 'text-[15px]' : 'text-[15.5px]'}`}>{t(beat.body)}</p>
       {beat.tech && (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t('Technology used')}>
           {beat.tech.map((k) => (
-            <li key={k} className="flex items-center gap-1.5 rounded-full bg-dairy-blue px-2.5 py-1 text-[12.5px] font-semibold">
+            <li key={k} className="flex items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-1 text-[12.5px] font-semibold text-sky-950">
               {TECH[k].icon}
               {t(TECH[k].label)}
             </li>
@@ -164,10 +166,10 @@ export function Walkthrough() {
       )}
       {atEnd && (
         <div className="mt-3 flex flex-wrap gap-2" data-testid="walk-end">
-          <button type="button" onClick={() => goStep(0)} className="min-h-11 rounded-full bg-white/15 px-4 text-[14px] font-semibold text-white hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ntf-yellow">
+          <button type="button" onClick={() => goStep(0)} className="min-h-11 rounded-full bg-slate-100 px-4 text-[14px] font-semibold text-ink hover:bg-slate-200">
             {t('Watch again')}
           </button>
-          <button type="button" onClick={exploreYourself} className="min-h-11 rounded-full bg-ntf-yellow px-4 text-[14px] font-bold text-ink hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+          <button type="button" onClick={exploreYourself} className="min-h-11 rounded-full bg-ntf-green px-4 text-[14px] font-bold text-white hover:bg-ntf-green-dark">
             {t('Explore it yourself')}
           </button>
         </div>
@@ -175,13 +177,13 @@ export function Walkthrough() {
     </>
   );
   const status = (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11.5px] text-white/75">
-      <span className="whitespace-nowrap rounded border border-ntf-yellow/70 px-1.5 py-0.5 font-bold uppercase tracking-wide text-ntf-yellow">{t('Simulated batch data')}</span>
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11.5px] text-slate-600">
+      <span className="whitespace-nowrap rounded-full bg-ntf-yellow/25 px-2 py-0.5 font-bold text-ink ring-1 ring-ntf-yellow">{t('Simulated batch data')}</span>
       <span className="flex items-center gap-2" title={t('Each dot is one record of batch {batch} saved in the product cloud.', { batch: BATCH_ID })}>
         {t('Records')}
         <span className="flex gap-[2px]" aria-hidden="true">
           {BATCH_EVENTS.map((id, i) => (
-            <span key={id} className={`h-1.5 w-1.5 rounded-full ${i < saved ? 'bg-ntf-yellow' : 'bg-white/25'}`} />
+            <span key={id} className={`h-1.5 w-1.5 rounded-full ${i < saved ? 'bg-ntf-green' : 'bg-slate-300'}`} />
           ))}
         </span>
         <span data-testid="walk-records">{saved}/{BATCH_EVENTS.length}</span>
@@ -199,7 +201,7 @@ export function Walkthrough() {
           id="walk-caption"
           data-float="1"
           aria-live="polite"
-          className="walk-bubble pointer-events-auto absolute left-0 top-0 w-[300px] rounded-2xl bg-ink/[0.93] p-3.5 text-white shadow-2xl ring-1 ring-white/15 lg:w-[340px]"
+          className="walk-bubble pointer-events-auto absolute left-0 top-0 w-[300px] rounded-2xl bg-white/95 p-3.5 text-ink shadow-2xl ring-1 ring-slate-200 lg:w-[340px]"
           data-testid="walk-caption"
         >
           {words}
@@ -208,16 +210,16 @@ export function Walkthrough() {
           </span>
         </section>
       )}
-      <div id="walk-bar" className="absolute inset-x-0 bottom-0 flex flex-col items-stretch gap-2 p-3 sm:items-center lg:flex-row lg:justify-center lg:gap-3">
+      <div id="walk-bar" className={`absolute inset-x-0 bottom-0 flex flex-col items-stretch gap-2 p-3 sm:items-center ${float ? 'min-[1100px]:flex-row min-[1100px]:justify-center min-[1100px]:gap-3' : ''}`}>
         {!float && (
           // Phones: the caption stays a card above the controls, so it never covers the small scene.
-          <section key="card" id="walk-caption" data-float="0" aria-live="polite" className="pointer-events-auto w-full rounded-2xl bg-ink/85 p-4 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur" data-testid="walk-caption">
+          <section key="card" id="walk-caption" data-float="0" aria-live="polite" className="panel pointer-events-auto w-full max-w-[640px] p-4 text-ink" data-testid="walk-caption">
             {words}
-            <div className="mt-3 border-t border-white/15 pt-2.5">{status}</div>
+            <div className="mt-3 border-t border-slate-200 pt-2.5">{status}</div>
           </section>
         )}
-        {float && <div className="pointer-events-auto rounded-2xl bg-ink/85 px-4 py-2.5 shadow-2xl ring-1 ring-white/15 backdrop-blur">{status}</div>}
-        <div id="walk-controls" role="group" aria-label={t('Guided walkthrough')} className="pointer-events-auto flex max-w-full items-center gap-1 self-center overflow-x-auto rounded-full bg-ink/85 px-1.5 py-1.5 shadow-2xl ring-1 ring-white/15 backdrop-blur sm:gap-1.5 sm:px-2 sm:py-2">
+        {float && <div className="panel pointer-events-auto px-4 py-2.5">{status}</div>}
+        <div id="walk-controls" role="group" aria-label={t('Guided walkthrough')} className="panel pointer-events-auto flex max-w-full items-center gap-1 self-center overflow-x-auto rounded-full px-1.5 py-1.5 sm:gap-1.5 sm:px-2 sm:py-2">
           <button type="button" id="walk-close" className={btn} aria-label={t('Close the walkthrough')} title={t('Close the walkthrough')} onClick={() => st.endWalk()} data-testid="walk-close">
             {ICON_UI.close}
           </button>
@@ -225,11 +227,11 @@ export function Walkthrough() {
             {ICON_UI.prev}
           </button>
           {/* Phones: a step menu instead of six icons, so every control keeps a 44 px target. */}
-          <label className="relative flex min-h-11 min-w-0 flex-col justify-center px-1 text-center text-[13px] font-bold leading-tight text-white sm:hidden">
+          <label className="relative flex min-h-11 min-w-0 flex-col justify-center px-1 text-center text-[13px] font-bold leading-tight text-ink sm:hidden">
             <span aria-hidden="true">
               {t('Step {n} of {total}', { n: walk.step + 1, total: WALK.length })} ▾
             </span>
-            <span className="block text-[11px] font-semibold text-white/70" aria-hidden="true">
+            <span className="block text-[11px] font-semibold text-slate-600" aria-hidden="true">
               {beatIndex + 1}/{step.beats.length}
             </span>
             <select
@@ -260,7 +262,7 @@ export function Walkthrough() {
                     aria-current={active ? 'step' : undefined}
                     onClick={() => goStep(i)}
                     className={`relative grid h-14 w-14 place-items-center overflow-hidden rounded-2xl transition-colors ${
-                      active ? 'bg-ntf-yellow text-ink' : done ? 'bg-ntf-green text-white' : 'bg-white/10 text-white/80 hover:bg-white/20'
+                      active ? 'bg-ntf-green text-white' : done ? 'bg-emerald-100 text-emerald-950' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                     data-testid={`walk-step-${i + 1}`}
                   >
@@ -269,7 +271,7 @@ export function Walkthrough() {
                       {i + 1}
                     </span>
                     <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 bg-black/20">
-                      <span className={`block h-full ${active ? 'bg-ntf-green' : 'bg-ntf-yellow'}`} style={{ width: `${progress * 100}%` }} />
+                      <span className={`block h-full ${active ? 'bg-ntf-yellow' : 'bg-ntf-green'}`} style={{ width: `${progress * 100}%` }} />
                       {/* One tick per caption, so the viewer can see how many are left in the step. */}
                       {w.beats.slice(1).map((b) => (
                         <span key={b.s} className="absolute top-0 h-full w-px bg-ink/40" style={{ left: `${((b.s - w.from) / (w.to - w.from)) * 100}%` }} />
@@ -282,7 +284,7 @@ export function Walkthrough() {
           </ol>
           <button
             type="button"
-            className={`${btn} bg-ntf-green hover:bg-ntf-green-dark`}
+            className={`${round} bg-ntf-green text-white hover:bg-ntf-green-dark`}
             aria-label={atEnd ? t('Watch again') : walk.playing ? t('Pause the walkthrough') : t('Play the walkthrough')}
             title={atEnd ? t('Watch again') : walk.playing ? t('Pause the walkthrough') : t('Play the walkthrough')}
             onClick={() => (atEnd ? goStep(0) : st.setWalk({ step: walk.step, playing: !walk.playing }))}
