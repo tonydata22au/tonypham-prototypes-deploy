@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LSOUL demo: approve an eight-week stock test in one category</title>
+<meta name="description" content="A request to approve an eight-week stock test in one category, with four playbooks from other fashion retailers, shown on invented LSOUL-shaped data. Every LSOUL number is illustrative.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip" data-i18n="skip"></a>
+<header class="bar">
+  <span class="brand" data-i18n="brand"></span>
+  <p id="illustrative-badge" class="badge" data-i18n="illus"></p>
+  <div class="lang" role="group" aria-labelledby="lang-label">
+    <span id="lang-label" class="sr" data-i18n="lang_label"></span>
+    <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+    <button type="button" data-lang="vi" aria-pressed="false" lang="vi">VI</button>
+  </div>
+</header>
+<span id="tabs-label" class="sr" data-i18n="tabs_label"></span>
+<div class="tabs" id="tabs" role="tablist" aria-labelledby="tabs-label">
+  <button type="button" role="tab" id="tab-decision" data-tab="decision" aria-controls="panel-decision" data-i18n="tab_decision"></button>
+  <button type="button" role="tab" id="tab-why" data-tab="why" aria-controls="panel-why" data-i18n="tab_why"></button>
+  <button type="button" role="tab" id="tab-stock" data-tab="stock" aria-controls="panel-stock" data-i18n="tab_stock"></button>
+  <button type="button" role="tab" id="tab-customers" data-tab="customers" aria-controls="panel-customers" data-i18n="tab_customers"></button>
+  <button type="button" role="tab" id="tab-online" data-tab="online" aria-controls="panel-online" data-i18n="tab_online"></button>
+  <button type="button" role="tab" id="tab-hub" data-tab="hub" aria-controls="panel-hub" data-i18n="tab_hub"></button>
+  <button type="button" role="tab" id="tab-numbers" data-tab="numbers" aria-controls="panel-numbers" data-i18n="tab_numbers"></button>
+</div>
+<main id="main" tabindex="-1">
+  <section role="tabpanel" id="panel-decision" aria-labelledby="tab-decision" tabindex="0">
+    <div class="hero">
+      <h1 id="title" data-i18n="h1"></h1>
+      <p id="lede"></p>
+    </div>
+    <div class="panel-grid">
+      <div>
+        <div class="stage" id="stage"></div>
+        <p id="story-text" aria-live="polite"></p>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div id="ask"></div>
+    </div>
+    <div id="faq"></div>
+  </section>
+  <section role="tabpanel" id="panel-why" aria-labelledby="tab-why" tabindex="0" hidden>
+    <div id="roadmap"></div>
+  </section>
+  <section role="tabpanel" id="panel-stock" aria-labelledby="tab-stock" tabindex="0" hidden></section>
+  <section role="tabpanel" id="panel-customers" aria-labelledby="tab-customers" tabindex="0" hidden></section>
+  <section role="tabpanel" id="panel-online" aria-labelledby="tab-online" tabindex="0" hidden></section>
+  <section role="tabpanel" id="panel-hub" aria-labelledby="tab-hub" tabindex="0" hidden></section>
+  <section role="tabpanel" id="panel-numbers" aria-labelledby="tab-numbers" tabindex="0" hidden>
+    <div id="dashboard"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="vendor/motion.js"></script>
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
